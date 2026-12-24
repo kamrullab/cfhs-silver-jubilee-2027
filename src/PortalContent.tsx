@@ -8,7 +8,7 @@ const bn = new Intl.NumberFormat('bn-BD', { useGrouping: false })
 const clock = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Dhaka' })
 
 export function usePortal<T>(section: string) {
-  const [data, setData] = useState<{ settings: Settings | null; items: T[] }>()
+  const [data, setData] = useState<{ settings: Settings | null; items: T[]; state?: 'setup_pending' }>()
   const [unavailable, setUnavailable] = useState(false)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {

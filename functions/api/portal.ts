@@ -9,7 +9,9 @@ export async function onRequestGet({ request, env }: Context) {
   const section = new URL(request.url).searchParams.get('section')
   if (!section || (!sections.has(section) && section !== 'batches')) return Response.json({}, { status: 400 })
   const { SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: key } = env
-  if (!base || !key) return Response.json({}, { status: 503 })
+  if (!base || !key) return Response.json({ state: 'setup_pending', settings: null, items: [] }, {
+    headers: { 'Cache-Control': 'no-store' },
+  })
   const headers = { apikey: key, Authorization: `Bearer ${key}` }
 
   try {

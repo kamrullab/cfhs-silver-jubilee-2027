@@ -26,6 +26,7 @@ const number = new Intl.NumberFormat('bn-BD')
 const currency = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT' })
 const date = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'medium', timeZone: 'Asia/Dhaka' })
 const asciiDigits = (value: string) => value.replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 2534))
+const lookupSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
 
 export function RegistrationLookup() {
   const [step, setStep] = useState<'phone' | 'code' | 'results'>('phone')
@@ -41,7 +42,7 @@ export function RegistrationLookup() {
   useEffect(() => {
     if (step !== 'phone') return
     const target = challengeElement.current
-    const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
+    const siteKey = lookupSiteKey
     if (!target || !siteKey) {
       setError('মোবাইল যাচাই সেবা এখনো চালু হয়নি।')
       return
@@ -121,7 +122,12 @@ export function RegistrationLookup() {
   }
 
   return <PublicPageFrame title="আমার নিবন্ধন খুঁজুন" intro="নিবন্ধনের সময় দেওয়া মোবাইল নম্বর যাচাই করে আগের নিবন্ধন ও কার্ড দেখুন।">
-    {step === 'results' ? <section className="lookup-results" aria-label="নিবন্ধনের ফলাফল">
+    {!lookupSiteKey ? <section className="notice public-notice">
+      <div><h2>এসএমএস অনুসন্ধান এখনো চালু হয়নি</h2>
+        <p>আগে পাওয়া কার্ড থাকলে তার QR কোড দিয়ে নিবন্ধনের অবস্থা যাচাই করতে পারেন।</p>
+      </div>
+      <a href="/verify" className="form-link">কার্ড যাচাই করুন</a>
+    </section> : step === 'results' ? <section className="lookup-results" aria-label="নিবন্ধনের ফলাফল">
       <p role="status">{number.format(results.length)}টি নিবন্ধন পাওয়া গেছে।</p>
       {results.map((row, index) => <article className="notice" key={row.registrationId}>
         <h2>{number.format(index + 1)}. {row.name}</h2>

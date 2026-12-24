@@ -36,7 +36,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 export function Registration() {
   const [options, setOptions] = useState<Options>()
-  const [availability, setAvailability] = useState<'loading' | 'closed' | 'unavailable'>('loading')
+  const [availability, setAvailability] = useState<'loading' | 'closed' | 'unavailable' | 'setup_pending'>('loading')
   const [previewDone, setPreviewDone] = useState(false)
   const [optionsAttempt, setOptionsAttempt] = useState(0)
   const previewMode = import.meta.env.DEV && !import.meta.env.VITE_PAGES_API_ORIGIN
@@ -75,11 +75,17 @@ export function Registration() {
     }
     fetch('/api/registration/options', { signal: controller.signal })
       .then(async response => {
-        if (!response.ok) throw new Error()
+        if (!response.ok) {
+          const issue = await response.json().catch(() => null) as { code?: string } | null
+          if (issue?.code === 'setup_pending') return { setupPending: true } as const
+          throw new Error()
+        }
         return await response.json() as Options | { open: false }
       })
       .then(data => {
-        if (data.open) setOptions(data)
+        if (controller.signal.aborted) return
+        if ('setupPending' in data) setAvailability('setup_pending')
+        else if (data.open) setOptions(data)
         else setAvailability('closed')
       })
       .catch(() => {
@@ -231,9 +237,11 @@ export function Registration() {
       {card ? <CardPreview snapshot={card} /> : <p>রেজিস্ট্রেশন কার্ড এখন লোড করা যায়নি।</p>}
     </section> : !options ? <section className="notice registration-state" role="status">
       <h2>{availability === 'loading' ? 'নিবন্ধনের তথ্য আনা হচ্ছে…' : availability === 'closed'
-        ? 'নিবন্ধন এখন বন্ধ আছে' : 'নিবন্ধনের তথ্য পাওয়া যাচ্ছে না'}</h2>
+        ? 'নিবন্ধন এখন বন্ধ আছে' : availability === 'setup_pending' ? 'অনলাইন নিবন্ধন এখনো চালু হয়নি' : 'নিবন্ধনের তথ্য পাওয়া যাচ্ছে না'}</h2>
       {availability !== 'loading' && <>
-        <p>{availability === 'closed' ? 'নিবন্ধন চালুর ঘোষণা হোমপেজে পাওয়া যাবে।' : 'নিবন্ধন সেবা এখন ব্যবহার করা যাচ্ছে না। অন্য তথ্যের জন্য সময়সূচি বা যোগাযোগ পৃষ্ঠা দেখুন।'}</p>
+        <p>{availability === 'setup_pending' ? 'আয়োজকেরা নিবন্ধন খুললে ফি, ব্যাচ ও পেমেন্টের নির্দেশনা এখানে দেখা যাবে। আপাতত কোনো টাকা পাঠাবেন না।'
+          : availability === 'closed' ? 'নিবন্ধন চালুর ঘোষণা হোমপেজে পাওয়া যাবে।'
+          : 'নিবন্ধন সেবায় সাময়িক সমস্যা হচ্ছে। পরে আবার চেষ্টা করুন।'}</p>
         {availability === 'unavailable' && <button className="button" type="button" onClick={() => {
           setAvailability('loading')
           setOptionsAttempt(previous => previous + 1)
