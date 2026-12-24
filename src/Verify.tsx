@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { PublicNotice, PublicPageFrame } from './PublicPageFrame'
 
 const labels = {
   submitted: 'পেমেন্টের তথ্য জমা হয়েছে',
@@ -7,23 +9,35 @@ const labels = {
   rejected: 'পেমেন্টে সমস্যা পাওয়া গেছে',
 }
 type Result = { registrationId: string; paymentStatus: keyof typeof labels }
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
+function readReference(value: string) {
+  if (uuid.test(value)) return value
+  try {
+    const url = new URL(value)
+    return /\/verify\/?$/.test(url.pathname) ? url.searchParams.get('ref') : null
+  } catch { return null }
+}
 
 export function Verify() {
+  const initial = new URLSearchParams(window.location.search).get('ref') ?? ''
   const [result, setResult] = useState<Result>()
-  const [message, setMessage] = useState('নিবন্ধন যাচাই করা হচ্ছে…')
+  const [input, setInput] = useState(initial)
+  const [request, setRequest] = useState(() => ({ reference: initial, count: 0 }))
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(Boolean(initial))
 
   useEffect(() => {
-    const reference = new URLSearchParams(window.location.search).get('ref')
-    if (!reference) {
-      setMessage('নিবন্ধন কার্ডের QR কোড স্ক্যান করে এই পৃষ্ঠায় আসুন।')
-      return
-    }
+    if (!request.reference) return
+    setBusy(true)
+    setResult(undefined)
+    setMessage('')
     const controller = new AbortController()
     async function verify() {
       try {
         const response = await fetch('/api/registration/verify', {
           method: 'POST',
-          body: reference,
+          body: request.reference,
           signal: controller.signal,
         })
         if (response.ok) {
@@ -34,20 +48,38 @@ export function Verify() {
         }
       } catch {
         if (!controller.signal.aborted) setMessage('এখন যাচাই করা যাচ্ছে না। পরে আবার চেষ্টা করুন।')
-      }
+      } finally { if (!controller.signal.aborted) setBusy(false) }
     }
     void verify()
     return () => controller.abort()
-  }, [])
+  }, [request])
 
-  return <main id="main" className="shell registration">
-    <h1>নিবন্ধন যাচাই</h1>
-    <section className="notice" role="status">
-      {result ? <>
-        <h2>নিবন্ধন পাওয়া গেছে</h2>
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    const reference = readReference(input.trim())
+    if (!reference || !uuid.test(reference)) {
+      setResult(undefined)
+      setMessage('কার্ডের QR কোড থেকে পাওয়া সঠিক লিংক বা রেফারেন্স দিন।')
+      return
+    }
+    setRequest(previous => ({ reference, count: previous.count + 1 }))
+  }
+
+  return <PublicPageFrame title="নিবন্ধন যাচাই" intro="কার্ডের QR কোড স্ক্যান করুন অথবা QR লিংক দিয়ে নিবন্ধনের অবস্থা দেখুন।">
+    <form className="notice service-form" onSubmit={submit}>
+      <label className="form-field">QR লিংক বা যাচাই রেফারেন্স
+        <input type="text" required value={input} onChange={event => setInput(event.target.value)}
+          maxLength={2048} autoComplete="off" spellCheck={false} dir="ltr" />
+      </label>
+      <button className="button" type="submit" disabled={busy}>{busy ? 'যাচাই হচ্ছে…' : 'নিবন্ধন যাচাই করুন'}</button>
+      {message && <p className="form-error" role="alert">{message}</p>}
+    </form>
+    {result && <PublicNotice title="নিবন্ধন পাওয়া গেছে">
+      <div role="status">
         <p>নিবন্ধন আইডি: <strong dir="ltr">{result.registrationId}</strong></p>
         <p>পেমেন্টের অবস্থা: {labels[result.paymentStatus]}</p>
-      </> : <p>{message}</p>}
-    </section>
-  </main>
+      </div>
+    </PublicNotice>}
+    <div className="public-page-actions"><a href="/my-registration" className="form-link">নিজের নিবন্ধন কার্ড খুঁজুন</a></div>
+  </PublicPageFrame>
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { PublicPageFrame } from './PublicPageFrame'
 
 type Result = {
   registrationId: string
@@ -119,8 +120,7 @@ export function RegistrationLookup() {
     if (clearPhone) setPhone('')
   }
 
-  return <main id="main" className="shell registration">
-    <h1>আমার নিবন্ধন খুঁজুন</h1>
+  return <PublicPageFrame title="আমার নিবন্ধন খুঁজুন" intro="নিবন্ধনের সময় দেওয়া মোবাইল নম্বর যাচাই করে আগের নিবন্ধন ও কার্ড দেখুন।">
     {step === 'results' ? <section className="lookup-results" aria-label="নিবন্ধনের ফলাফল">
       <p role="status">{number.format(results.length)}টি নিবন্ধন পাওয়া গেছে।</p>
       {results.map((row, index) => <article className="notice" key={row.registrationId}>
@@ -161,5 +161,5 @@ export function RegistrationLookup() {
         {step === 'code' && <button className="form-link" type="button" disabled={busy} onClick={() => reset(false)}>নম্বর বদলান বা নতুন কোড নিন</button>}
       </div>
     </form>}
-  </main>
+  </PublicPageFrame>
 }

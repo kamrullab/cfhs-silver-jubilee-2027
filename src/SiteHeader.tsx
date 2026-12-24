@@ -16,7 +16,12 @@ export function SiteHeader({ path, school }: { path: string; school: string }) {
             onClick={() => setExpanded(value => !value)}>{expanded ? 'মেনু বন্ধ' : 'মেনু'}</button>
         </div>
       </div>
-      <nav id="site-navigation" className="site-nav" data-expanded={expanded} aria-label="প্রধান নেভিগেশন">
+      <nav id="site-navigation" className="site-nav" data-expanded={expanded} aria-label="প্রধান নেভিগেশন"
+        onKeyDown={event => {
+          if (event.key !== 'Escape' || !expanded) return
+          setExpanded(false)
+          document.querySelector<HTMLButtonElement>('.menu-toggle')?.focus()
+        }}>
         {[['/', 'প্রচ্ছদ'], ...publicLinks, ['/my-registration', 'আমার নিবন্ধন']].map(([href, label]) =>
           <a key={href} href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
       </nav>

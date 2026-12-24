@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { PublicNotice } from './PublicPageFrame'
 
 type Item = { id: number; title: string; description: string; image_url: string | null; starts_at: string | null }
 type Batch = { year: number; registrations: number; guests: number }
@@ -9,6 +10,7 @@ const clock = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'full', timeStyle: '
 export function usePortal<T>(section: string) {
   const [data, setData] = useState<{ settings: Settings | null; items: T[] }>()
   const [unavailable, setUnavailable] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
     fetch(`/api/portal?section=${encodeURIComponent(section)}`, { signal: controller.signal })
@@ -16,11 +18,50 @@ export function usePortal<T>(section: string) {
         if (!response.ok) throw new Error()
         return response.json()
       })
-      .then(value => setData(value))
+      .then(value => { if (!controller.signal.aborted) setData(value) })
       .catch(() => { if (!controller.signal.aborted) setUnavailable(true) })
     return () => controller.abort()
-  }, [section])
-  return { data, unavailable }
+  }, [section, attempt])
+  return { data, unavailable, retry: () => { setUnavailable(false); setAttempt(value => value + 1) } }
+}
+
+function FeedState({ unavailable, ready, empty, retry }: {
+  unavailable: boolean; ready: boolean; empty: string; retry: () => void
+}) {
+  if (!unavailable && !ready) return <p className="portal-empty" role="status">তথ্য লোড হচ্ছে…</p>
+  return <PublicNotice title={unavailable ? 'তথ্য এখন পাওয়া যাচ্ছে না' : empty}
+    actions={unavailable && <button className="form-link" type="button" onClick={retry}>আবার চেষ্টা করুন</button>}>
+    {unavailable && <p>এই বিভাগের তথ্য দেখতে আবার চেষ্টা করুন।</p>}
+  </PublicNotice>
+}
+
+function Gallery({ items }: { items: Item[] }) {
+  const [selected, setSelected] = useState<Item>()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const opener = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (selected && !dialog.current?.open) dialog.current?.showModal()
+  }, [selected])
+  return <>
+    <div className="portal-grid gallery-grid">{items.map(item => item.image_url
+      ? <button className="gallery-tile" key={item.id} type="button" onClick={event => {
+        opener.current = event.currentTarget; setSelected(item)
+      }}>
+        <img src={item.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" />
+        <span>{item.title}</span>
+      </button>
+      : <article className="notice" key={item.id}><h2>{item.title}</h2><p>{item.description}</p></article>)}</div>
+    <dialog className="gallery-dialog" ref={dialog} aria-label={selected?.title ?? 'গ্যালারির ছবি'}
+      onClose={() => { setSelected(undefined); opener.current?.focus() }}>
+      {selected?.image_url && <>
+        <div className="gallery-dialog-bar"><strong>{selected.title}</strong>
+          <button type="button" className="form-link" onClick={() => dialog.current?.close()}>বন্ধ করুন</button>
+        </div>
+        <img src={selected.image_url} alt={selected.title} referrerPolicy="no-referrer" />
+        {selected.description && <p>{selected.description}</p>}
+      </>}
+    </dialog>
+  </>
 }
 
 export function EventClock({ settings }: { settings?: Settings | null }) {
@@ -45,12 +86,10 @@ export function EventClock({ settings }: { settings?: Settings | null }) {
 export function ContentFeed({ section, empty, limit, heading, hideWhenEmpty }: {
   section: string; empty: string; limit?: number; heading?: string; hideWhenEmpty?: boolean
 }) {
-  const { data, unavailable } = usePortal<Item>(section)
+  const { data, unavailable, retry } = usePortal<Item>(section)
   const items = data?.items.slice(0, limit)
-  if (!items?.length) return hideWhenEmpty ? null : <p className="portal-empty" role="status">
-    {unavailable ? 'এই বিভাগের তথ্য এখন পাওয়া যাচ্ছে না। পরে আবার দেখুন।' : data ? empty : 'তথ্য লোড হচ্ছে…'}
-  </p>
-  const feed = <div className="portal-grid content-grid">
+  if (!items?.length) return hideWhenEmpty ? null : <FeedState unavailable={unavailable} ready={Boolean(data)} empty={empty} retry={retry} />
+  const feed = section === 'gallery' ? <Gallery items={items} /> : <div className={`portal-grid content-grid feed-${section}`}>
     {items.map(item => <article className="notice content-card" key={item.id}>
       {item.image_url && <a href={item.image_url} target="_blank" rel="noreferrer">
         <img src={item.image_url} alt={`${item.title} — পূর্ণ ছবি দেখুন`} loading="lazy" referrerPolicy="no-referrer" />
@@ -65,23 +104,34 @@ export function ContentFeed({ section, empty, limit, heading, hideWhenEmpty }: {
 }
 
 export function BatchSummary({ limit, heading, hideWhenEmpty }: { limit?: number; heading?: string; hideWhenEmpty?: boolean }) {
-  const { data, unavailable } = usePortal<Batch>('batches')
+  const { data, unavailable, retry } = usePortal<Batch>('batches')
+  const [query, setQuery] = useState('')
+  const [order, setOrder] = useState('year')
   const rows = data?.items
-  if (!rows?.length) return hideWhenEmpty ? null : <p className="portal-empty" role="status">
-    {unavailable ? 'ব্যাচের তথ্য এখন পাওয়া যাচ্ছে না।' : data ? 'ব্যাচের পরিসংখ্যান এখনো প্রকাশিত হয়নি।' : 'ব্যাচের তথ্য লোড হচ্ছে…'}
-  </p>
+  if (!rows?.length) return hideWhenEmpty ? null :
+    <FeedState unavailable={unavailable} ready={Boolean(data)} empty="ব্যাচের পরিসংখ্যান এখনো প্রকাশিত হয়নি" retry={retry} />
   const registrations = rows.reduce((sum, row) => sum + row.registrations, 0)
   const guests = rows.reduce((sum, row) => sum + row.guests, 0)
   const max = Math.max(1, ...rows.map(row => row.registrations))
+  const digits = query.trim().replace(/[০-৯]/g, value => String(value.charCodeAt(0) - 2534))
+  const visible = rows.filter(row => String(row.year).includes(digits)).sort((a, b) =>
+    order === 'participation' ? b.registrations - a.registrations || b.year - a.year : b.year - a.year)
   const summary = <div className="batch-summary">
     <dl className="portal-grid">{[[rows.length, 'ব্যাচ'], [registrations, 'নিবন্ধন'], [guests, 'অতিরিক্ত অতিথি']].map(([value, label]) =>
       <div className="notice stat" key={label}><dt>{label}</dt><dd>{bn.format(Number(value))}</dd></div>)}</dl>
-    <div className="notice admin-table-scroll"><table className="admin-table">
+    {limit === undefined && <div className="public-filters">
+      <label className="form-field">পাসের সাল খুঁজুন<input type="search" value={query} onChange={event => setQuery(event.target.value)}
+        placeholder="যেমন ২০১০" inputMode="numeric" maxLength={4} /></label>
+      <label className="form-field">সাজানোর ক্রম<select value={order} onChange={event => setOrder(event.target.value)}>
+        <option value="year">পাসের সাল</option><option value="participation">বেশি নিবন্ধন আগে</option>
+      </select></label>
+    </div>}
+    <div className="notice admin-table-scroll"><table className="admin-table public-batch-table">
       <caption className="sr-only">ব্যাচ অনুযায়ী নিবন্ধন</caption>
       <thead><tr><th scope="col">ব্যাচ</th><th scope="col">নিবন্ধন</th><th scope="col">অতিথি</th></tr></thead>
-      <tbody>{rows.slice(0, limit).map(row => <tr key={row.year}><th scope="row">{bn.format(row.year)}</th>
+      <tbody>{visible.length ? visible.slice(0, limit).map(row => <tr key={row.year}><th scope="row">{bn.format(row.year)}</th>
         <td>{bn.format(row.registrations)} <meter min={0} max={max} value={row.registrations} aria-label="নিবন্ধন" /></td>
-        <td>{bn.format(row.guests)}</td></tr>)}</tbody>
+        <td>{bn.format(row.guests)}</td></tr>) : <tr><td colSpan={3}>এই সালে কোনো ব্যাচ পাওয়া যায়নি।</td></tr>}</tbody>
     </table></div>
   </div>
   return heading ? <section className="shell home-links"><h2>{heading}</h2>{summary}</section> : summary

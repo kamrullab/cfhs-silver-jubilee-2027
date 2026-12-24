@@ -1,4 +1,5 @@
-import { BatchSummary, ContentFeed } from './PortalContent'
+import { BatchSummary, ContentFeed, EventClock, usePortal } from './PortalContent'
+import { PublicNotice, PublicPageFrame } from './PublicPageFrame'
 
 export const publicLinks = [
   ['/about', 'আয়োজন সম্পর্কে'],
@@ -11,95 +12,110 @@ export const publicLinks = [
   ['/contact', 'যোগাযোগ'],
 ] as const
 
-const pages: Record<string, { title: string; intro: string; sections: [string, string][] }> = {
+type PublicPage = { title: string; intro: string; empty?: string; links?: [string, string][] }
+const pages: Record<string, PublicPage> = {
   '/about': {
     title: 'রজতজয়ন্তী সম্পর্কে',
     intro: '২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।',
-    sections: [
-      ['আমাদের আয়োজন', 'চর ফকিরা উচ্চ বিদ্যালয়ের প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক এবং শুভানুধ্যায়ীদের একত্র করবে এই রজতজয়ন্তী।'],
-      ['কে নিবন্ধন করতে পারবেন?', 'প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক, প্রাক্তন শিক্ষক, অতিথি ও শুভানুধ্যায়ীরা নিবন্ধন করতে পারবেন।'],
-    ],
+    links: [['/registration','নিবন্ধন করুন'], ['/schedule','সময়সূচি দেখুন']],
   },
   '/schedule': {
     title: 'অনুষ্ঠানের সময়সূচি',
     intro: 'অনুষ্ঠানের তারিখ ও পর্বগুলোর সময় এখানে প্রকাশ করা হবে।',
-    sections: [['সময়সূচি প্রকাশের অপেক্ষায়', 'আয়োজকেরা চূড়ান্ত সময়সূচি ঘোষণা করলে আবার এখানে দেখুন।']],
+    empty: 'সময়সূচি এখনো প্রকাশিত হয়নি',
+    links: [['/contact','আয়োজকদের সঙ্গে যোগাযোগ']],
   },
   '/batches': {
     title: 'ব্যাচভিত্তিক নিবন্ধন',
     intro: 'ব্যাচ অনুযায়ী নিবন্ধন, অংশগ্রহণ ও অতিথির হিসাব।',
-    sections: [['পরিসংখ্যান এখনো প্রকাশিত হয়নি', 'ব্যাচের তথ্য প্রকাশ হলে এখান থেকে ব্যাচভিত্তিক নিবন্ধন দেখা যাবে।']],
+    links: [['/registration','নিজের ব্যাচে নিবন্ধন করুন']],
   },
   '/gallery': {
     title: 'স্মৃতির গ্যালারি',
     intro: 'বিদ্যালয়, সহপাঠী ও পুনর্মিলনের ছবি।',
-    sections: [['এখনো কোনো ছবি প্রকাশিত হয়নি', 'আয়োজকদের অনুমোদনের পর ছবি এখানে প্রকাশ করা হবে।']],
+    empty: 'এখনো কোনো ছবি প্রকাশিত হয়নি',
+    links: [['/memories','স্মৃতিচারণ পড়ুন']],
   },
   '/memories': {
     title: '২৫ বছরের স্মৃতিচারণ',
     intro: 'শ্রেণিকক্ষ, খেলার মাঠ আর প্রিয় মুখগুলোর স্মৃতি।',
-    sections: [
-      ['বিদ্যালয়ের পথচলা', 'বিদ্যালয়ের ইতিহাস ও পুরোনো দিনের ঘটনাগুলো যাচাই করে এখানে প্রকাশ করা হবে।'],
-      ['শিক্ষক ও সহপাঠীদের স্মরণে', 'শ্রদ্ধাঞ্জলি ও প্রাক্তন শিক্ষার্থীদের স্মৃতিচারণ প্রকাশের জন্য এই অংশটি রাখা হয়েছে।'],
-    ],
+    empty: 'স্মৃতিচারণ এখনো প্রকাশিত হয়নি',
+    links: [['/gallery','স্মৃতির গ্যালারি দেখুন'], ['/guestbook','শুভেচ্ছাবার্তা পড়ুন']],
   },
   '/sponsors': {
     title: 'স্পন্সর ও অনুদান',
     intro: 'যাঁদের সহযোগিতায় রজতজয়ন্তীর আয়োজন এগিয়ে যাবে।',
-    sections: [['সহযোগিতার তথ্য প্রকাশের অপেক্ষায়', 'স্পন্সর, অনুদান ও সহযোগিতার অনুমোদিত নির্দেশনা এখানে জানানো হবে।']],
+    empty: 'সহযোগিতার তথ্য এখনো প্রকাশিত হয়নি',
+    links: [['/contact','সহযোগিতার জন্য যোগাযোগ করুন']],
   },
   '/guestbook': {
     title: 'শুভেচ্ছাবার্তা',
     intro: 'বিদ্যালয়ের জন্য প্রাক্তন শিক্ষার্থী, শিক্ষক ও শুভানুধ্যায়ীদের শুভেচ্ছা।',
-    sections: [['শুভেচ্ছা জমা এখনো চালু হয়নি', 'প্রকাশের আগে আয়োজকেরা প্রতিটি বার্তা পর্যালোচনা করবেন।']],
+    empty: 'এখনো কোনো শুভেচ্ছাবার্তা প্রকাশিত হয়নি',
+    links: [['/memories','স্মৃতিচারণ পড়ুন']],
   },
   '/contact': {
     title: 'যোগাযোগ',
     intro: 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী উদযাপন কমিটি',
-    sections: [['যোগাযোগের তথ্য প্রকাশের অপেক্ষায়', 'কমিটির অনুমোদিত ফোন নম্বর, ইমেইল ও অনুষ্ঠানস্থলের ঠিকানা এখানে পাওয়া যাবে।']],
+    empty: 'কমিটির যোগাযোগের তথ্য এখনো প্রকাশিত হয়নি',
+    links: [['/about#faq','সাধারণ প্রশ্ন দেখুন'], ['/my-registration','নিজের নিবন্ধন খুঁজুন']],
   },
   '/registration/success': {
     title: 'নিবন্ধন নিশ্চিতকরণ',
-    intro: 'জমা দেওয়ার পর নিবন্ধন আইডি ও কার্ড ফর্মের নিশ্চিতকরণ অংশে দেখানো হয়।',
-    sections: [],
+    intro: 'নিবন্ধন জমা দেওয়ার পর আইডি ও JPEG কার্ড এই ধাপে দেখা যায়।',
+    links: [['/my-registration','আগের নিবন্ধন খুঁজুন'], ['/verify','কার্ড যাচাই করুন']],
   },
+}
+
+export function publicPageTitle(path: string) {
+  const serviceTitles: Record<string, string> = {
+    '/registration': 'রজতজয়ন্তী নিবন্ধন',
+    '/my-registration': 'আমার নিবন্ধন',
+    '/verify': 'নিবন্ধন যাচাই',
+    '/admin': 'আয়োজন ব্যবস্থাপনা',
+  }
+  return pages[path]?.title ?? serviceTitles[path] ?? 'পৃষ্ঠাটি পাওয়া যায়নি'
+}
+
+function ScheduleDate() {
+  const { data, unavailable } = usePortal('schedule')
+  if (!data && !unavailable) return null
+  return <PublicNotice title="অনুষ্ঠানের তারিখ">
+    {unavailable ? <p>তারিখ এখন যাচাই করা যাচ্ছে না।</p> : <EventClock settings={data?.settings} />}
+  </PublicNotice>
 }
 
 export function PortalPage({ path }: { path: string }) {
   const page = pages[path]
   const section = path.slice(1)
-  const hasFeed = ['schedule', 'gallery', 'memories', 'sponsors', 'guestbook', 'contact'].includes(section)
-  if (!page) return <main id="main" className="shell portal-page">
-    <h1>পৃষ্ঠাটি পাওয়া যায়নি</h1>
-    <a className="form-link" href="/">প্রচ্ছদে ফিরে যান</a>
-  </main>
+  if (!page) return <PublicPageFrame title="পৃষ্ঠাটি পাওয়া যায়নি" intro="মেনু থেকে অন্য পৃষ্ঠা বেছে নিন।">
+    <div className="public-page-actions"><a className="button" href="/">প্রচ্ছদে ফিরে যান</a></div>
+  </PublicPageFrame>
 
-  return <main id="main" className="portal-page">
-    <div className="page-banner">
-      <div className="shell">
-        <a className="page-crumb" href="/">প্রচ্ছদ</a>
-        <h1>{page.title}</h1>
-        <p>{page.intro}</p>
-      </div>
-    </div>
-    <div className="shell page-body">
+  return <PublicPageFrame title={page.title} intro={page.intro}>
+      {section === 'schedule' && <ScheduleDate />}
       {section === 'batches' && <BatchSummary />}
-      {hasFeed && <ContentFeed section={section} empty={page.sections[0][0]} />}
-      {(section === 'about' ? page.sections : []).map(([title, description]) => <section className="notice" key={title}>
-        <h2>{title}</h2>
-        <p>{description}</p>
-      </section>)}
-      {path === '/about' && <div className="flex flex-wrap gap-4">
-        <a className="button" href="/registration">নিবন্ধন করুন</a>
-        <a className="button" href="/schedule">সময়সূচি দেখুন</a>
-      </div>}
-      {path === '/about' && <section className="notice faq">
+      {page.empty && <ContentFeed section={section} empty={page.empty} />}
+      {path === '/about' && <>
+        <div className="portal-grid about-grid">
+          <PublicNotice title="আমাদের আয়োজন"><p>চর ফকিরা উচ্চ বিদ্যালয়ের প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক ও শুভানুধ্যায়ীরা রজতজয়ন্তীতে একত্র হবেন।</p></PublicNotice>
+          <PublicNotice title="কারা অংশ নিতে পারবেন?"><p>প্রাক্তন ও বর্তমান শিক্ষার্থী, বর্তমান ও প্রাক্তন শিক্ষক, অতিথি এবং শুভানুধ্যায়ীরা নিবন্ধন করতে পারবেন।</p></PublicNotice>
+        </div>
+        <section className="notice faq" id="faq">
         <h2>সাধারণ প্রশ্ন</h2>
         <details><summary>একই মোবাইল নম্বর দিয়ে আবার নিবন্ধন করা যাবে?</summary><p>হ্যাঁ। প্রতিটি নিবন্ধনের জন্য আলাদা নিবন্ধন আইডি পাওয়া যাবে।</p></details>
         <details><summary>পেমেন্ট জমা দেওয়ার পর কী হবে?</summary><p>নিবন্ধন আইডি দেওয়া হবে। আয়োজকেরা আলাদাভাবে পেমেন্ট যাচাই করবেন।</p></details>
         <details><summary>আগের কার্ড কীভাবে পাব?</summary><p><a className="form-link" href="/my-registration">আমার নিবন্ধন</a> পৃষ্ঠায় মোবাইল নম্বর যাচাই করুন।</p></details>
-      </section>}
-      {path === '/registration/success' && <a className="form-link" href="/verify">কার্ডের QR কোড দিয়ে যাচাই করুন</a>}
-    </div>
-  </main>
+        </section>
+      </>}
+      {path === '/guestbook' && <PublicNotice title="শুভেচ্ছা প্রকাশের নিয়ম">
+        <p>আয়োজকেরা পর্যালোচনার পর বার্তা প্রকাশ করেন। অনলাইনে বার্তা জমা চালু হলে এখানেই জানানো হবে।</p>
+      </PublicNotice>}
+      {path === '/registration/success' && <PublicNotice title="আগের কার্ড আবার পেতে চান?">
+        <p>নিবন্ধনের সময় দেওয়া মোবাইল নম্বর যাচাই করে আগের নিবন্ধন ও সংরক্ষিত কার্ড খুঁজুন।</p>
+      </PublicNotice>}
+      {page.links && <nav className="public-page-actions" aria-label="পরবর্তী পদক্ষেপ">
+        {page.links.map(([href, label]) => <a key={href} className="button" href={href}>{label}</a>)}
+      </nav>}
+  </PublicPageFrame>
 }

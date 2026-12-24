@@ -1,20 +1,23 @@
 import { createRoot } from 'react-dom/client'
+import { lazy, Suspense, useEffect } from 'react'
 import { Registration } from './Registration'
 import { Verify } from './Verify'
-import { PortalPage } from './PortalPages'
+import { PortalPage, publicPageTitle } from './PortalPages'
 import { SiteHeader } from './SiteHeader'
 import { RegistrationLookup } from './RegistrationLookup'
-import { AdminOverview } from './AdminOverview'
 import { BatchSummary, ContentFeed, EventClock, usePortal } from './PortalContent'
 import './styles.css'
+import './publicPages.css'
 
 const school = 'চর ফকিরা উচ্চ বিদ্যালয়'
+const AdminOverview = lazy(() => import('./AdminOverview').then(module => ({ default: module.AdminOverview })))
 
 function HomeUpdates() {
-  const { data } = usePortal('announcements')
+  const { data, unavailable } = usePortal('announcements')
   return <section id="updates" className="notice home-update">
     <h2>অনুষ্ঠানের তথ্য</h2>
-    <EventClock settings={data?.settings} />
+    {unavailable ? <p>অনুষ্ঠানের তারিখ এখন যাচাই করা যাচ্ছে না।</p> : <EventClock settings={data?.settings} />}
+    {data?.settings && <p className="event-status">{data.settings.registration_open ? 'নিবন্ধন খোলা আছে' : 'নিবন্ধন এখন বন্ধ'}</p>}
     <a className="form-link" href="/schedule">সময়সূচি দেখুন</a>
   </section>
 }
@@ -23,12 +26,16 @@ function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
   const registration = path === '/registration'
   const verification = path === '/verify'
+  useEffect(() => {
+    if (path !== '/') document.title = `${publicPageTitle(path)} | ${school}`
+  }, [path])
   return (
     <>
       <a className="skip" href="#main">মূল অংশে যান</a>
       <SiteHeader path={path} school={school} />
       {registration ? <Registration /> : verification ? <Verify /> :
-        path === '/my-registration' ? <RegistrationLookup /> : path === '/admin' ? <AdminOverview /> :
+        path === '/my-registration' ? <RegistrationLookup /> : path === '/admin' ?
+          <Suspense fallback={<main id="main" className="shell page-body"><p role="status">পৃষ্ঠা লোড হচ্ছে…</p></main>}><AdminOverview /></Suspense> :
         path !== '/' ? <PortalPage path={path} /> : <main id="main">
         <section className="hero">
           <div className="shell hero-layout">
@@ -60,15 +67,17 @@ function App() {
         </div>
         <ContentFeed section="announcements" heading="সর্বশেষ ঘোষণা" empty="এখনো কোনো ঘোষণা প্রকাশিত হয়নি।" limit={3} hideWhenEmpty />
         <section className="shell home-links" aria-labelledby="explore">
-          <h2 id="explore">রজতজয়ন্তীর আরও খবর</h2>
+          <h2 id="explore">আয়োজনের বিভিন্ন বিভাগ</h2>
           <div className="portal-grid">
             {[
               ['/batches', 'ব্যাচভিত্তিক নিবন্ধন', 'ব্যাচের অংশগ্রহণের তথ্য দেখুন।'],
               ['/gallery', 'স্মৃতির গ্যালারি', 'বিদ্যালয় ও প্রিয় মুখগুলোর ছবি।'],
               ['/memories', '২৫ বছরের স্মৃতিচারণ', 'বিদ্যালয়ের পথচলা ও প্রাক্তনদের স্মৃতি।'],
               ['/sponsors', 'স্পন্সর ও অনুদান', 'আয়োজনে সহযোগিতার তথ্য।'],
+              ['/guestbook', 'শুভেচ্ছাবার্তা', 'বিদ্যালয়কে জানানো শুভেচ্ছাগুলো পড়ুন।'],
+              ['/contact', 'যোগাযোগ', 'আয়োজন কমিটির প্রকাশিত তথ্য দেখুন।'],
             ].map(([href, title, description]) => <a className="notice portal-link" key={href} href={href}>
-              <h3>{title}</h3><p>{description}</p>
+              <h3>{title}</h3><p>{description}</p><span aria-hidden="true" className="portal-link-arrow">→</span>
             </a>)}
           </div>
         </section>
