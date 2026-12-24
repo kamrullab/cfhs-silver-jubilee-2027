@@ -36,21 +36,23 @@ function App() {
       {registration ? <Registration /> : verification ? <Verify /> :
         path === '/my-registration' ? <RegistrationLookup /> : path === '/admin' ?
           <Suspense fallback={<main id="main" className="shell page-body"><p role="status">পৃষ্ঠা লোড হচ্ছে…</p></main>}><AdminOverview /></Suspense> :
-        path !== '/' ? <PortalPage path={path} /> : <main id="main">
-        <section className="hero">
+        path !== '/' ? <PortalPage path={path} /> : <main id="main" className="jubilee-home">
+        <section className="hero jubilee-hero">
           <div className="shell hero-layout">
-            <div>
+            <div className="hero-intro">
               <p className="eyebrow">{school}</p>
               <h1>শুভ রজতজয়ন্তী <span>২০২৭</span></h1>
               <p className="hero-copy">২৫ বছরের স্মৃতি, ভালোবাসা, বন্ধুত্ব ও গৌরবময় পথচলার এক অনন্য উদযাপন।</p>
               <div className="hero-actions">
                 <a className="button" href="/registration">নিবন্ধন করুন</a>
-                <a className="button hero-secondary" href="/about">আয়োজন সম্পর্কে</a>
+                <a className="button hero-secondary" href="/schedule">সময়সূচি দেখুন</a>
               </div>
             </div>
-            <div className="jubilee-art" aria-hidden="true">
-              <div className="seal"><span>২৫</span><small>বছরের পথচলা</small></div>
-            </div>
+            <figure className="hero-art" aria-label="রজতজয়ন্তীর ২৫ বছর">
+              <img src="/images/jubilee-reunion-cover.jpg" width="1448" height="1086" fetchPriority="high"
+                alt="স্কুলের আঙিনায় প্রাক্তন সহপাঠীদের পুনর্মিলনের ইলাস্ট্রেশন" />
+              <div className="hero-medallion" aria-hidden="true"><strong>২৫</strong><span>বছরের পথচলা</span></div>
+            </figure>
           </div>
         </section>
         <div className="shell quick-actions" aria-label="নিবন্ধনের সেবা">
@@ -59,14 +61,15 @@ function App() {
           <a href="/verify"><strong>কার্ড যাচাই</strong><span>নিবন্ধন ও পেমেন্টের অবস্থা দেখুন</span></a>
         </div>
         <div className="shell details">
-          <section id="about">
+          <section id="about" className="home-story">
             <h2>২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।</h2>
-            <p>প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক এবং শুভানুধ্যায়ীদের নিয়ে আমাদের রজতজয়ন্তীর আয়োজন। এই উদযাপনে পুরোনো সহপাঠীদের সঙ্গে আবার দেখা হবে, ভাগ করে নেওয়া হবে বিদ্যালয়ের স্মৃতি।</p>
+            <p>প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক এবং শুভানুধ্যায়ীদের নিয়ে আমাদের রজতজয়ন্তীর আয়োজন। পুরোনো সহপাঠীদের সঙ্গে আবার দেখা হবে, ভাগ করে নেওয়া হবে বিদ্যালয়ের স্মৃতি।</p>
+            <a className="form-link" href="/about">আয়োজন সম্পর্কে জানুন</a>
           </section>
           <HomeUpdates />
         </div>
         <ContentFeed section="announcements" heading="সর্বশেষ ঘোষণা" empty="এখনো কোনো ঘোষণা প্রকাশিত হয়নি।" limit={3} hideWhenEmpty />
-        <section className="shell home-links" aria-labelledby="explore">
+        <section className="shell home-links home-directory" aria-labelledby="explore">
           <h2 id="explore">আয়োজনের বিভিন্ন বিভাগ</h2>
           <div className="portal-grid">
             {[

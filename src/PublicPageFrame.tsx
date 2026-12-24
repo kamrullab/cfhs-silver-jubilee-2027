@@ -11,6 +11,7 @@ export function PublicPageFrame({ title, intro, children, actions }: {
         <p>{intro}</p>
         {actions && <div className="page-banner-actions">{actions}</div>}
       </div>
+      <span className="page-jubilee-mark" aria-hidden="true">২৫</span>
     </header>
     <div className="shell page-body">{children}</div>
   </main>
