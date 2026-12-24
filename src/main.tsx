@@ -14,11 +14,15 @@ const AdminOverview = lazy(() => import('./AdminOverview').then(module => ({ def
 
 function HomeUpdates() {
   const { data, unavailable } = usePortal('announcements')
-  return <section id="updates" className="notice home-update">
-    <h2>অনুষ্ঠানের তথ্য</h2>
-    {unavailable ? <p>অনুষ্ঠানের তারিখ এখন যাচাই করা যাচ্ছে না।</p> : <EventClock settings={data?.settings} />}
-    {data?.settings && <p className="event-status">{data.settings.registration_open ? 'নিবন্ধন খোলা আছে' : 'নিবন্ধন এখন বন্ধ'}</p>}
-    <a className="form-link" href="/schedule">সময়সূচি দেখুন</a>
+  const registration = data?.settings?.registration_open
+  return <section id="updates" className="home-update" aria-labelledby="event-info">
+    <h2 id="event-info">অনুষ্ঠানের তথ্য</h2>
+    <dl className="event-overview">
+      <div><dt>নিবন্ধন</dt><dd>{registration === true ? 'খোলা আছে' : registration === false ? 'এখন বন্ধ' : 'শুরুর ঘোষণা বাকি'}</dd></div>
+      <div><dt>অনুষ্ঠানের তারিখ</dt><dd>{unavailable
+        ? 'তারিখ এখন যাচাই করা যাচ্ছে না।' : <EventClock settings={data?.settings} />}</dd></div>
+    </dl>
+    <a className="event-schedule-link" href="/schedule">সময়সূচি দেখুন <span aria-hidden="true">→</span></a>
   </section>
 }
 
@@ -37,22 +41,18 @@ function App() {
         path === '/my-registration' ? <RegistrationLookup /> : path === '/admin' ?
           <Suspense fallback={<main id="main" className="shell page-body"><p role="status">পৃষ্ঠা লোড হচ্ছে…</p></main>}><AdminOverview /></Suspense> :
         path !== '/' ? <PortalPage path={path} /> : <main id="main" className="jubilee-home">
-        <section className="hero jubilee-hero">
+        <section className="hero jubilee-hero" aria-labelledby="welcome-heading">
           <div className="shell hero-layout">
             <div className="hero-intro">
               <p className="eyebrow">{school}</p>
-              <h1>শুভ রজতজয়ন্তী <span>২০২৭</span></h1>
+              <h1 id="welcome-heading">শুভ রজতজয়ন্তী <span>২০২৭</span></h1>
               <p className="hero-copy">২৫ বছরের স্মৃতি, ভালোবাসা, বন্ধুত্ব ও গৌরবময় পথচলার এক অনন্য উদযাপন।</p>
               <div className="hero-actions">
                 <a className="button" href="/registration">নিবন্ধন করুন</a>
-                <a className="button hero-secondary" href="/schedule">সময়সূচি দেখুন</a>
+                <a className="button hero-secondary" href="/about">আয়োজন সম্পর্কে</a>
               </div>
             </div>
-            <figure className="hero-art" aria-label="রজতজয়ন্তীর ২৫ বছর">
-              <img src="/images/jubilee-reunion-cover.jpg" width="1448" height="1086" fetchPriority="high"
-                alt="স্কুলের আঙিনায় প্রাক্তন সহপাঠীদের পুনর্মিলনের ইলাস্ট্রেশন" />
-              <div className="hero-medallion" aria-hidden="true"><strong>২৫</strong><span>বছরের পথচলা</span></div>
-            </figure>
+            <HomeUpdates />
           </div>
         </section>
         <div className="shell quick-actions" aria-label="নিবন্ধনের সেবা">
@@ -66,7 +66,6 @@ function App() {
             <p>প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক এবং শুভানুধ্যায়ীদের নিয়ে আমাদের রজতজয়ন্তীর আয়োজন। পুরোনো সহপাঠীদের সঙ্গে আবার দেখা হবে, ভাগ করে নেওয়া হবে বিদ্যালয়ের স্মৃতি।</p>
             <a className="form-link" href="/about">আয়োজন সম্পর্কে জানুন</a>
           </section>
-          <HomeUpdates />
         </div>
         <ContentFeed section="announcements" heading="সর্বশেষ ঘোষণা" empty="এখনো কোনো ঘোষণা প্রকাশিত হয়নি।" limit={3} hideWhenEmpty />
         <section className="shell home-links home-directory" aria-labelledby="explore">
