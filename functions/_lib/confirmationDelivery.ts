@@ -14,7 +14,10 @@ interface DeliveryInput {
   card: RegistrationCard
   jpeg: Blob
   siteOrigin: URL
+  resendRequestId?: string
 }
+
+export type CardStorageEnv = Pick<DeliveryEnv, 'SUPABASE_URL' | 'SUPABASE_SERVICE_ROLE_KEY'>
 
 const statusLabels = {
   submitted: 'পেমেন্টের তথ্য জমা হয়েছে',
@@ -59,34 +62,39 @@ function toBase64(buffer: ArrayBuffer) {
   return parts.join('')
 }
 
-// Call only from a trusted card-rendering job with the configured site origin.
-export async function deliverRegistrationConfirmation(env: DeliveryEnv, input: DeliveryInput) {
-  const { card, jpeg, siteOrigin, registrationRowId } = input
-  if (!Number.isSafeInteger(registrationRowId) || registrationRowId <= 0
-    || !/^CFHS-SJ27-\d{6,}$/.test(card.id) || siteOrigin.protocol !== 'https:'
-    || jpeg.type !== 'image/jpeg' || jpeg.size < 4 || jpeg.size > 10 * 1024 * 1024) {
+async function validateJpeg(jpeg: Blob) {
+  if (jpeg.type !== 'image/jpeg' || jpeg.size < 4 || jpeg.size > 10 * 1024 * 1024) {
     throw new Error('Invalid card delivery input')
   }
   const signature = new Uint8Array(await jpeg.slice(0, 3).arrayBuffer())
   if (signature[0] !== 255 || signature[1] !== 216 || signature[2] !== 255) {
     throw new Error('Invalid JPEG signature')
   }
+}
 
+function storageClient(env: CardStorageEnv) {
   const supabaseHeaders = {
     apikey: env.SUPABASE_SERVICE_ROLE_KEY,
     Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
   }
-  const supabase = (path: string, options?: RequestInit) =>
+  return (path: string, options?: RequestInit) =>
     fetch(new URL(path, env.SUPABASE_URL), { ...options, headers: { ...supabaseHeaders, ...options?.headers } })
-  const rowFilter = `registration_id=eq.${registrationRowId}`
-  const state = await supabase(`/rest/v1/confirmation_emails?${rowFilter}&select=status,provider_message_id`)
-  if (!state.ok) throw new Error('Confirmation email state unavailable')
-  const [previous] = await state.json() as { status: string; provider_message_id: string | null }[]
-  if (previous?.status === 'submitted') return previous.provider_message_id
-  const downloadUrl = await createCardDownloadUrl(siteOrigin, card.id, env.CARD_DOWNLOAD_SECRET)
+}
 
-  const filename = `${card.id}.jpg`
-  const objectPath = `confirmations/${filename}`
+function cardPath(id: string) {
+  if (!/^CFHS-SJ27-\d{6,}$/.test(id)) throw new Error('Invalid card ID')
+  return `confirmations/${id}.jpg`
+}
+
+export async function fetchStoredRegistrationCard(env: CardStorageEnv, id: string) {
+  const path = cardPath(id)
+  return storageClient(env)(`/storage/v1/object/authenticated/registration-cards/${path}`)
+}
+
+export async function storeRegistrationCard(env: CardStorageEnv, rowId: number, id: string, jpeg: Blob) {
+  await validateJpeg(jpeg)
+  const supabase = storageClient(env)
+  const objectPath = cardPath(id)
   const upload = await supabase(`/storage/v1/object/registration-cards/${objectPath}`, {
     method: 'POST',
     headers: { 'Content-Type': jpeg.type, 'x-upsert': 'true' },
@@ -94,17 +102,37 @@ export async function deliverRegistrationConfirmation(env: DeliveryEnv, input: D
   })
   if (!upload.ok) throw new Error('Registration card storage failed')
 
+  const cardRow = await supabase('/rest/v1/registration_cards?on_conflict=registration_id', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+    body: JSON.stringify({ registration_id: rowId, object_path: objectPath, generated_at: new Date().toISOString() }),
+  })
+  if (!cardRow.ok) throw new Error('Registration card record failed')
+}
+
+// Inputs are assembled from a trusted registration snapshot and private storage.
+export async function deliverRegistrationConfirmation(env: DeliveryEnv, input: DeliveryInput) {
+  const { card, jpeg, siteOrigin, registrationRowId, resendRequestId } = input
+  if (!Number.isSafeInteger(registrationRowId) || registrationRowId <= 0 || siteOrigin.protocol !== 'https:') {
+    throw new Error('Invalid card delivery input')
+  }
+  const supabase = storageClient(env)
+  const rowFilter = `registration_id=eq.${registrationRowId}`
+  const state = await supabase(`/rest/v1/confirmation_emails?${rowFilter}&select=status,provider_message_id`)
+  if (!state.ok) throw new Error('Confirmation email state unavailable')
+  const [previous] = await state.json() as { status: string; provider_message_id: string | null }[]
+  if (!resendRequestId && previous?.status === 'submitted') return previous.provider_message_id
+  const downloadUrl = await createCardDownloadUrl(siteOrigin, card.id, env.CARD_DOWNLOAD_SECRET)
+  if (resendRequestId) await validateJpeg(jpeg)
+  else await storeRegistrationCard(env, registrationRowId, card.id, jpeg)
+  const filename = `${card.id}.jpg`
+
   const writeJson = (path: string, value: unknown, prefer?: string, method = 'POST') =>
     supabase(path, {
       method,
       headers: { 'Content-Type': 'application/json', ...(prefer ? { Prefer: prefer } : {}) },
       body: JSON.stringify(value),
     })
-
-  const cardRow = await writeJson('/rest/v1/registration_cards?on_conflict=registration_id', {
-    registration_id: registrationRowId, object_path: objectPath, generated_at: new Date().toISOString(),
-  }, 'resolution=merge-duplicates')
-  if (!cardRow.ok) throw new Error('Registration card record failed')
 
   const emailRow = await writeJson('/rest/v1/confirmation_emails?on_conflict=registration_id', {
     registration_id: registrationRowId,
@@ -116,7 +144,7 @@ export async function deliverRegistrationConfirmation(env: DeliveryEnv, input: D
     headers: {
       Authorization: `Bearer ${env.RESEND_API_KEY}`,
       'Content-Type': 'application/json',
-      'Idempotency-Key': `registration-confirmation/${card.id}`,
+      'Idempotency-Key': resendRequestId ? `registration-resend/${resendRequestId}` : `registration-confirmation/${card.id}`,
     },
     body: JSON.stringify({
       from: env.RESEND_FROM_EMAIL,
@@ -129,7 +157,7 @@ export async function deliverRegistrationConfirmation(env: DeliveryEnv, input: D
   const provider = response.ok ? await response.json() as { id?: string } : null
   const sent = Boolean(provider?.id)
   const now = new Date().toISOString()
-  const log = await writeJson(`/rest/v1/confirmation_emails?${rowFilter}&status=neq.submitted`, {
+  const log = await writeJson(`/rest/v1/confirmation_emails?${rowFilter}${resendRequestId && sent ? '' : '&status=neq.submitted'}`, {
     status: sent ? 'submitted' : 'failed',
     provider_message_id: provider?.id ?? null,
     last_attempt_at: now,

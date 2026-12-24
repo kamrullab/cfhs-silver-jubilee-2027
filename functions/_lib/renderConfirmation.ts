@@ -74,37 +74,31 @@ function cardHtml(card: RegistrationCard, url: URL) {
     <footer>${qrGraphic(url)}<p>২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।</p><p>${escape(card.committeeContact)}</p></footer></main>`
 }
 
-export async function renderAndDeliverConfirmation(env: ConfirmationEnv, registrationRowId: number, snapshot: Snapshot) {
-  const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_BROWSER_RUN_TOKEN: token, SITE_ORIGIN: origin,
-    SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: key, RESEND_API_KEY: resend,
-    RESEND_FROM_EMAIL: sender, CARD_DOWNLOAD_SECRET: downloadSecret } = env
-  if (!account || !token || !origin || !base || !key || !resend || !sender || !downloadSecret) {
-    throw new Error('Confirmation services are not configured')
-  }
-
+export function confirmationSiteOrigin(origin: string) {
   const siteOrigin = new URL(origin)
-  if (siteOrigin.protocol !== 'https:' || !/^[0-9a-f]{32}$/i.test(account)) {
-    throw new Error('Invalid confirmation renderer configuration')
+  if (siteOrigin.protocol !== 'https:' || siteOrigin.username || siteOrigin.password) {
+    throw new Error('Invalid confirmation site origin')
   }
-  const headers = { apikey: key, Authorization: `Bearer ${key}` }
-  const emailUrl = new URL('/rest/v1/confirmation_emails', base)
-  emailUrl.search = new URLSearchParams({ select: 'status', registration_id: `eq.${registrationRowId}` }).toString()
-  const emailResponse = await fetch(emailUrl, { headers })
-  if (!emailResponse.ok) throw new Error('Confirmation delivery state unavailable')
-  const [email] = await emailResponse.json() as { status: string }[]
-  if (email?.status === 'submitted') return
+  return siteOrigin
+}
 
+export function confirmationCard(snapshot: Snapshot): RegistrationCard {
+  return { ...snapshot, category: categories[snapshot.category] ?? 'অন্যান্য', registeredAt: new Date(snapshot.registeredAt) }
+}
+
+export async function renderConfirmationJpeg(env: ConfirmationEnv, snapshot: Snapshot): Promise<Blob> {
+  const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_BROWSER_RUN_TOKEN: token, SITE_ORIGIN: origin } = env
+  if (!account || !/^[0-9a-f]{32}$/i.test(account) || !token || !origin) {
+    throw new Error('Confirmation renderer is not configured')
+  }
+  const siteOrigin = confirmationSiteOrigin(origin)
   const verifyUrl = new URL('/verify', siteOrigin)
   verifyUrl.searchParams.set('ref', snapshot.verificationReference)
-  const card = {
-    ...snapshot, category: categories[snapshot.category] ?? 'অন্যান্য',
-    registeredAt: new Date(snapshot.registeredAt),
-  }
   const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/browser-run/screenshot`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      html: cardHtml(card, verifyUrl),
+      html: cardHtml(confirmationCard(snapshot), verifyUrl),
       viewport: { width: 1080, height: 900 },
       screenshotOptions: { type: 'jpeg', quality: 93, fullPage: true },
       gotoOptions: { waitUntil: 'networkidle0' },
@@ -112,8 +106,25 @@ export async function renderAndDeliverConfirmation(env: ConfirmationEnv, registr
     }),
   })
   if (!response.ok) throw new Error('Browser Run card render failed')
+  return response.blob()
+}
+
+export async function renderAndDeliverConfirmation(env: ConfirmationEnv, registrationRowId: number, snapshot: Snapshot) {
+  const { SITE_ORIGIN: origin, SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: key,
+    RESEND_API_KEY: resend, RESEND_FROM_EMAIL: sender, CARD_DOWNLOAD_SECRET: downloadSecret } = env
+  if (!origin || !base || !key || !resend || !sender || !downloadSecret) {
+    throw new Error('Confirmation services are not configured')
+  }
+  const siteOrigin = confirmationSiteOrigin(origin)
+  const emailUrl = new URL('/rest/v1/confirmation_emails', base)
+  emailUrl.search = new URLSearchParams({ select: 'status', registration_id: `eq.${registrationRowId}` }).toString()
+  const emailResponse = await fetch(emailUrl, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
+  if (!emailResponse.ok) throw new Error('Confirmation delivery state unavailable')
+  const [email] = await emailResponse.json() as { status: string }[]
+  if (email?.status === 'submitted') return
+
   await deliverRegistrationConfirmation({
     SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: key, RESEND_API_KEY: resend,
     RESEND_FROM_EMAIL: sender, CARD_DOWNLOAD_SECRET: downloadSecret,
-  }, { registrationRowId, card, jpeg: await response.blob(), siteOrigin })
+  }, { registrationRowId, card: confirmationCard(snapshot), jpeg: await renderConfirmationJpeg(env, snapshot), siteOrigin })
 }

@@ -1,4 +1,11 @@
 import { useState } from 'react'
+import { AdminLogin, AdminPayments } from './AdminPayments'
+import type { AdminSession } from './AdminPayments'
+import { AdminRegistrations } from './AdminRegistrations'
+import { AdminReports } from './AdminReports'
+import { AdminBatches } from './AdminBatches'
+import { AdminEventSettings } from './AdminEventSettings'
+import { AdminAttendance } from './AdminAttendance'
 
 const areas = [
   { key: 'registrations', title: 'নিবন্ধন', intro: 'অংশগ্রহণকারী, অতিথি ও ব্যাচ অনুযায়ী নিবন্ধনের তালিকা।', columns: ['নিবন্ধন আইডি', 'নাম', 'ব্যাচ', 'অতিথি', 'পেমেন্ট'] },
@@ -18,8 +25,14 @@ function StatusFilter() {
 }
 
 export function AdminOverview() {
-  const [active, setActive] = useState<(typeof areas)[number]['key']>('registrations')
+  const [active, setActive] = useState<(typeof areas)[number]['key'] | 'reports' | 'batches'>('reports')
+  const [session, setSession] = useState<AdminSession>()
+  const [reportBatch, setReportBatch] = useState<number>()
   const section = areas.find(area => area.key === active) ?? areas[0]
+  const canReview = session?.role === 'super_admin' || session?.role === 'finance_admin'
+  const canList = session?.role === 'super_admin' || session?.role === 'registration_admin'
+  const canConfigure = session?.role === 'super_admin' || session?.role === 'event_manager' || session?.role === 'finance_admin'
+  const canCheckIn = session?.role === 'super_admin' || session?.role === 'event_manager'
   return <main id="main" className="portal-page">
     <div className="page-banner"><div className="shell">
       <a className="page-crumb" href="/">প্রচ্ছদ</a>
@@ -29,20 +42,35 @@ export function AdminOverview() {
     <div className="shell page-body admin-layout">
       <aside className="notice admin-side">
         <h2>আয়োজকের প্রবেশ</h2>
-        <p id="admin-access-status">অ্যাডমিন প্রবেশ এখনো চালু হয়নি। নিচে ব্যবস্থাপনা প্যানেলের বিন্যাস দেখা যাবে।</p>
-        <fieldset disabled aria-describedby="admin-access-status" className="admin-fields">
-          <legend className="sr-only">প্রবেশের তথ্য</legend>
-          <label className="form-field">ইমেইল<input type="email" autoComplete="username" /></label>
-          <label className="form-field">পাসওয়ার্ড<input type="password" autoComplete="current-password" /></label>
-          <button className="button" type="button">প্রবেশ করুন</button>
-        </fieldset>
+        {session ? <div className="admin-fields">
+          <p>অ্যাডমিন হিসেবে প্রবেশ করেছেন।</p>
+          <button className="button" type="button" onClick={() => { setSession(undefined); setActive('reports'); setReportBatch(undefined) }}>বের হয়ে যান</button>
+        </div> : <AdminLogin onLogin={value => { setSession(value); setActive('reports') }} />}
       </aside>
       <section aria-labelledby="admin-section-title" className="admin-content">
         <nav className="admin-sections" aria-label="ব্যবস্থাপনার বিভাগ">
+          <button type="button" aria-pressed={active === 'reports'} onClick={() => setActive('reports')}>ড্যাশবোর্ড</button>
+          <button type="button" aria-pressed={active === 'batches'} onClick={() => setActive('batches')}>ব্যাচ</button>
           {areas.map(area => <button key={area.key} type="button"
-            aria-pressed={active === area.key} onClick={() => setActive(area.key)}>{area.title}</button>)}
+            aria-pressed={active === area.key} onClick={() => { if (active !== area.key) setReportBatch(undefined); setActive(area.key) }}>{area.title}</button>)}
         </nav>
-        <div className="notice admin-panel">
+        {active === 'reports' ? session
+          ? <AdminReports session={session} openBatch={id => { setReportBatch(id); setActive('registrations') }} />
+          : <div className="notice admin-panel"><h2 id="admin-section-title">ড্যাশবোর্ড ও রিপোর্ট</h2><p>রিপোর্ট দেখতে অনুমোদিত অ্যাকাউন্ট দিয়ে প্রবেশ করুন।</p></div>
+          : active === 'batches' ? session && canList
+            ? <AdminBatches session={session} openBatch={id => { setReportBatch(id); setActive('registrations') }} />
+            : <div className="notice admin-panel"><h2 id="admin-section-title">ব্যাচ ব্যবস্থাপনা</h2>
+              <p>{session ? 'এই অ্যাকাউন্টে ব্যাচ ব্যবস্থাপনার অনুমতি নেই।' : 'ব্যাচ ব্যবস্থাপনার জন্য অনুমোদিত অ্যাকাউন্ট দিয়ে প্রবেশ করুন।'}</p></div>
+          : active === 'event' ? session && canConfigure
+            ? <AdminEventSettings session={session} />
+            : <div className="notice admin-panel"><h2 id="admin-section-title">অনুষ্ঠান সেটিংস</h2>
+              <p>{session ? 'এই অ্যাকাউন্টে অনুষ্ঠান সেটিংসের অনুমতি নেই।' : 'সেটিংস পরিচালনার জন্য প্রবেশ করুন।'}</p></div>
+          : active === 'attendance' ? session && canCheckIn
+            ? <AdminAttendance session={session} />
+            : <div className="notice admin-panel"><h2 id="admin-section-title">উপস্থিতি ও QR চেক-ইন</h2>
+              <p>{session ? 'এই অ্যাকাউন্টে চেক-ইনের অনুমতি নেই।' : 'চেক-ইন পরিচালনার জন্য প্রবেশ করুন।'}</p></div>
+          : active === 'payments' && session && canReview ? <AdminPayments session={session} /> :
+          active === 'registrations' && session && canList ? <AdminRegistrations session={session} initialBatch={reportBatch} /> : <div className="notice admin-panel">
           <h2 id="admin-section-title">{section.title}</h2>
           <p>{section.intro}</p>
           {active === 'registrations' && <div className="admin-filters">
@@ -60,7 +88,11 @@ export function AdminOverview() {
             <table className="admin-table">
               <caption className="sr-only">{section.title} তালিকা</caption>
               <thead><tr>{section.columns.map(column => <th scope="col" key={column}>{column}</th>)}</tr></thead>
-              <tbody><tr><td colSpan={section.columns.length}>অনুমোদিত অ্যাডমিন প্রবেশ করলে তথ্য এখানে দেখা যাবে।</td></tr></tbody>
+              <tbody><tr><td colSpan={section.columns.length}>{active === 'payments'
+                ? session ? 'এই অ্যাকাউন্টে পেমেন্ট পর্যালোচনার অনুমতি নেই।' : 'পেমেন্ট দেখতে অনুমোদিত অ্যাকাউন্ট দিয়ে প্রবেশ করুন।'
+                : active === 'registrations'
+                  ? session ? 'এই অ্যাকাউন্টে নিবন্ধন দেখার অনুমতি নেই।' : 'নিবন্ধন দেখতে অনুমোদিত অ্যাকাউন্ট দিয়ে প্রবেশ করুন।'
+                  : 'এই বিভাগের ব্যবস্থাপনা এখনো চালু হয়নি।'}</td></tr></tbody>
             </table>
           </div>
           {active === 'payments' && <section className="admin-review" aria-labelledby="payment-review">
@@ -72,7 +104,7 @@ export function AdminOverview() {
               <button className="button" type="button" disabled>পেমেন্ট প্রত্যাখ্যান করুন</button>
             </div>
           </section>}
-        </div>
+        </div>}
       </section>
     </div>
   </main>
