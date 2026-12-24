@@ -42,29 +42,38 @@ export function EventClock({ settings }: { settings?: Settings | null }) {
   </aside>
 }
 
-export function ContentFeed({ section, empty, limit }: { section: string; empty: string; limit?: number }) {
+export function ContentFeed({ section, empty, limit, heading, hideWhenEmpty }: {
+  section: string; empty: string; limit?: number; heading?: string; hideWhenEmpty?: boolean
+}) {
   const { data, unavailable } = usePortal<Item>(section)
   const items = data?.items.slice(0, limit)
-  if (!items?.length) return <p className="portal-empty">{data || unavailable ? empty : 'তথ্য লোড হচ্ছে…'}</p>
-  return <div className="portal-grid content-grid">
+  if (!items?.length) return hideWhenEmpty ? null : <p className="portal-empty" role="status">
+    {unavailable ? 'এই বিভাগের তথ্য এখন পাওয়া যাচ্ছে না। পরে আবার দেখুন।' : data ? empty : 'তথ্য লোড হচ্ছে…'}
+  </p>
+  const feed = <div className="portal-grid content-grid">
     {items.map(item => <article className="notice content-card" key={item.id}>
-      {item.image_url && <img src={item.image_url} alt={item.title} loading="lazy" referrerPolicy="no-referrer" />}
+      {item.image_url && <a href={item.image_url} target="_blank" rel="noreferrer">
+        <img src={item.image_url} alt={`${item.title} — পূর্ণ ছবি দেখুন`} loading="lazy" referrerPolicy="no-referrer" />
+      </a>}
       <div><h2>{item.title}</h2>
         {item.starts_at && <time dateTime={item.starts_at}>{clock.format(new Date(item.starts_at))}</time>}
         <p className="whitespace-pre-wrap">{item.description}</p>
       </div>
     </article>)}
   </div>
+  return heading ? <section className="shell home-links"><h2>{heading}</h2>{feed}</section> : feed
 }
 
-export function BatchSummary({ limit }: { limit?: number }) {
+export function BatchSummary({ limit, heading, hideWhenEmpty }: { limit?: number; heading?: string; hideWhenEmpty?: boolean }) {
   const { data, unavailable } = usePortal<Batch>('batches')
   const rows = data?.items
-  if (!rows?.length) return <p className="portal-empty">{data || unavailable ? 'ব্যাচের পরিসংখ্যান এখনো প্রকাশিত হয়নি।' : 'ব্যাচের তথ্য লোড হচ্ছে…'}</p>
+  if (!rows?.length) return hideWhenEmpty ? null : <p className="portal-empty" role="status">
+    {unavailable ? 'ব্যাচের তথ্য এখন পাওয়া যাচ্ছে না।' : data ? 'ব্যাচের পরিসংখ্যান এখনো প্রকাশিত হয়নি।' : 'ব্যাচের তথ্য লোড হচ্ছে…'}
+  </p>
   const registrations = rows.reduce((sum, row) => sum + row.registrations, 0)
   const guests = rows.reduce((sum, row) => sum + row.guests, 0)
   const max = Math.max(1, ...rows.map(row => row.registrations))
-  return <div className="batch-summary">
+  const summary = <div className="batch-summary">
     <dl className="portal-grid">{[[rows.length, 'ব্যাচ'], [registrations, 'নিবন্ধন'], [guests, 'অতিরিক্ত অতিথি']].map(([value, label]) =>
       <div className="notice stat" key={label}><dt>{label}</dt><dd>{bn.format(Number(value))}</dd></div>)}</dl>
     <div className="notice admin-table-scroll"><table className="admin-table">
@@ -75,4 +84,5 @@ export function BatchSummary({ limit }: { limit?: number }) {
         <td>{bn.format(row.guests)}</td></tr>)}</tbody>
     </table></div>
   </div>
+  return heading ? <section className="shell home-links"><h2>{heading}</h2>{summary}</section> : summary
 }

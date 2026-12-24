@@ -1,7 +1,8 @@
 import { createRoot } from 'react-dom/client'
 import { Registration } from './Registration'
 import { Verify } from './Verify'
-import { PortalPage, publicLinks } from './PortalPages'
+import { PortalPage } from './PortalPages'
+import { SiteHeader } from './SiteHeader'
 import { RegistrationLookup } from './RegistrationLookup'
 import { AdminOverview } from './AdminOverview'
 import { BatchSummary, ContentFeed, EventClock, usePortal } from './PortalContent'
@@ -25,16 +26,7 @@ function App() {
   return (
     <>
       <a className="skip" href="#main">মূল অংশে যান</a>
-      <header className="shell site-header">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <a className="brand brand-lockup" href="/"><span className="brand-mark" aria-hidden="true">২৫</span><span>{school}<small>রজতজয়ন্তী উদযাপন ২০২৭</small></span></a>
-          <a className="header-action" href="/registration" aria-current={registration ? 'page' : undefined}>নিবন্ধন করুন</a>
-        </div>
-        <nav className="site-nav" aria-label="প্রধান নেভিগেশন">
-          {publicLinks.map(([href, label]) => <a key={href} href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
-          <a href="/my-registration" aria-current={path === '/my-registration' ? 'page' : undefined}>আমার নিবন্ধন</a>
-        </nav>
-      </header>
+      <SiteHeader path={path} school={school} />
       {registration ? <Registration /> : verification ? <Verify /> :
         path === '/my-registration' ? <RegistrationLookup /> : path === '/admin' ? <AdminOverview /> :
         path !== '/' ? <PortalPage path={path} /> : <main id="main">
@@ -49,7 +41,9 @@ function App() {
                 <a className="button hero-secondary" href="/about">আয়োজন সম্পর্কে</a>
               </div>
             </div>
-            <div className="seal" aria-hidden="true"><span>২৫</span><small>বছর</small></div>
+            <div className="jubilee-art" aria-hidden="true">
+              <div className="seal"><span>২৫</span><small>বছরের পথচলা</small></div>
+            </div>
           </div>
         </section>
         <div className="shell quick-actions" aria-label="নিবন্ধনের সেবা">
@@ -64,9 +58,7 @@ function App() {
           </section>
           <HomeUpdates />
         </div>
-        <section className="shell home-links"><h2>সর্বশেষ ঘোষণা</h2>
-          <ContentFeed section="announcements" empty="এখনো কোনো ঘোষণা প্রকাশিত হয়নি।" limit={3} />
-        </section>
+        <ContentFeed section="announcements" heading="সর্বশেষ ঘোষণা" empty="এখনো কোনো ঘোষণা প্রকাশিত হয়নি।" limit={3} hideWhenEmpty />
         <section className="shell home-links" aria-labelledby="explore">
           <h2 id="explore">রজতজয়ন্তীর আরও খবর</h2>
           <div className="portal-grid">
@@ -80,28 +72,19 @@ function App() {
             </a>)}
           </div>
         </section>
-        <section className="shell home-links"><h2>স্মৃতির গ্যালারি</h2>
-          <ContentFeed section="gallery" empty="ছবি প্রকাশ হলে এখানে দেখা যাবে।" limit={3} />
-          <a className="button" href="/gallery">গ্যালারি দেখুন</a>
-        </section>
-        <section className="shell home-links"><h2>ব্যাচের অংশগ্রহণ</h2>
-          <BatchSummary limit={5} />
-          <a className="button" href="/batches">সব ব্যাচ দেখুন</a>
-        </section>
-        <section className="shell home-links"><h2>আয়োজনে সহযোগিতা</h2>
-          <ContentFeed section="sponsors" empty="স্পন্সরের তথ্য প্রকাশের অপেক্ষায়।" limit={3} />
-          <a className="button" href="/sponsors">সহযোগিতার তথ্য দেখুন</a>
-        </section>
-        <section className="shell home-links"><h2>উদযাপন কমিটির সঙ্গে যোগাযোগ</h2>
-          <ContentFeed section="contact" empty="কমিটির যোগাযোগের তথ্য প্রকাশের অপেক্ষায়।" limit={2} />
-          <a className="button" href="/contact">যোগাযোগ পৃষ্ঠা দেখুন</a>
-        </section>
+        <ContentFeed heading="স্মৃতির গ্যালারি" section="gallery" empty="ছবি প্রকাশ হলে এখানে দেখা যাবে।" limit={3} hideWhenEmpty />
+        <BatchSummary heading="ব্যাচের অংশগ্রহণ" limit={5} hideWhenEmpty />
+        <ContentFeed heading="আয়োজনে সহযোগিতা" section="sponsors" empty="স্পন্সরের তথ্য প্রকাশের অপেক্ষায়।" limit={3} hideWhenEmpty />
+        <ContentFeed heading="উদযাপন কমিটির সঙ্গে যোগাযোগ" section="contact" empty="কমিটির যোগাযোগের তথ্য প্রকাশের অপেক্ষায়।" limit={2} hideWhenEmpty />
       </main>}
-      <footer className="shell flex flex-wrap justify-between gap-4">
-        <p>{school} · রজতজয়ন্তী ২০২৭</p>
-        <nav className="flex flex-wrap gap-4" aria-label="সহায়ক নেভিগেশন">
-          <a href="/contact">যোগাযোগ</a><a href="/verify">কার্ড যাচাই</a>
-        </nav>
+      <footer className="site-footer">
+        <div className="shell footer-layout">
+          <div><strong>{school}</strong><p>রজতজয়ন্তী উদযাপন ২০২৭</p></div>
+          <nav aria-label="সহায়ক নেভিগেশন">
+            <a href="/registration">নিবন্ধন</a><a href="/my-registration">আমার নিবন্ধন</a>
+            <a href="/verify">কার্ড যাচাই</a><a href="/contact">যোগাযোগ</a>
+          </nav>
+        </div>
       </footer>
     </>
   )

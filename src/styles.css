@@ -134,3 +134,52 @@ button:disabled { opacity: .6; }
   .hero-layout, .details { grid-template-columns: 2fr 1fr; }
   .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+#root { min-height: 100dvh; display: flex; flex-direction: column; }
+#main { flex: 1; }
+.site-header { background: #fffdf6; border-bottom: 1px solid #e6ddc8; }
+.header-row, .header-controls { display: flex; align-items: center; gap: .65rem; }
+.header-row { justify-content: space-between; }
+.menu-toggle { display: none; }
+.site-nav { justify-content: space-between; font-size: .96rem; }
+.site-nav a { padding-block: .2rem; }
+.hero { background: radial-gradient(ellipse at 83% 54%, #31634a 0%, #173f30 36%, #0d2e25 72%); }
+.hero .hero-layout { padding-block: clamp(3rem, 6vw, 5rem); }
+.hero h1 { font-size: clamp(2.55rem, 6vw, 4.65rem); }
+.hero-copy { color: #e6eee5; line-height: 1.6; }
+.jubilee-art { display: grid; place-items: center; width: min(100%, 19rem); aspect-ratio: 1; justify-self: center; border: 1px solid #d8b56d55; border-radius: 50%; background: repeating-conic-gradient(from 4deg, #edcd7f30 0deg 1deg, transparent 1deg 15deg); }
+.hero .seal { width: 77%; background: #194433; }
+.seal small { font-size: 1rem; }
+.quick-actions { gap: .75rem; padding-block: 1.2rem 0; }
+.quick-actions a { position: relative; padding-inline-end: 2rem; box-shadow: 0 4px 14px #15342409; }
+.quick-actions a::after { content: '→'; position: absolute; inset-inline-end: .85rem; top: .8rem; }
+.details { align-items: start; padding-block: 2.2rem; }
+.page-banner { background: radial-gradient(ellipse at 90% 20%, #285741, #10362a 66%); }
+.notice { background-color: #fffdf7; }
+.hero .button { margin-bottom: 0; }
+.portal-empty { background: #fffdf7; }
+.portal-page .notice h2 { font-size: clamp(1.3rem, 3.5vw, 1.8rem); }
+.site-footer { background: #10362a; color: #fff9e9; border: 0; padding-block: 1.8rem; }
+.footer-layout { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem 2rem; }
+.footer-layout nav { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; }
+.footer-layout p { color: #f2d898; }
+.registration-form .button { margin-top: 0; }
+.form-field input, .form-field select { min-height: 2.75rem; font-size: 1rem; }
+.form-field input[type="file"] { max-width: 100%; }
+.form-inline-actions { display: flex; flex-wrap: wrap; gap: .65rem 1rem; align-items: center; margin-top: .65rem; }
+
+@media (max-width: 47.99rem) {
+  .shell { width: calc(100% - 2rem); }
+  .site-header { padding-block: .75rem; }
+  .header-row { flex-wrap: wrap; }
+  .header-controls { margin-inline-start: auto; }
+  .menu-toggle { display: inline-block; padding: .5rem .65rem; border: 1px solid #b6a983; border-radius: .35rem; }
+  .site-nav { display: none; }
+  .site-nav[data-expanded="true"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  .site-nav a { padding: .35rem .15rem; }
+  .hero .hero-layout { grid-template-columns: minmax(0, 1fr); }
+  .jubilee-art { display: none; }
+  .quick-actions { grid-template-columns: 1fr; }
+  .notice { padding: 1rem; }
+  .content-card { padding: 0; }
+}

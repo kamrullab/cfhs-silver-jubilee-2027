@@ -55,6 +55,7 @@ export function Registration() {
   const [token, setToken] = useState('')
   const [challenge, setChallenge] = useState(0)
   const [error, setError] = useState('')
+  const [copyStatus, setCopyStatus] = useState('')
   const [busy, setBusy] = useState(false)
   const [id, setId] = useState('')
   const [card, setCard] = useState<CardSnapshot>()
@@ -232,12 +233,13 @@ export function Registration() {
       <h2>{availability === 'loading' ? 'নিবন্ধনের তথ্য আনা হচ্ছে…' : availability === 'closed'
         ? 'নিবন্ধন এখন বন্ধ আছে' : 'নিবন্ধনের তথ্য পাওয়া যাচ্ছে না'}</h2>
       {availability !== 'loading' && <>
-        <p>{availability === 'closed' ? 'নিবন্ধন চালুর ঘোষণা হোমপেজে পাওয়া যাবে।' : 'নিবন্ধন সেবায় আবার সংযোগের চেষ্টা করুন।'}</p>
+        <p>{availability === 'closed' ? 'নিবন্ধন চালুর ঘোষণা হোমপেজে পাওয়া যাবে।' : 'নিবন্ধন সেবা এখন ব্যবহার করা যাচ্ছে না। অন্য তথ্যের জন্য সময়সূচি বা যোগাযোগ পৃষ্ঠা দেখুন।'}</p>
         {availability === 'unavailable' && <button className="button" type="button" onClick={() => {
           setAvailability('loading')
           setOptionsAttempt(previous => previous + 1)
         }}>আবার চেষ্টা করুন</button>}
         <a className="form-link state-contact" href="/contact">যোগাযোগ</a>
+        <a className="form-link state-contact" href="/schedule">অনুষ্ঠানের সময়সূচি</a>
       </>}
     </section> :
       !options.pricing.length || !options.paymentMethods.length ?
@@ -289,11 +291,22 @@ export function Registration() {
               : <Field key={option.id} label={`${option.label_bn} (টাকা)`}><input type="number" min="0" max="21474836.47" step="0.01" value={amounts[option.id] ?? ''} onChange={e => setAmounts({ ...amounts, [option.id]: e.target.value })} /></Field>)}
           </div>}
           {step === 3 && <>
-            <Field label="পেমেন্ট মাধ্যম"><select required value={methodCode} onChange={e => setMethodCode(e.target.value)}><option value="">মাধ্যম নির্বাচন করুন</option>
+            <Field label="পেমেন্ট মাধ্যম"><select required value={methodCode} onChange={e => { setMethodCode(e.target.value); setCopyStatus('') }}><option value="">মাধ্যম নির্বাচন করুন</option>
               {options.paymentMethods.map(item => <option key={item.code} value={item.code}>{item.label_bn}</option>)}
             </select></Field>
             {method && <div className="notice whitespace-pre-wrap">
               <p>{method.public_payment_destination}</p><p>{method.instructions_bn}</p>
+              {method.public_payment_destination && <div className="form-inline-actions">
+                <button className="form-link" type="button" onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(method.public_payment_destination)
+                    setCopyStatus('পেমেন্টের তথ্য কপি হয়েছে।')
+                  } catch {
+                    setCopyStatus('কপি করা যায়নি। উপরের তথ্যটি নির্বাচন করে কপি করুন।')
+                  }
+                }}>পেমেন্টের তথ্য কপি করুন</button>
+                <span role="status">{copyStatus}</span>
+              </div>}
             </div>}
             {!preview && <><Field label="যে নম্বর বা অ্যাকাউন্ট থেকে টাকা পাঠিয়েছেন"><input required maxLength={160} value={sender} onChange={e => setSender(e.target.value)} /></Field>
             <p>লেনদেন আইডি অথবা পেমেন্টের ছবি দিন।</p>
