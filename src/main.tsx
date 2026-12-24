@@ -75,7 +75,7 @@ function App() {
         </section>
         <div className="shell home-services">
           <nav className="service-strip" aria-label="নিবন্ধনের সেবা">
-            <a href="/my-registration"><strong>আমার নিবন্ধন</strong><span>আগের কার্ড খুঁজুন</span><b aria-hidden="true">→</b></a>
+            <a href="/my-registration"><strong>আমার নিবন্ধন</strong><span>মোবাইল নম্বর দিয়ে খুঁজুন</span><b aria-hidden="true">→</b></a>
             <a href="/verify"><strong>কার্ড যাচাই</strong><span>QR বা যাচাই লিংক ব্যবহার করুন</span><b aria-hidden="true">→</b></a>
           </nav>
         </div>

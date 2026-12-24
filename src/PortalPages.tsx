@@ -94,14 +94,14 @@ export function PortalPage({ path }: { path: string }) {
         <h2>সাধারণ প্রশ্ন</h2>
         <details><summary>একই মোবাইল নম্বর দিয়ে আবার নিবন্ধন করা যাবে?</summary><p>হ্যাঁ। প্রতিটি নিবন্ধনের জন্য আলাদা নিবন্ধন আইডি পাওয়া যাবে।</p></details>
         <details><summary>পেমেন্ট জমা দেওয়ার পর কী হবে?</summary><p>নিবন্ধন আইডি দেওয়া হবে। আয়োজকেরা আলাদাভাবে পেমেন্ট যাচাই করবেন।</p></details>
-        <details><summary>আগের কার্ড কীভাবে পাব?</summary><p><a className="form-link" href="/my-registration">আমার নিবন্ধন</a> পৃষ্ঠায় মোবাইল নম্বর যাচাই করুন।</p></details>
+        <details><summary>আগের কার্ড কীভাবে পাব?</summary><p>নিবন্ধনের নিশ্চিতকরণ ইমেইলের কার্ড লিংক দেখুন। <a className="form-link" href="/my-registration">আমার নিবন্ধন</a> পৃষ্ঠায় মোবাইল নম্বর দিয়ে নিবন্ধন খুঁজতে পারবেন।</p></details>
         </section>
       </>}
       {path === '/guestbook' && <PublicNotice title="শুভেচ্ছা প্রকাশের নিয়ম">
         <p>আয়োজকেরা পর্যালোচনার পর বার্তা প্রকাশ করেন। অনলাইনে বার্তা জমা চালু হলে এখানেই জানানো হবে।</p>
       </PublicNotice>}
       {path === '/registration/success' && <PublicNotice title="আগের কার্ড আবার পেতে চান?">
-        <p>নিবন্ধনের সময় দেওয়া মোবাইল নম্বর যাচাই করে আগের নিবন্ধন ও সংরক্ষিত কার্ড খুঁজুন।</p>
+        <p>মোবাইল নম্বর দিয়ে নিবন্ধন খুঁজুন। JPEG কার্ডের জন্য নিশ্চিতকরণ ইমেইলের লিংক ব্যবহার করুন।</p>
       </PublicNotice>}
       {page.links && <nav className="public-page-actions" aria-label="পরবর্তী পদক্ষেপ">
         {page.links.map(([href, label]) => <a key={href} className="button" href={href}>{label}</a>)}
