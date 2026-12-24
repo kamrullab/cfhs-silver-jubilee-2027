@@ -44,18 +44,22 @@
   color: var(--jubilee-ink);
 }
 .site-header { background: var(--jubilee-ivory); border-bottom-color: var(--jubilee-border); }
-.site-header .header-row { min-height: 3.1rem; }
+.site-header:has(.compact-header) { padding: 0; }
+.compact-header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 1rem; padding-block: .8rem; }
+.compact-header .brand { justify-self: start; }
+.compact-nav { display: flex; flex-wrap: wrap; gap: .35rem; }
+.compact-nav a { padding: .35rem .6rem; border-radius: .4rem; }
+.compact-nav a:hover, .compact-nav a:focus-visible, .compact-nav a[aria-current="page"] {
+  text-decoration: none; background: #e8efe6;
+}
+.compact-header > .header-action { justify-self: end; white-space: nowrap; }
 .site-header .brand-mark {
   background: var(--jubilee-forest);
   color: #f4d693;
   outline: 1px solid #d7b777;
   outline-offset: -4px;
 }
-.site-header .header-action, .site-header .menu-toggle { border-radius: .45rem; }
-.site-header .site-nav { margin-top: .35rem; gap: .2rem .5rem; }
-.site-header .site-nav a { border-radius: .4rem; }
-.site-header .site-nav a:hover, .site-header .site-nav a:focus-visible,
-.site-header .site-nav a[aria-current="page"] { text-decoration: none; background: #e8efe6; }
+.site-header .header-action { border-radius: .45rem; }
 
 .jubilee-hero {
   background: linear-gradient(115deg, #f7f7ee 15%, #e8efe4);
@@ -149,6 +153,11 @@
 .site-footer { background: var(--jubilee-forest); border-top: 1px solid #b8c6aa; }
 
 @media (max-width: 47.99rem) {
+  .compact-header { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem .65rem; padding-block: .7rem; }
+  .compact-header .brand { font-size: 1rem; }
+  .compact-header > .header-action { grid-row: 1; grid-column: 2; font-size: .85rem; }
+  .compact-nav { grid-column: 1 / -1; gap: .22rem; }
+  .compact-nav a { padding: .25rem .48rem; font-size: .9rem; }
   .jubilee-hero .hero-layout { grid-template-columns: minmax(0, 1fr); padding-block: 1.8rem 1.35rem; gap: 1.3rem; }
   .jubilee-hero h1 { font-size: clamp(2.4rem, 10vw, 3.8rem); }
   .jubilee-hero h1 span { display: inline; }

@@ -6,7 +6,6 @@ export function PublicPageFrame({ title, intro, children, actions }: {
   return <main id="main" className="portal-page public-page">
     <header className="page-banner">
       <div className="shell page-banner-inner">
-        <a className="page-crumb" href="/">প্রচ্ছদে ফিরুন</a>
         <h1>{title}</h1>
         <p>{intro}</p>
         {actions && <div className="page-banner-actions">{actions}</div>}

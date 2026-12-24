@@ -1,17 +1,6 @@
 import { BatchSummary, ContentFeed, EventClock, usePortal } from './PortalContent'
 import { PublicNotice, PublicPageFrame } from './PublicPageFrame'
 
-export const publicLinks = [
-  ['/about', 'আয়োজন সম্পর্কে'],
-  ['/schedule', 'সময়সূচি'],
-  ['/batches', 'ব্যাচ'],
-  ['/gallery', 'গ্যালারি'],
-  ['/memories', 'স্মৃতিচারণ'],
-  ['/sponsors', 'স্পন্সর ও অনুদান'],
-  ['/guestbook', 'শুভেচ্ছাবার্তা'],
-  ['/contact', 'যোগাযোগ'],
-] as const
-
 type PublicPage = { title: string; intro: string; empty?: string; links?: [string, string][] }
 const pages: Record<string, PublicPage> = {
   '/about': {
