@@ -13,8 +13,8 @@
 .brand-lockup small { display: block; font-weight: 500; font-size: .78rem; margin-top: .2rem; }
 .brand-mark { display: grid; place-items: center; width: 2.5rem; aspect-ratio: 1; border-radius: 50%; background: #10362a; color: #f2d898; }
 .site-header { padding-top: 1rem; }
-.site-nav { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; padding-block: .8rem; margin-top: .6rem; border-top: 1px solid #dfd3ac; }
-.site-nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
+.site-nav { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; padding-block: .8rem; margin-top: .6rem; }
+.site-nav a[aria-current="page"] { font-weight: 700; }
 .header-action { background: #10362a; color: #fff9e9; border-radius: .35rem; padding: .42rem .85rem; font-weight: 700; }
 .page-banner { background: #10362a; color: #fff9e9; padding-block: clamp(2rem, 6vw, 4.5rem); }
 .page-banner h1, .portal-page.shell h1 { font-size: clamp(2.4rem, 6vw, 4.65rem); }
@@ -142,7 +142,12 @@ button:disabled { opacity: .6; }
 .header-row { justify-content: space-between; }
 .menu-toggle { display: none; }
 .site-nav { justify-content: space-between; font-size: .96rem; }
-.site-nav a { padding-block: .2rem; }
+.site-nav a { padding: .3rem .55rem; border-radius: .35rem; }
+.site-nav a:hover, .site-nav a:focus-visible, .site-nav a[aria-current="page"] {
+  background: #e9efe5;
+  color: #10362a;
+  text-decoration: none;
+}
 .hero { background: radial-gradient(ellipse at 83% 54%, #31634a 0%, #173f30 36%, #0d2e25 72%); }
 .hero .hero-layout { padding-block: clamp(3rem, 6vw, 5rem); }
 .hero h1 { font-size: clamp(2.55rem, 6vw, 4.65rem); }
@@ -176,7 +181,7 @@ button:disabled { opacity: .6; }
   .menu-toggle { display: inline-block; padding: .5rem .65rem; border: 1px solid #b6a983; border-radius: .35rem; }
   .site-nav { display: none; }
   .site-nav[data-expanded="true"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
-  .site-nav a { padding: .35rem .15rem; }
+  .site-nav a { padding: .4rem .5rem; }
   .hero .hero-layout { grid-template-columns: minmax(0, 1fr); }
   .jubilee-art { display: none; }
   .quick-actions { grid-template-columns: 1fr; }
