@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { PublicPageFrame } from './PublicPageFrame'
+import { publicPreview } from './publicPreview'
 
 type Result = {
   registrationId: string
@@ -40,7 +41,7 @@ export function RegistrationLookup() {
   const challengeElement = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (step !== 'phone') return
+    if (publicPreview || step !== 'phone') return
     const target = challengeElement.current
     const siteKey = lookupSiteKey
     if (!target || !siteKey) {
@@ -75,6 +76,21 @@ export function RegistrationLookup() {
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (busy) return
+    if (publicPreview) {
+      setError('')
+      if (step === 'phone') setStep('code')
+      else if (asciiDigits(code.trim()) !== '123456') setError('পরীক্ষামূলক কোড ১২৩৪৫৬ লিখুন।')
+      else {
+        setResults([
+          { registrationId: 'CFHS-SJ27-000125', name: 'নমুনা নিবন্ধনকারী', batch: 2015, createdAt: '2026-12-01T06:00:00Z',
+            guestCount: 2, totalMinor: 130000, paymentStatus: 'submitted', downloadUrl: null },
+          { registrationId: 'CFHS-SJ27-000124', name: 'আরেকটি নমুনা নিবন্ধন', batch: 2002, createdAt: '2026-11-30T06:00:00Z',
+            guestCount: 0, totalMinor: 50000, paymentStatus: 'verified', downloadUrl: null },
+        ])
+        setStep('results')
+      }
+      return
+    }
     if (step === 'phone' && !token) {
       setError('নিরাপত্তা যাচাই সম্পন্ন করুন।')
       return
@@ -122,7 +138,7 @@ export function RegistrationLookup() {
   }
 
   return <PublicPageFrame title="আমার নিবন্ধন খুঁজুন" intro="নিবন্ধনের সময় দেওয়া মোবাইল নম্বর যাচাই করে আগের নিবন্ধন ও কার্ড দেখুন।">
-    {!lookupSiteKey ? <section className="notice public-notice">
+    {!lookupSiteKey && !publicPreview ? <section className="notice public-notice">
       <div><h2>এসএমএস অনুসন্ধান এখনো চালু হয়নি</h2>
         <p>আগে পাওয়া কার্ড থাকলে তার QR কোড দিয়ে নিবন্ধনের অবস্থা যাচাই করতে পারেন।</p>
       </div>
@@ -146,14 +162,14 @@ export function RegistrationLookup() {
       <button className="form-link" type="button" onClick={() => reset(true)}>অন্য নম্বর দিয়ে খুঁজুন</button>
     </section> : <form className="notice registration-form lookup-form" onSubmit={submit}>
       {step === 'phone' ? <>
-        <p>নিবন্ধনের সময় দেওয়া মোবাইল নম্বরে একটি যাচাই কোড পাঠানো হবে।</p>
+        <p>{publicPreview ? 'পরীক্ষার জন্য ০১৭০০০০০০০০ লিখুন। কোনো এসএমএস পাঠানো হবে না।' : 'নিবন্ধনের সময় দেওয়া মোবাইল নম্বরে একটি যাচাই কোড পাঠানো হবে।'}</p>
         <label className="form-field">মোবাইল নম্বর
           <input required type="tel" autoComplete="tel" placeholder="০১XXXXXXXXX" maxLength={16}
             value={phone} onChange={event => setPhone(event.target.value)} />
         </label>
         <div ref={challengeElement} />
       </> : <>
-        <p><bdi>{phone}</bdi> নম্বরে এসএমএস পাঠানো হয়েছে।</p>
+        {publicPreview ? <p>পরীক্ষামূলক কোড: <strong>১২৩৪৫৬</strong></p> : <p><bdi>{phone}</bdi> নম্বরে এসএমএস পাঠানো হয়েছে।</p>}
         <label className="form-field">ছয় সংখ্যার যাচাই কোড
           <input required autoComplete="one-time-code" inputMode="numeric" pattern="[0-9০-৯]{6}"
             maxLength={6} value={code} onChange={event => setCode(event.target.value)} />
@@ -162,7 +178,7 @@ export function RegistrationLookup() {
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="flex flex-wrap gap-4">
         <button className="button" disabled={busy} type="submit">
-          {busy ? 'অপেক্ষা করুন…' : step === 'phone' ? 'যাচাই কোড পাঠান' : 'নিবন্ধন দেখুন'}
+          {busy ? 'অপেক্ষা করুন…' : step === 'phone' ? publicPreview ? 'পরীক্ষামূলক কোড দেখুন' : 'যাচাই কোড পাঠান' : 'নিবন্ধন দেখুন'}
         </button>
         {step === 'code' && <button className="form-link" type="button" disabled={busy} onClick={() => reset(false)}>নম্বর বদলান বা নতুন কোড নিন</button>}
       </div>

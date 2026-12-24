@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { PublicNotice, PublicPageFrame } from './PublicPageFrame'
+import { publicPreview } from './publicPreview'
 
 const labels = {
   submitted: 'পেমেন্টের তথ্য জমা হয়েছে',
@@ -28,7 +29,7 @@ export function Verify() {
   const [busy, setBusy] = useState(Boolean(initial))
 
   useEffect(() => {
-    if (!request.reference) return
+    if (publicPreview || !request.reference) return
     setBusy(true)
     setResult(undefined)
     setMessage('')
@@ -56,6 +57,11 @@ export function Verify() {
 
   function submit(event: FormEvent) {
     event.preventDefault()
+    if (publicPreview) {
+      setMessage('')
+      setResult({ registrationId: 'CFHS-SJ27-000125', paymentStatus: 'submitted' })
+      return
+    }
     const reference = readReference(input.trim())
     if (!reference || !uuid.test(reference)) {
       setResult(undefined)
@@ -66,14 +72,17 @@ export function Verify() {
   }
 
   return <PublicPageFrame title="নিবন্ধন যাচাই" intro="কার্ডের QR কোড স্ক্যান করুন অথবা QR লিংক দিয়ে নিবন্ধনের অবস্থা দেখুন।">
-    <form className="notice service-form" onSubmit={submit}>
+    {publicPreview ? <form className="notice service-form" onSubmit={submit}>
+      <p>পরীক্ষার জন্য একটি নমুনা নিবন্ধনের ফল দেখুন।</p>
+      <button className="button" type="submit">নমুনা যাচাই দেখুন</button>
+    </form> : <form className="notice service-form" onSubmit={submit}>
       <label className="form-field">QR লিংক বা যাচাই রেফারেন্স
         <input type="text" required value={input} onChange={event => setInput(event.target.value)}
           maxLength={2048} autoComplete="off" spellCheck={false} dir="ltr" />
       </label>
       <button className="button" type="submit" disabled={busy}>{busy ? 'যাচাই হচ্ছে…' : 'নিবন্ধন যাচাই করুন'}</button>
       {message && <p className="form-error" role="alert">{message}</p>}
-    </form>
+    </form>}
     {result && <PublicNotice title="নিবন্ধন পাওয়া গেছে">
       <div role="status">
         <p>নিবন্ধন আইডি: <strong dir="ltr">{result.registrationId}</strong></p>

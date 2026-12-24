@@ -6,6 +6,7 @@ import { PortalPage, publicPageTitle } from './PortalPages'
 import { SiteHeader } from './SiteHeader'
 import { RegistrationLookup } from './RegistrationLookup'
 import { BatchSummary, ContentFeed, EventClock, usePortal } from './PortalContent'
+import { publicPreview } from './publicPreview'
 import './styles.css'
 import './publicPages.css'
 
@@ -30,7 +31,7 @@ function HomeUpdates() {
   return <section id="updates" className="home-update" aria-labelledby="event-info">
     <h2 id="event-info">অনুষ্ঠানের তথ্য</h2>
     <dl className="event-overview">
-      <div><dt>নিবন্ধন</dt><dd>{registration === true ? 'খোলা আছে' : registration === false ? 'এখন বন্ধ' : 'শুরুর ঘোষণা বাকি'}</dd></div>
+      <div><dt>নিবন্ধন</dt><dd>{publicPreview ? 'পরীক্ষার জন্য খোলা' : registration === true ? 'খোলা আছে' : registration === false ? 'এখন বন্ধ' : 'শুরুর ঘোষণা বাকি'}</dd></div>
       <div><dt>অনুষ্ঠানের তারিখ</dt><dd>{unavailable
         ? 'তারিখ এখন যাচাই করা যাচ্ছে না।' : <EventClock settings={data?.settings} />}</dd></div>
     </dl>
@@ -49,6 +50,11 @@ function App() {
     <>
       <a className="skip" href="#main">মূল অংশে যান</a>
       <SiteHeader path={path} school={school} />
+      {publicPreview && <div className="preview-ribbon">
+        <div className="shell"><p><strong>পরীক্ষামূলক মোড।</strong> নমুনা তথ্য দেখানো হচ্ছে। কোনো ব্যক্তিগত তথ্য বা টাকা জমা দেবেন না।</p>
+          <a href={`${path}?preview=0`}>লাইভ মোডে ফিরুন</a>
+        </div>
+      </div>}
       {registration ? <Registration /> : verification ? <Verify /> :
         path === '/my-registration' ? <RegistrationLookup /> : path === '/admin' ?
           <Suspense fallback={<main id="main" className="shell page-body"><p role="status">পৃষ্ঠা লোড হচ্ছে…</p></main>}><AdminOverview /></Suspense> :

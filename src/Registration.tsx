@@ -3,6 +3,7 @@ import type { FormEvent, ReactNode } from 'react'
 import { CardPreview } from './CardPreview'
 import type { CardSnapshot } from './CardPreview'
 import { PublicPageFrame } from './PublicPageFrame'
+import { publicPreview } from './publicPreview'
 
 const categories: Record<string, string> = {
   alumni: 'প্রাক্তন শিক্ষার্থী', student: 'বর্তমান শিক্ষার্থী', teacher: 'শিক্ষক',
@@ -40,7 +41,7 @@ export function Registration() {
   const [availability, setAvailability] = useState<'loading' | 'closed' | 'unavailable' | 'setup_pending'>('loading')
   const [previewDone, setPreviewDone] = useState(false)
   const [optionsAttempt, setOptionsAttempt] = useState(0)
-  const previewMode = import.meta.env.DEV && !import.meta.env.VITE_PAGES_API_ORIGIN
+  const previewMode = publicPreview || (import.meta.env.DEV && !import.meta.env.VITE_PAGES_API_ORIGIN)
   const preview = previewMode
   const [step, setStep] = useState(0)
   const [person, setPerson] = useState({

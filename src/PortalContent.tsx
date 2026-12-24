@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { PublicNotice } from './PublicPageFrame'
+import { publicPreview, publicPreviewData } from './publicPreview'
 
 type Item = { id: number; title: string; description: string; image_url: string | null; starts_at: string | null }
 type Batch = { year: number; registrations: number; guests: number }
@@ -8,10 +9,12 @@ const bn = new Intl.NumberFormat('bn-BD', { useGrouping: false })
 const clock = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Dhaka' })
 
 export function usePortal<T>(section: string) {
-  const [data, setData] = useState<{ settings: Settings | null; items: T[]; state?: 'setup_pending' }>()
+  const [data, setData] = useState<{ settings: Settings | null; items: T[]; state?: 'setup_pending' } | undefined>(() =>
+    publicPreview ? publicPreviewData(section) as unknown as { settings: Settings; items: T[] } : undefined)
   const [unavailable, setUnavailable] = useState(false)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
+    if (publicPreview) return
     const controller = new AbortController()
     fetch(`/api/portal?section=${encodeURIComponent(section)}`, { signal: controller.signal })
       .then(response => {
