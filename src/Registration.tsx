@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { CardPreview } from './CardPreview'
 import type { CardSnapshot } from './CardPreview'
+import { PublicPageFrame } from './PublicPageFrame'
 
 const categories: Record<string, string> = {
   alumni: 'প্রাক্তন শিক্ষার্থী', student: 'বর্তমান শিক্ষার্থী', teacher: 'শিক্ষক',
@@ -218,11 +219,10 @@ export function Registration() {
     }
   }
 
-  return <main id="main" className="shell registration">
-    <div className="registration-heading"><a className="form-link" href="/">প্রচ্ছদ</a>
-      <h1>রজতজয়ন্তী নিবন্ধন</h1>
-      <p>নিজের তথ্য, অতিথি ও পেমেন্টের বিবরণ দিয়ে নিবন্ধন সম্পন্ন করুন।</p>
-    </div>
+  return <PublicPageFrame title={id ? 'নিবন্ধন নিশ্চিতকরণ' : 'রজতজয়ন্তী নিবন্ধন'}
+    intro={id ? 'আপনার নিবন্ধন আইডি ও কার্ড নিচে পাওয়া যাবে।' : 'অংশগ্রহণকারী ও অতিথিদের জন্য অনলাইন নিবন্ধন।'}>
+    <div className="registration-layout">
+    <div className="registration-main">
     {preview && <p className="notice preview-notice" role="status">পরীক্ষামূলক ফর্ম। ব্যাচ ও ফি শুধু উদাহরণ। কোনো তথ্য সার্ভারে জমা হবে না।</p>}
     {previewDone ? <section className="notice" role="status">
       <h2>ফর্মের পরীক্ষামূলক ধাপ শেষ</h2>
@@ -246,12 +246,15 @@ export function Registration() {
           setAvailability('loading')
           setOptionsAttempt(previous => previous + 1)
         }}>আবার চেষ্টা করুন</button>}
-        <a className="form-link state-contact" href="/contact">যোগাযোগ</a>
-        <a className="form-link state-contact" href="/schedule">অনুষ্ঠানের সময়সূচি</a>
+        <div className="registration-state-actions">
+          <a href="/schedule">অনুষ্ঠানের সময়সূচি <span aria-hidden="true">→</span></a>
+          <a href="/contact">যোগাযোগ <span aria-hidden="true">→</span></a>
+        </div>
       </>}
     </section> :
       !options.pricing.length || !options.paymentMethods.length ?
-        <p role="status">নিবন্ধনের ফি ও পেমেন্ট মাধ্যম এখনো প্রকাশিত হয়নি।</p> :
+        <section className="notice registration-state" role="status"><h2>ফি ও পেমেন্টের তথ্য প্রকাশিত হয়নি</h2>
+          <p>আয়োজকেরা নির্দেশনা প্রকাশ করলে নিবন্ধন করতে পারবেন।</p></section> :
         <form className="registration-form notice" onSubmit={submit}>
           <ol className="registration-steps" aria-label="নিবন্ধনের ধাপ">
             {steps.map((title, index) => <li key={title} aria-current={step === index ? 'step' : undefined}>
@@ -335,5 +338,19 @@ export function Registration() {
             <button className="button" disabled={busy} type="submit">{step < 3 ? 'পরের ধাপ' : preview ? 'পরীক্ষা শেষ করুন' : busy ? 'জমা হচ্ছে…' : 'নিবন্ধন জমা দিন'}</button>
           </div>
         </form>}
-  </main>
+    </div>
+    {!id && <aside className="registration-guide" aria-label="নিবন্ধনের প্রস্তুতি">
+      <h2>নিবন্ধনের আগে যা প্রস্তুত রাখবেন</h2>
+      <ul>
+        <li>নিজের নাম, মোবাইল নম্বর, ইমেইল ও ঠিকানা</li>
+        <li>প্রাক্তন শিক্ষার্থীদের পাসের সাল</li>
+        <li>অতিথি থাকলে তাঁদের নাম, সম্পর্ক ও টি-শার্টের মাপ</li>
+        <li>ফি প্রকাশের পর পেমেন্টের লেনদেন আইডি বা ছবি</li>
+      </ul>
+      <div className="registration-guide-link">
+        <a className="form-link" href="/my-registration">আগের নিবন্ধন খুঁজুন</a>
+      </div>
+    </aside>}
+    </div>
+  </PublicPageFrame>
 }

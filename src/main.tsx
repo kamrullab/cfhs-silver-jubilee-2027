@@ -11,6 +11,18 @@ import './publicPages.css'
 
 const school = 'চর ফকিরা উচ্চ বিদ্যালয়'
 const AdminOverview = lazy(() => import('./AdminOverview').then(module => ({ default: module.AdminOverview })))
+const directory = [
+  { title: 'অংশগ্রহণ ও সহায়তা', links: [
+    ['/batches', 'ব্যাচভিত্তিক নিবন্ধন', 'পাসের সাল দিয়ে ব্যাচ খুঁজুন'],
+    ['/sponsors', 'স্পন্সর ও অনুদান', 'আয়োজনে সহযোগিতার তথ্য'],
+    ['/contact', 'যোগাযোগ', 'আয়োজন কমিটির সঙ্গে যোগাযোগ'],
+  ] },
+  { title: 'স্মৃতি ও শুভেচ্ছা', links: [
+    ['/gallery', 'স্মৃতির গ্যালারি', 'বিদ্যালয় ও পুনর্মিলনের ছবি'],
+    ['/memories', '২৫ বছরের স্মৃতিচারণ', 'বিদ্যালয়ের পথচলা ও প্রাক্তনদের স্মৃতি'],
+    ['/guestbook', 'শুভেচ্ছাবার্তা', 'বিদ্যালয়ের জন্য প্রকাশিত শুভেচ্ছা'],
+  ] },
+]
 
 function HomeUpdates() {
   const { data, unavailable } = usePortal('announcements')
@@ -55,32 +67,28 @@ function App() {
             <HomeUpdates />
           </div>
         </section>
-        <div className="shell quick-actions" aria-label="নিবন্ধনের সেবা">
-          <a href="/registration"><strong>নতুন নিবন্ধন</strong><span>নিজের ও অতিথিদের তথ্য জমা দিন</span></a>
-          <a href="/my-registration"><strong>আমার নিবন্ধন</strong><span>মোবাইল নম্বর দিয়ে আগের কার্ড খুঁজুন</span></a>
-          <a href="/verify"><strong>কার্ড যাচাই</strong><span>নিবন্ধন ও পেমেন্টের অবস্থা দেখুন</span></a>
+        <div className="shell home-services">
+          <nav className="service-strip" aria-label="নিবন্ধনের সেবা">
+            <a href="/my-registration"><strong>আমার নিবন্ধন</strong><span>আগের কার্ড খুঁজুন</span><b aria-hidden="true">→</b></a>
+            <a href="/verify"><strong>কার্ড যাচাই</strong><span>QR বা যাচাই লিংক ব্যবহার করুন</span><b aria-hidden="true">→</b></a>
+          </nav>
         </div>
-        <div className="shell details">
-          <section id="about" className="home-story">
-            <h2>২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।</h2>
-            <p>প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক এবং শুভানুধ্যায়ীদের নিয়ে আমাদের রজতজয়ন্তীর আয়োজন। পুরোনো সহপাঠীদের সঙ্গে আবার দেখা হবে, ভাগ করে নেওয়া হবে বিদ্যালয়ের স্মৃতি।</p>
-            <a className="form-link" href="/about">আয়োজন সম্পর্কে জানুন</a>
-          </section>
-        </div>
+        <section id="about" className="shell home-story">
+          <h2>২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।</h2>
+          <p>প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক এবং শুভানুধ্যায়ীদের নিয়ে আমাদের রজতজয়ন্তীর আয়োজন। পুরোনো সহপাঠীদের সঙ্গে আবার দেখা হবে, ভাগ করে নেওয়া হবে বিদ্যালয়ের স্মৃতি।</p>
+        </section>
         <ContentFeed section="announcements" heading="সর্বশেষ ঘোষণা" empty="এখনো কোনো ঘোষণা প্রকাশিত হয়নি।" limit={3} hideWhenEmpty />
         <section className="shell home-links home-directory" aria-labelledby="explore">
-          <h2 id="explore">আয়োজনের বিভিন্ন বিভাগ</h2>
-          <div className="portal-grid">
-            {[
-              ['/batches', 'ব্যাচভিত্তিক নিবন্ধন', 'ব্যাচের অংশগ্রহণের তথ্য দেখুন।'],
-              ['/gallery', 'স্মৃতির গ্যালারি', 'বিদ্যালয় ও প্রিয় মুখগুলোর ছবি।'],
-              ['/memories', '২৫ বছরের স্মৃতিচারণ', 'বিদ্যালয়ের পথচলা ও প্রাক্তনদের স্মৃতি।'],
-              ['/sponsors', 'স্পন্সর ও অনুদান', 'আয়োজনে সহযোগিতার তথ্য।'],
-              ['/guestbook', 'শুভেচ্ছাবার্তা', 'বিদ্যালয়কে জানানো শুভেচ্ছাগুলো পড়ুন।'],
-              ['/contact', 'যোগাযোগ', 'আয়োজন কমিটির প্রকাশিত তথ্য দেখুন।'],
-            ].map(([href, title, description]) => <a className="notice portal-link" key={href} href={href}>
-              <h3>{title}</h3><p>{description}</p><span aria-hidden="true" className="portal-link-arrow">→</span>
-            </a>)}
+          <h2 id="explore">আয়োজনের তথ্য ও স্মৃতি</h2>
+          <div className="directory-grid">
+            {directory.map(group => <section key={group.title} className="directory-group">
+              <h3>{group.title}</h3>
+              <ul>{group.links.map(([href, title, description]) => <li key={href}>
+                <a className="directory-link" href={href}>
+                  <strong>{title}</strong><span>{description}</span><b aria-hidden="true">→</b>
+                </a>
+              </li>)}</ul>
+            </section>)}
           </div>
         </section>
         <ContentFeed heading="স্মৃতির গ্যালারি" section="gallery" empty="ছবি প্রকাশ হলে এখানে দেখা যাবে।" limit={3} hideWhenEmpty />
