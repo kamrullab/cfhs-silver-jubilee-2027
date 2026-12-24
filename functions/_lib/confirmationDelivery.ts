@@ -1,0 +1,140 @@
+import type { RegistrationCard } from '../../src/registrationCard'
+import { createCardDownloadUrl } from './cardDownloadToken'
+
+interface DeliveryEnv {
+  SUPABASE_URL: string
+  SUPABASE_SERVICE_ROLE_KEY: string
+  RESEND_API_KEY: string
+  RESEND_FROM_EMAIL: string
+  CARD_DOWNLOAD_SECRET: string
+}
+
+interface DeliveryInput {
+  registrationRowId: number
+  card: RegistrationCard
+  jpeg: Blob
+  siteOrigin: URL
+}
+
+const statusLabels = {
+  submitted: 'পেমেন্টের তথ্য জমা হয়েছে',
+  unverified: 'লেনদেন যাচাই বাকি',
+  verified: 'পেমেন্ট যাচাই হয়েছে',
+  rejected: 'পেমেন্টে সমস্যা পাওয়া গেছে',
+}
+const taka = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT' })
+
+function escape(value: string) {
+  const replacements: Record<string, string> = {
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }
+  return value.replace(/[&<>"']/g, character => replacements[character])
+}
+
+function confirmationHtml(card: RegistrationCard, url: URL) {
+  const guestList = card.guests.map(guest =>
+    `<li>${escape(guest.name)} — ${escape(guest.relationship)}${guest.shirt ? ` · টি-শার্ট: ${escape(guest.shirt)}` : ''}</li>`,
+  ).join('')
+  return `<div lang="bn" style="font-family:sans-serif;color:#16382c">
+    <h1>রজতজয়ন্তী ২০২৭ · নিবন্ধন নিশ্চিতকরণ</h1>
+    <p>প্রিয় ${escape(card.fullName)}, চর ফকিরা উচ্চ বিদ্যালয়ের রজতজয়ন্তীতে নিবন্ধনের জন্য ধন্যবাদ।</p>
+    <p>নিবন্ধন আইডি: <strong>${escape(card.id)}</strong></p>
+    <p>নিবন্ধনের ধরন: ${escape(card.category)}${card.batch ? ` · ব্যাচ: ${escape(card.batch)}` : ''}</p>
+    ${guestList ? `<h2>অতিথি</h2><ul>${guestList}</ul>` : ''}
+    <p>সর্বমোট: ${escape(taka.format(card.total / 100))}</p>
+    <p>পেমেন্ট: ${escape(card.paymentMethod)} · ${escape(statusLabels[card.paymentStatus])}</p>
+    <p>সংযুক্ত কার্ডে আপনার নিবন্ধনের QR কোড রয়েছে।</p>
+    <p><a href="${escape(url.href)}">রেজিস্ট্রেশন কার্ড ডাউনলোড করুন</a></p>
+    <p>${escape(card.committeeContact)}</p>
+  </div>`
+}
+
+function toBase64(buffer: ArrayBuffer) {
+  const bytes = new Uint8Array(buffer)
+  const parts: string[] = []
+  const blockSize = 24_576
+  for (let offset = 0; offset < bytes.length; offset += blockSize) {
+    parts.push(btoa(String.fromCharCode(...bytes.subarray(offset, offset + blockSize))))
+  }
+  return parts.join('')
+}
+
+// Call only from a trusted card-rendering job with the configured site origin.
+export async function deliverRegistrationConfirmation(env: DeliveryEnv, input: DeliveryInput) {
+  const { card, jpeg, siteOrigin, registrationRowId } = input
+  if (!Number.isSafeInteger(registrationRowId) || registrationRowId <= 0
+    || !/^CFHS-SJ27-\d{6,}$/.test(card.id) || siteOrigin.protocol !== 'https:'
+    || jpeg.type !== 'image/jpeg' || jpeg.size < 4 || jpeg.size > 10 * 1024 * 1024) {
+    throw new Error('Invalid card delivery input')
+  }
+  const signature = new Uint8Array(await jpeg.slice(0, 3).arrayBuffer())
+  if (signature[0] !== 255 || signature[1] !== 216 || signature[2] !== 255) {
+    throw new Error('Invalid JPEG signature')
+  }
+
+  const supabaseHeaders = {
+    apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+    Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+  }
+  const supabase = (path: string, options?: RequestInit) =>
+    fetch(new URL(path, env.SUPABASE_URL), { ...options, headers: { ...supabaseHeaders, ...options?.headers } })
+  const rowFilter = `registration_id=eq.${registrationRowId}`
+  const state = await supabase(`/rest/v1/confirmation_emails?${rowFilter}&select=status,provider_message_id`)
+  if (!state.ok) throw new Error('Confirmation email state unavailable')
+  const [previous] = await state.json() as { status: string; provider_message_id: string | null }[]
+  if (previous?.status === 'submitted') return previous.provider_message_id
+  const downloadUrl = await createCardDownloadUrl(siteOrigin, card.id, env.CARD_DOWNLOAD_SECRET)
+
+  const filename = `${card.id}.jpg`
+  const objectPath = `confirmations/${filename}`
+  const upload = await supabase(`/storage/v1/object/registration-cards/${objectPath}`, {
+    method: 'POST',
+    headers: { 'Content-Type': jpeg.type, 'x-upsert': 'true' },
+    body: jpeg,
+  })
+  if (!upload.ok) throw new Error('Registration card storage failed')
+
+  const writeJson = (path: string, value: unknown, prefer?: string, method = 'POST') =>
+    supabase(path, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...(prefer ? { Prefer: prefer } : {}) },
+      body: JSON.stringify(value),
+    })
+
+  const cardRow = await writeJson('/rest/v1/registration_cards?on_conflict=registration_id', {
+    registration_id: registrationRowId, object_path: objectPath, generated_at: new Date().toISOString(),
+  }, 'resolution=merge-duplicates')
+  if (!cardRow.ok) throw new Error('Registration card record failed')
+
+  const emailRow = await writeJson('/rest/v1/confirmation_emails?on_conflict=registration_id', {
+    registration_id: registrationRowId,
+  }, 'resolution=ignore-duplicates')
+  if (!emailRow.ok) throw new Error('Confirmation email record failed')
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+      'Idempotency-Key': `registration-confirmation/${card.id}`,
+    },
+    body: JSON.stringify({
+      from: env.RESEND_FROM_EMAIL,
+      to: [card.email],
+      subject: 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী ২০২৭ - রেজিস্ট্রেশন নিশ্চিতকরণ',
+      html: confirmationHtml(card, downloadUrl),
+      attachments: [{ filename, content: toBase64(await jpeg.arrayBuffer()) }],
+    }),
+  })
+  const provider = response.ok ? await response.json() as { id?: string } : null
+  const sent = Boolean(provider?.id)
+  const now = new Date().toISOString()
+  const log = await writeJson(`/rest/v1/confirmation_emails?${rowFilter}&status=neq.submitted`, {
+    status: sent ? 'submitted' : 'failed',
+    provider_message_id: provider?.id ?? null,
+    last_attempt_at: now,
+    submitted_at: sent ? now : null,
+  }, undefined, 'PATCH')
+  if (!log.ok || !sent) throw new Error('Confirmation email submission failed')
+  return provider?.id
+}

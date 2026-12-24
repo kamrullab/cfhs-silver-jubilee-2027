@@ -1,0 +1,318 @@
+import { useEffect, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
+import { CardPreview } from './CardPreview'
+import type { CardSnapshot } from './CardPreview'
+
+const categories: Record<string, string> = {
+  alumni: 'প্রাক্তন শিক্ষার্থী', student: 'বর্তমান শিক্ষার্থী', teacher: 'শিক্ষক',
+  former_teacher: 'প্রাক্তন শিক্ষক', guest: 'অতিথি', other: 'অন্যান্য',
+}
+const steps = ['ব্যক্তিগত তথ্য', 'অতিথি ও টি-শার্ট', 'অনুদান ও ফি', 'পেমেন্ট']
+const taka = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT' })
+
+type Price = {
+  category: string
+  registration_fee_minor: number
+  guest_fee_minor: number
+  shirt_fee_minor: number
+  available_sizes: string[]
+}
+type Options = {
+  open: true
+  batches: { id: number; passing_year: number }[]
+  pricing: Price[]
+  paymentMethods: { code: string; label_bn: string; public_payment_destination: string; instructions_bn: string }[]
+  contributions: { id: number; label_bn: string; fixed_amount_minor: number | null }[]
+}
+type Guest = { key: string; full_name: string; relationship: string; age: string; shirt_size: string }
+type Turnstile = {
+  render: (element: HTMLElement, options: Record<string, unknown>) => string
+  remove: (id: string) => void
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return <label className="form-field"><span>{label}</span>{children}</label>
+}
+
+export function Registration() {
+  const [options, setOptions] = useState<Options>()
+  const [availability, setAvailability] = useState<'loading' | 'closed' | 'unavailable'>('loading')
+  const [previewDone, setPreviewDone] = useState(false)
+  const [optionsAttempt, setOptionsAttempt] = useState(0)
+  const previewMode = import.meta.env.DEV && !import.meta.env.VITE_PAGES_API_ORIGIN
+  const preview = previewMode
+  const [step, setStep] = useState(0)
+  const [person, setPerson] = useState({
+    full_name: '', mobile_e164: '', email: '', mailing_address: '', category: '',
+    batch_id: '', class_name: '', occupation: '', shirt_size: '', public_listing_consent: false,
+  })
+  const [guests, setGuests] = useState<Guest[]>([])
+  const [amounts, setAmounts] = useState<Record<number, string>>({})
+  const [methodCode, setMethodCode] = useState('')
+  const [sender, setSender] = useState('')
+  const [transaction, setTransaction] = useState('')
+  const [screenshot, setScreenshot] = useState<File>()
+  const [token, setToken] = useState('')
+  const [challenge, setChallenge] = useState(0)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [id, setId] = useState('')
+  const [card, setCard] = useState<CardSnapshot>()
+  const [submissionKey] = useState(() => crypto.randomUUID())
+  const price = options?.pricing.find(item => item.category === person.category)
+  const method = options?.paymentMethods.find(item => item.code === methodCode)
+  const dirty = Boolean(person.full_name || person.mobile_e164 || person.email || step > 0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    if (previewMode) {
+      void import('./registrationPreview').then(({ registrationPreview }) => {
+        if (controller.signal.aborted) return
+        setOptions(registrationPreview)
+      }).catch(() => { if (!controller.signal.aborted) setAvailability('unavailable') })
+      return () => controller.abort()
+    }
+    fetch('/api/registration/options', { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error()
+        return await response.json() as Options | { open: false }
+      })
+      .then(data => {
+        if (data.open) setOptions(data)
+        else setAvailability('closed')
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setAvailability('unavailable')
+      })
+    return () => controller.abort()
+  }, [optionsAttempt, previewMode])
+
+  useEffect(() => {
+    if (!dirty || id || previewDone) return
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = true
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty, id, previewDone])
+
+  useEffect(() => {
+    if (step !== 3 || id || preview) return
+    const siteKey = (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_TURNSTILE_SITE_KEY
+    const target = document.getElementById('registration-challenge')
+    if (!siteKey || !target) {
+      setError('নিরাপত্তা যাচাই সেবা এখনো চালু হয়নি।')
+      return
+    }
+    const browser = window as Window & { turnstile?: Turnstile }
+    const script = document.createElement('script')
+    let widget: string | undefined
+    const render = () => {
+      widget = browser.turnstile?.render(target, {
+        sitekey: siteKey, action: 'registration',
+        callback: (response: string) => setToken(response),
+        'expired-callback': () => setToken(''),
+        'error-callback': () => setToken(''),
+      })
+    }
+    if (browser.turnstile) render()
+    else {
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+      script.async = true
+      script.onload = render
+      script.onerror = () => setError('নিরাপত্তা যাচাই লোড করা যায়নি।')
+      document.head.append(script)
+    }
+    return () => {
+      if (widget !== undefined) browser.turnstile?.remove(widget)
+      script.remove()
+    }
+  }, [step, challenge, id, preview])
+
+  function update(name: keyof typeof person, value: string | boolean) {
+    setPerson(previous => ({ ...previous, [name]: value }))
+  }
+
+  function updateGuest(key: string, name: keyof Omit<Guest, 'key'>, value: string) {
+    setGuests(previous => previous.map(guest => guest.key === key ? { ...guest, [name]: value } : guest))
+  }
+
+  function shirtOptions() {
+    return <><option value="">টি-শার্ট লাগবে না</option>
+      {price?.available_sizes.map(size => <option key={size}>{size}</option>)}</>
+  }
+
+  const contributions = options?.contributions.flatMap(option => {
+    const value = amounts[option.id]
+    if (!value) return []
+    const minor = option.fixed_amount_minor ?? Math.round(Number(value) * 100)
+    return Number.isSafeInteger(minor) && minor > 0 ? [{ option_id: option.id, amount_minor: minor }] : []
+  }) ?? []
+  const shirtCount = Number(Boolean(person.shirt_size)) + guests.filter(guest => guest.shirt_size).length
+  const ownFee = price?.registration_fee_minor ?? 0
+  const guestFee = guests.length * (price?.guest_fee_minor ?? 0)
+  const shirtFee = shirtCount * (price?.shirt_fee_minor ?? 0)
+  const extraFee = contributions.reduce((sum, item) => sum + item.amount_minor, 0)
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    setError('')
+    if (step < 3) {
+      setStep(step + 1)
+      return
+    }
+    if (preview) {
+      setPreviewDone(true)
+      return
+    }
+    if (!transaction.trim() && !screenshot) {
+      setError('লেনদেন আইডি অথবা পেমেন্টের ছবি দিন।')
+      return
+    }
+    if (!token) {
+      setError('নিরাপত্তা যাচাই সম্পন্ন করুন।')
+      return
+    }
+    setBusy(true)
+    const form = new FormData()
+    form.set('idempotency_key', submissionKey)
+    form.set('turnstile_token', token)
+    if (screenshot) form.set('screenshot', screenshot)
+    const phone = person.mobile_e164.trim().replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 2534))
+    form.set('registration', JSON.stringify({
+      person: {
+        ...person, mobile_e164: phone.startsWith('01') ? `+88${phone}` : phone,
+        batch_id: person.batch_id || null, shirt_size: person.shirt_size || null,
+      },
+      guests: guests.map(({ full_name, relationship, age, shirt_size }) =>
+        ({ full_name, relationship, age: age || null, shirt_size: shirt_size || null })),
+      contributions,
+      payment: { method_code: methodCode, sender_reference: sender, transaction_id: transaction },
+    }))
+    try {
+      const response = await fetch('/api/registration/submit', { method: 'POST', body: form })
+      const result = await response.json() as { registrationId?: string; message?: string; card?: CardSnapshot }
+      if (!response.ok || !result.registrationId) {
+        setError(result.message ?? 'নিবন্ধন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।')
+      } else {
+        setCard(result.card ? { ...result.card, category: categories[result.card.category] ?? 'অন্যান্য' } : undefined)
+        setId(result.registrationId)
+        window.history.replaceState(null, '', '/registration/success')
+        window.scrollTo(0, 0)
+      }
+    } catch {
+      setError('নিবন্ধন জমা দেওয়া যায়নি। একই ফর্ম থেকে আবার চেষ্টা করুন।')
+    } finally {
+      setBusy(false)
+      setToken('')
+      setChallenge(previous => previous + 1)
+    }
+  }
+
+  return <main id="main" className="shell registration">
+    <div className="registration-heading"><a className="form-link" href="/">প্রচ্ছদ</a>
+      <h1>রজতজয়ন্তী নিবন্ধন</h1>
+      <p>নিজের তথ্য, অতিথি ও পেমেন্টের বিবরণ দিয়ে নিবন্ধন সম্পন্ন করুন।</p>
+    </div>
+    {preview && <p className="notice preview-notice" role="status">পরীক্ষামূলক ফর্ম। ব্যাচ ও ফি শুধু উদাহরণ। কোনো তথ্য সার্ভারে জমা হবে না।</p>}
+    {previewDone ? <section className="notice" role="status">
+      <h2>ফর্মের পরীক্ষামূলক ধাপ শেষ</h2>
+      <p>লাইভ নিবন্ধন জমা হয়নি।</p>
+      <button className="button" type="button" onClick={() => { setPreviewDone(false); setStep(0) }}>প্রথম ধাপে ফিরুন</button>
+    </section> : id ? <section className="notice" role="status">
+      <h2>নিবন্ধন জমা হয়েছে</h2>
+      <p>নিবন্ধন আইডি: <strong dir="ltr">{id}</strong></p>
+      <p>{card?.paymentStatus === 'verified' ? 'পেমেন্ট যাচাই হয়েছে।' :
+        card?.paymentStatus === 'rejected' ? 'পেমেন্টে সমস্যা পাওয়া গেছে।' :
+        'পেমেন্টের তথ্য জমা হয়েছে। লেনদেন যাচাই বাকি আছে।'}</p>
+      {card ? <CardPreview snapshot={card} /> : <p>রেজিস্ট্রেশন কার্ড এখন লোড করা যায়নি।</p>}
+    </section> : !options ? <section className="notice registration-state" role="status">
+      <h2>{availability === 'loading' ? 'নিবন্ধনের তথ্য আনা হচ্ছে…' : availability === 'closed'
+        ? 'নিবন্ধন এখন বন্ধ আছে' : 'নিবন্ধনের তথ্য পাওয়া যাচ্ছে না'}</h2>
+      {availability !== 'loading' && <>
+        <p>{availability === 'closed' ? 'নিবন্ধন চালুর ঘোষণা হোমপেজে পাওয়া যাবে।' : 'নিবন্ধন সেবায় আবার সংযোগের চেষ্টা করুন।'}</p>
+        {availability === 'unavailable' && <button className="button" type="button" onClick={() => {
+          setAvailability('loading')
+          setOptionsAttempt(previous => previous + 1)
+        }}>আবার চেষ্টা করুন</button>}
+        <a className="form-link state-contact" href="/contact">যোগাযোগ</a>
+      </>}
+    </section> :
+      !options.pricing.length || !options.paymentMethods.length ?
+        <p role="status">নিবন্ধনের ফি ও পেমেন্ট মাধ্যম এখনো প্রকাশিত হয়নি।</p> :
+        <form className="registration-form notice" onSubmit={submit}>
+          <ol className="registration-steps" aria-label="নিবন্ধনের ধাপ">
+            {steps.map((title, index) => <li key={title} aria-current={step === index ? 'step' : undefined}>
+              {new Intl.NumberFormat('bn-BD').format(index + 1)}. {title}
+            </li>)}
+          </ol>
+          <h2>{steps[step]}</h2>
+          {step === 0 && <div className="form-grid">
+            <Field label="সম্পূর্ণ নাম"><input autoComplete="name" maxLength={160} required value={person.full_name} onChange={e => update('full_name', e.target.value)} /></Field>
+            <Field label="মোবাইল নম্বর"><input type="tel" autoComplete="tel" pattern="(?:[+]?[0-9০-৯]{8,15})" required value={person.mobile_e164} onChange={e => update('mobile_e164', e.target.value)} /></Field>
+            <Field label="ইমেইল"><input type="email" autoComplete="email" maxLength={254} required value={person.email} onChange={e => update('email', e.target.value)} /></Field>
+            <Field label="ঠিকানা"><input autoComplete="street-address" maxLength={500} required value={person.mailing_address} onChange={e => update('mailing_address', e.target.value)} /></Field>
+            <Field label="নিবন্ধনের ধরন"><select required value={person.category} onChange={e => {
+              setPerson(previous => ({ ...previous, category: e.target.value, batch_id: '', class_name: '', shirt_size: '' }))
+              setGuests(previous => previous.map(guest => ({ ...guest, shirt_size: '' })))
+            }}><option value="">ধরন নির্বাচন করুন</option>
+              {options.pricing.map(item => <option key={item.category} value={item.category}>{categories[item.category]}</option>)}
+            </select></Field>
+            {person.category === 'alumni' && <Field label="ব্যাচ / পাসের সাল"><select required value={person.batch_id} onChange={e => update('batch_id', e.target.value)}>
+              <option value="">ব্যাচ নির্বাচন করুন</option>
+              {options.batches.map(batch => <option key={batch.id} value={batch.id}>{batch.passing_year.toLocaleString('bn-BD', { useGrouping: false })}</option>)}
+            </select></Field>}
+            {person.category === 'student' && <Field label="শ্রেণি"><input required maxLength={80} value={person.class_name} onChange={e => update('class_name', e.target.value)} /></Field>}
+            <Field label="পেশা (ঐচ্ছিক)"><input maxLength={160} value={person.occupation} onChange={e => update('occupation', e.target.value)} /></Field>
+            {person.category === 'alumni' && <label><input type="checkbox" checked={person.public_listing_consent} onChange={e => update('public_listing_consent', e.target.checked)} /> ব্যাচের প্রকাশ্য তালিকায় আমার নাম দেখাতে সম্মতি দিচ্ছি।</label>}
+          </div>}
+          {step === 1 && <>
+            <Field label="নিজের টি-শার্ট"><select value={person.shirt_size} onChange={e => update('shirt_size', e.target.value)}>{shirtOptions()}</select></Field>
+            {guests.map((guest, index) => <fieldset key={guest.key} className="notice form-grid">
+              <legend>অতিথি {new Intl.NumberFormat('bn-BD').format(index + 1)}</legend>
+              <Field label="অতিথির নাম"><input required maxLength={160} value={guest.full_name} onChange={e => updateGuest(guest.key, 'full_name', e.target.value)} /></Field>
+              <Field label="সম্পর্ক"><input required maxLength={80} value={guest.relationship} onChange={e => updateGuest(guest.key, 'relationship', e.target.value)} /></Field>
+              <Field label="বয়স (ঐচ্ছিক)"><input type="number" min={0} max={130} value={guest.age} onChange={e => updateGuest(guest.key, 'age', e.target.value)} /></Field>
+              <Field label="টি-শার্ট"><select value={guest.shirt_size} onChange={e => updateGuest(guest.key, 'shirt_size', e.target.value)}>{shirtOptions()}</select></Field>
+              <button type="button" className="form-link" onClick={() => setGuests(guests.filter(item => item.key !== guest.key))}>অতিথি সরান</button>
+            </fieldset>)}
+            <button type="button" className="form-link" disabled={guests.length >= 25} onClick={() => setGuests([
+              ...guests, { key: crypto.randomUUID(), full_name: '', relationship: '', age: '', shirt_size: '' },
+            ])}>অতিরিক্ত অতিথি যুক্ত করুন</button>
+          </>}
+          {step === 2 && <div className="form-grid">
+            {!options.contributions.length && <p>ঐচ্ছিক অনুদানের কোনো খাত এখন চালু নেই।</p>}
+            {options.contributions.map(option => option.fixed_amount_minor !== null
+              ? <label key={option.id}><input type="checkbox" checked={Boolean(amounts[option.id])} onChange={e => setAmounts({ ...amounts, [option.id]: e.target.checked ? '1' : '' })} /> {option.label_bn} · {taka.format(option.fixed_amount_minor / 100)}</label>
+              : <Field key={option.id} label={`${option.label_bn} (টাকা)`}><input type="number" min="0" max="21474836.47" step="0.01" value={amounts[option.id] ?? ''} onChange={e => setAmounts({ ...amounts, [option.id]: e.target.value })} /></Field>)}
+          </div>}
+          {step === 3 && <>
+            <Field label="পেমেন্ট মাধ্যম"><select required value={methodCode} onChange={e => setMethodCode(e.target.value)}><option value="">মাধ্যম নির্বাচন করুন</option>
+              {options.paymentMethods.map(item => <option key={item.code} value={item.code}>{item.label_bn}</option>)}
+            </select></Field>
+            {method && <div className="notice whitespace-pre-wrap">
+              <p>{method.public_payment_destination}</p><p>{method.instructions_bn}</p>
+            </div>}
+            {!preview && <><Field label="যে নম্বর বা অ্যাকাউন্ট থেকে টাকা পাঠিয়েছেন"><input required maxLength={160} value={sender} onChange={e => setSender(e.target.value)} /></Field>
+            <p>লেনদেন আইডি অথবা পেমেন্টের ছবি দিন।</p>
+            <Field label="লেনদেন আইডি"><input maxLength={128} value={transaction} onChange={e => setTransaction(e.target.value)} /></Field>
+            <Field label="পেমেন্টের ছবি (সর্বোচ্চ ৫ এমবি)"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setScreenshot(e.target.files?.[0])} /></Field>
+            <div id="registration-challenge" /></>}
+          </>}
+          {step > 0 && <dl className="notice form-total" aria-live="polite">
+            <div><dt>নিজের নিবন্ধন</dt><dd>{taka.format(ownFee / 100)}</dd></div>
+            <div><dt>অতিথির ফি</dt><dd>{taka.format(guestFee / 100)}</dd></div>
+            <div><dt>টি-শার্ট</dt><dd>{taka.format(shirtFee / 100)}</dd></div>
+            <div><dt>অতিরিক্ত অবদান</dt><dd>{taka.format(extraFee / 100)}</dd></div>
+            <div><dt>সর্বমোট</dt><dd>{taka.format((ownFee + guestFee + shirtFee + extraFee) / 100)}</dd></div>
+          </dl>}
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <div className="flex flex-wrap gap-4">
+            {step > 0 && <button type="button" className="form-link" disabled={busy} onClick={() => { setError(''); setToken(''); setStep(step - 1) }}>আগের ধাপ</button>}
+            <button className="button" disabled={busy} type="submit">{step < 3 ? 'পরের ধাপ' : preview ? 'পরীক্ষা শেষ করুন' : busy ? 'জমা হচ্ছে…' : 'নিবন্ধন জমা দিন'}</button>
+          </div>
+        </form>}
+  </main>
+}

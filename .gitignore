@@ -1,4 +1,7 @@
 node_modules/
+/clean/_cacache/
+/clean/_logs/
+/clean/_update-notifier-last-checked
 dist/
 .wrangler/
 .dev.vars
