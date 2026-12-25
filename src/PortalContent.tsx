@@ -96,7 +96,7 @@ export function ContentFeed({ section, empty, limit, heading, hideWhenEmpty }: {
   const feed = section === 'gallery' ? <Gallery items={items} /> : <div className={`portal-grid content-grid feed-${section}`}>
     {items.map(item => <article className="notice content-card" key={item.id}>
       {item.image_url && <a href={item.image_url} target="_blank" rel="noreferrer">
-        <img src={item.image_url} alt={`${item.title} — পূর্ণ ছবি দেখুন`} loading="lazy" referrerPolicy="no-referrer" />
+        <img src={item.image_url} alt={`${item.title}। পূর্ণ ছবি দেখুন`} loading="lazy" referrerPolicy="no-referrer" />
       </a>}
       <div><h2>{item.title}</h2>
         {item.starts_at && <time dateTime={item.starts_at}>{clock.format(new Date(item.starts_at))}</time>}

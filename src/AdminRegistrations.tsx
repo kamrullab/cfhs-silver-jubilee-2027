@@ -51,7 +51,7 @@ function RegistrationDetails({ entry }: { entry: Detail }) {
   return <>
     <h3>{entry.registration_code}</h3>
     <dl className="admin-detail-grid">
-      {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd><bdi>{value || '—'}</bdi></dd></div>)}
+      {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd><bdi>{value || 'তথ্য নেই'}</bdi></dd></div>)}
     </dl>
     <h3>অতিথি ({bn.format(entry.registration_guests.length)})</h3>
     {entry.registration_guests.length ? <ul>
@@ -255,7 +255,7 @@ export function AdminRegistrations({ session, initialBatch }: { session: AdminSe
               setDetail(undefined); setDetailError(''); setEditing(false); setEditMessage(''); setSelected(row.id)
             }}>{row.registration_code}</button></td>
           <td>{row.full_name}<br /><bdi>{row.mobile_e164}</bdi></td>
-          <td>{row.passing_year ? bn.format(row.passing_year) : '—'}</td>
+          <td>{row.passing_year ? bn.format(row.passing_year) : 'তথ্য নেই'}</td>
           <td>{date.format(new Date(row.created_at))}</td>
           <td>{bn.format(row.guest_count)}</td><td>{formatAmount(row.total_minor)}</td><td>{states[row.payment_status]}</td>
         </tr>) : <tr><td colSpan={7}>কোনো রেজিস্ট্রেশন পাওয়া যায়নি।</td></tr>}</tbody>

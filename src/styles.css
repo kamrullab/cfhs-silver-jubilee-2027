@@ -19,14 +19,13 @@
 .page-banner { background: #10362a; color: #fff9e9; padding-block: clamp(2rem, 6vw, 4.5rem); }
 .page-banner h1, .portal-page.shell h1 { font-size: clamp(2.4rem, 6vw, 4.65rem); }
 .page-banner p { font-size: 1.2rem; max-width: 42rem; }
-.page-crumb { color: #f2d898; text-decoration: underline; text-underline-offset: .25em; }
+.page-crumb { color: #f2d898; font-weight: 600; }
 .page-body { display: grid; gap: 1rem; padding-block: clamp(2rem, 6vw, 4rem); }
 .portal-page.shell { padding-block: 2rem 4rem; }
 .home-links { padding-bottom: 3rem; }
 .portal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
 .portal-link:hover { background: #f4edda; border-color: #9e874f; }
 .portal-link h3 { font-weight: 700; font-size: 1.2rem; margin-bottom: .3rem; }
-nav a:hover, nav a:focus-visible { text-decoration: underline; }
 .skip { position: absolute; left: 1rem; top: -5rem; z-index: 1; }
 .skip:focus { top: 0; background: white; padding: .5rem; }
 .hero { background: radial-gradient(ellipse at 85% 50%, #285741, #10362a 65%); color: #fff9e9; }
@@ -94,7 +93,9 @@ footer { border-top: 1px solid #dfd3ac; padding-block: 1.25rem; }
 .form-grid { display: grid; gap: 1rem; }
 .form-field { display: grid; gap: .25rem; font-weight: 500; }
 .form-field input, .form-field select, .form-field textarea { min-width: 0; width: 100%; background: white; border: 1px solid #8b9e93; border-radius: .35rem; padding: .55rem .65rem; }
-.form-link { text-align: start; text-decoration: underline; font-weight: 600; }
+.form-link { text-align: start; font-weight: 600; }
+a, .form-link { text-decoration: none; }
+.form-link:hover { color: #376b52; }
 .form-total div { display: flex; justify-content: space-between; gap: 1rem; }
 .form-total div:last-child { border-top: 1px solid #dfd3ac; font-weight: 700; }
 .form-error { color: #8a241d; }
