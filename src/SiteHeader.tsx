@@ -8,7 +8,7 @@ export function SiteHeader({ path, school }: { path: string; school: string }) {
   return <header className="site-header">
     <div className="shell compact-header">
       <a className="brand brand-lockup" href="/">
-        <span className="brand-mark" aria-hidden="true">২৫</span>
+        <img className="school-brand-logo" src="/school-logo.webp" width={400} height={489} alt="" />
         <span>{school}<small>রজতজয়ন্তী উদযাপন ২০২৭</small></span>
       </a>
       <nav className="compact-nav" aria-label="প্রধান নেভিগেশন">

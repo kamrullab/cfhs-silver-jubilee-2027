@@ -1,12 +1,12 @@
 .workspace-signin, .workspace-admin {
-  --admin-ink: #182b27;
-  --admin-muted: #52655d;
+  --admin-ink: var(--jubilee-ink);
+  --admin-muted: #625561;
   --admin-surface: #fff;
-  --admin-line: #dde6e0;
-  --admin-rail: #102d25;
-  --admin-action: #175740;
+  --admin-line: var(--jubilee-border);
+  --admin-rail: var(--school-plum-dark);
+  --admin-action: var(--jubilee-forest);
   color: var(--admin-ink);
-  background: #eef3ef;
+  background: var(--jubilee-paper);
   min-height: 100dvh;
 }
 
@@ -23,7 +23,7 @@
 }
 .signin-identity {
   color: #f9f9f0;
-  background: radial-gradient(ellipse at 100% 100%, #205641, var(--admin-rail) 70%);
+  background: radial-gradient(ellipse at 100% 100%, #693060, var(--admin-rail) 70%);
   padding: clamp(1.55rem, 5vw, 3.15rem);
   display: grid;
   align-content: start;

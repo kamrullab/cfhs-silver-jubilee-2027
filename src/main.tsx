@@ -29,7 +29,10 @@ function HomeUpdates() {
   const { data } = usePortal('announcements')
   const registration = data?.settings?.registration_open
   return <section id="updates" className="home-update" aria-labelledby="event-info">
-    <h2 id="event-info">অনুষ্ঠানের তথ্য</h2>
+    <div className="home-update-heading">
+      <h2 id="event-info">অনুষ্ঠানের তথ্য</h2>
+      <img src="/school-logo.webp" alt="" width={400} height={489} />
+    </div>
     <dl className="event-overview">
       <div><dt>রেজিস্ট্রেশন</dt><dd><span className="event-live-tag">চলছে</span></dd></div>
       <div><dt>অনলাইন ফর্ম</dt><dd>{publicPreview ? 'পরীক্ষার জন্য খোলা' : registration === true ? 'খোলা আছে' : 'এখনো চালু হয়নি'}</dd></div>
