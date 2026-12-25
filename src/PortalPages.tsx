@@ -56,7 +56,7 @@ const pages: Record<string, PublicPage> = {
     tone: 'blue',
     intro: 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী উদযাপন কমিটি',
     empty: 'কমিটির যোগাযোগের তথ্য এখনো প্রকাশিত হয়নি',
-    links: [['/about#faq','এফএকিউ দেখুন'], ['/my-registration','নিজের রেজিস্ট্রেশন খুঁজুন']],
+    links: [['/about#faq','আপনার প্রশ্ন দেখুন'], ['/my-registration','নিজের রেজিস্ট্রেশন খুঁজুন']],
   },
   '/registration/success': {
     title: 'রেজিস্ট্রেশন কনফার্মেশন',
@@ -104,7 +104,7 @@ export function PortalPage({ path }: { path: string }) {
           <PublicNotice title="কারা অংশ নিতে পারবেন?"><p>প্রাক্তন ও বর্তমান শিক্ষার্থী, বর্তমান ও প্রাক্তন শিক্ষক, অতিথি এবং শুভানুধ্যায়ীরা রেজিস্ট্রেশন করতে পারবেন।</p></PublicNotice>
         </div>
         <section className="notice faq" id="faq">
-        <h2>এফএকিউ</h2>
+        <h2>আপনার প্রশ্ন</h2>
         <details><summary>একই মোবাইল নম্বর দিয়ে আবার রেজিস্ট্রেশন করা যাবে?</summary><p>হ্যাঁ। প্রতিটি রেজিস্ট্রেশনের জন্য আলাদা রেজিস্ট্রেশন আইডি পাওয়া যাবে।</p></details>
         <details><summary>পেমেন্ট জমা দেওয়ার পর কী হবে?</summary><p>রেজিস্ট্রেশন আইডি দেওয়া হবে। আয়োজকেরা আলাদাভাবে পেমেন্ট যাচাই করবেন।</p></details>
         <details><summary>আগের কার্ড কীভাবে পাব?</summary><p>রেজিস্ট্রেশনের কনফার্মেশন ইমেইলের কার্ড লিংক দেখুন। <a className="form-link" href="/my-registration">আমার রেজিস্ট্রেশন</a> পৃষ্ঠায় মোবাইল নম্বর দিয়ে রেজিস্ট্রেশন খুঁজতে পারবেন।</p></details>
