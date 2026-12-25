@@ -26,8 +26,12 @@ const directory = [
 ]
 
 function HomeUpdates() {
-  const { data } = usePortal('announcements')
+  const { data, unavailable } = usePortal('announcements')
   const registration = data?.settings?.registration_open
+  const onlineStatus = publicPreview ? 'পরীক্ষার জন্য খোলা'
+    : registration === true ? 'খোলা আছে'
+    : registration === false ? 'বন্ধ আছে'
+    : unavailable || data ? 'অবস্থা জানা যাচ্ছে না' : 'তথ্য লোড হচ্ছে…'
   return <section id="updates" className="home-update" aria-labelledby="event-info">
     <div className="home-update-heading">
       <h2 id="event-info">অনুষ্ঠানের তথ্য</h2>
@@ -35,7 +39,7 @@ function HomeUpdates() {
     </div>
     <dl className="event-overview">
       <div><dt>রেজিস্ট্রেশন</dt><dd><span className="event-live-tag">চলছে</span></dd></div>
-      <div><dt>অনলাইন ফর্ম</dt><dd>{publicPreview ? 'পরীক্ষার জন্য খোলা' : registration === true ? 'খোলা আছে' : 'এখনো চালু হয়নি'}</dd></div>
+      <div><dt>অনলাইন ফর্ম</dt><dd role="status">{onlineStatus}</dd></div>
       <div><dt>রেজিস্ট্রেশনের শেষ তারিখ</dt><dd><time dateTime="2027-01-15">{registrationDeadline}</time></dd></div>
       <div><dt>অনুষ্ঠান</dt><dd>{eventDays}{data?.settings?.event_at && <EventClock settings={data.settings} />}</dd></div>
       <div className="event-venue"><dt>ভেন্যু</dt><dd>{eventVenue}</dd></div>

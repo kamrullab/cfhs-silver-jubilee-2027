@@ -27,7 +27,7 @@ export async function onRequestGet({ request, env }: Context) {
         : select(`/rest/v1/portal_content?section=eq.${section}&published=eq.true&select=id,title,description,image_url,starts_at&order=sort_order.asc,id.asc&limit=100`),
     ])
     return Response.json({ settings: settings[0] ?? null, items }, {
-      headers: { 'Cache-Control': 'public, max-age=30' },
+      headers: { 'Cache-Control': 'no-store' },
     })
   } catch {
     return Response.json({}, { status: 503, headers: { 'Cache-Control': 'no-store' } })
