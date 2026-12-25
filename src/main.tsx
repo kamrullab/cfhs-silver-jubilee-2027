@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Registration } from './Registration'
 import { PortalPage, publicPageTitle } from './PortalPages'
 import { SiteHeader } from './SiteHeader'
@@ -50,28 +50,28 @@ function HomeUpdates() {
 }
 
 function JubileeWelcome() {
-  const [visible, setVisible] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
     const key = 'cfhs-jubilee-welcome-shown'
     try { if (sessionStorage.getItem(key)) return } catch { /* Storage may be disabled. */ }
     const timer = window.setTimeout(() => {
+      dialog.current?.showModal()
       try { sessionStorage.setItem(key, '1') } catch { /* The notice can still be dismissed. */ }
-      setVisible(true)
     }, 850)
     return () => window.clearTimeout(timer)
   }, [])
 
-  if (!visible) return null
-  return <aside className="jubilee-welcome" aria-labelledby="jubilee-welcome-title">
+  return <dialog ref={dialog} className="jubilee-welcome" aria-labelledby="jubilee-welcome-title" aria-describedby="jubilee-welcome-details">
+    <button className="jubilee-welcome-close" type="button" aria-label="স্বাগত বার্তা বন্ধ করুন" onClick={() => dialog.current?.close()}>×</button>
     <img src="/jubilee-logo.png" alt="" width={400} height={400} />
-    <div>
-      <h2 id="jubilee-welcome-title">রজতজয়ন্তীতে স্বাগতম!</h2>
-      <p>চর ফকিরা উচ্চ বিদ্যালয় · ৩০ ও ৩১ জানুয়ারি ২০২৭</p>
+    <h2 id="jubilee-welcome-title">রজতজয়ন্তীতে স্বাগতম!</h2>
+    <p id="jubilee-welcome-details">{eventDays}<br />{eventVenue}</p>
+    <div className="jubilee-welcome-actions">
       <a href="/registration">রেজিস্ট্রেশন করুন <span aria-hidden="true">→</span></a>
+      <a href="/schedule">সময়সূচি দেখুন</a>
     </div>
-    <button type="button" aria-label="স্বাগত বার্তা বন্ধ করুন" onClick={() => setVisible(false)}>×</button>
-  </aside>
+  </dialog>
 }
 
 function App() {
