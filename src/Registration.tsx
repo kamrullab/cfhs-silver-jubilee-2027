@@ -232,7 +232,7 @@ export function Registration() {
   }
 
   const hasForm = Boolean(options?.pricing.length && options?.paymentMethods.length)
-  return <PublicPageFrame centered title={id ? 'রেজিস্ট্রেশন কনফার্মেশন' : 'রজতজয়ন্তী রেজিস্ট্রেশন'}
+  return <PublicPageFrame registration title={id ? 'রেজিস্ট্রেশন কনফার্মেশন' : 'রজতজয়ন্তী রেজিস্ট্রেশন'}
     intro={id ? 'আপনার রেজিস্ট্রেশন আইডি ও কার্ড নিচে পাওয়া যাবে।' : `রেজিস্ট্রেশন চলছে। শেষ হবে ${registrationDeadline}।`}>
     {!options && availability === 'loading' ? <p className="sr-only" role="status">রেজিস্ট্রেশনের তথ্য আনা হচ্ছে…</p> :
     <div className={hasForm && !id && !previewDone ? 'registration-layout' : 'registration-layout registration-layout-stacked'}>
@@ -271,7 +271,8 @@ export function Registration() {
         <form className="registration-form notice" onSubmit={submit}>
           <ol className="registration-steps" aria-label="রেজিস্ট্রেশনের ধাপ">
             {steps.map((title, index) => <li key={title} aria-current={step === index ? 'step' : undefined}>
-              {new Intl.NumberFormat('bn-BD').format(index + 1)}. {title}
+              <span className="registration-step-number" aria-hidden="true">{(index + 1).toLocaleString('bn-BD')}</span>
+              <span>{title}</span>
             </li>)}
           </ol>
           <h2>{steps[step]}</h2>
@@ -354,14 +355,16 @@ export function Registration() {
         </form>}
     </div>
     {!id && <aside className="registration-sidebar" aria-label="ফি ও রেজিস্ট্রেশনের প্রস্তুতি">
-    {!preview && <JubileeFees />}
+    {!preview && <JubileeFees entries={options?.pricing.length ? options.pricing.map(price => [
+      categories[price.category], taka.format(price.registration_fee_minor / 100),
+    ]) : undefined} />}
     <div className="registration-guide">
       <h2>রেজিস্ট্রেশনের আগে যা প্রস্তুত রাখবেন</h2>
       <ul>
         <li>নিজের নাম, মোবাইল নম্বর, ইমেইল ও ঠিকানা</li>
         <li>প্রাক্তন শিক্ষার্থীদের পাসের সাল</li>
         <li>অতিথি থাকলে তাঁদের নাম, সম্পর্ক ও টি-শার্টের মাপ</li>
-        <li>ফি প্রকাশের পর পেমেন্টের লেনদেন আইডি বা ছবি</li>
+        <li>পেমেন্টের লেনদেন আইডি বা ছবি</li>
       </ul>
       <div className="registration-guide-link">
         <a className="form-link" href="/my-registration">আগের রেজিস্ট্রেশন খুঁজুন</a>

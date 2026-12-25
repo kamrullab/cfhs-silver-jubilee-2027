@@ -38,13 +38,14 @@ function HomeUpdates() {
       <img src="/jubilee-logo.png" alt="" width={400} height={400} />
     </div>
     <dl className="event-overview">
-      <div><dt>রেজিস্ট্রেশন</dt><dd><span className="event-live-tag">চলছে</span></dd></div>
-      <div><dt>অনলাইন ফর্ম</dt><dd className="online-registration-status" role="status">{onlineStatus}</dd></div>
+      <div><dt>অনলাইন রেজিস্ট্রেশন</dt><dd className="online-registration-status" role="status">
+        {onlineStatus && <span className={registration ? 'event-live-tag' : undefined}>{onlineStatus}</span>}
+      </dd></div>
       <div><dt>রেজিস্ট্রেশনের শেষ তারিখ</dt><dd><time dateTime="2027-01-15">{registrationDeadline}</time></dd></div>
       <div><dt>অনুষ্ঠান</dt><dd>{eventDays}{data?.settings?.event_at && <EventClock settings={data.settings} />}</dd></div>
-      <div className="event-venue"><dt>ভেন্যু</dt><dd>{eventVenue}</dd></div>
+      <div><dt>ভেন্যু</dt><dd>{eventVenue}</dd></div>
     </dl>
-    <a className="event-schedule-link" href="/schedule">শিডিউল দেখুন <span aria-hidden="true">→</span></a>
+    <a className="event-schedule-link" href="/schedule">সময়সূচি দেখুন <span aria-hidden="true">→</span></a>
   </section>
 }
 

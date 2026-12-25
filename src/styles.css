@@ -85,9 +85,6 @@ footer { border-top: 1px solid #dfd3ac; padding-block: 1.25rem; }
 .registration-state, .preview-notice { max-width: 48rem; margin-bottom: 1rem; }
 .preview-notice { background: #fff3ce; }
 .state-contact { display: inline-block; margin: 1rem 0 0 1rem; }
-.registration-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .4rem; }
-.registration-steps li { border-bottom: 2px solid #dfd3ac; padding: .45rem; }
-.registration-steps [aria-current="step"] { background: #e5ede5; border-color: #10362a; font-weight: 700; }
 .registration-form { max-width: 48rem; display: grid; gap: 1rem; }
 .form-grid { display: grid; gap: 1rem; }
 .form-field { display: grid; gap: .25rem; font-weight: 500; }
