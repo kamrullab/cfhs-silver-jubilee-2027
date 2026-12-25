@@ -37,9 +37,6 @@
 .gallery-dialog::backdrop { background: #071b13d9; }
 .gallery-dialog img { width: 100%; max-height: 68dvh; object-fit: contain; margin-block: .65rem; }
 .gallery-dialog-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; }
-.feed-schedule { grid-template-columns: 1fr; gap: .75rem; }
-.feed-schedule .content-card { border-inline-start: 4px solid #b48b3e; }
-.feed-schedule .content-card h2 { margin-bottom: .25rem; }
 .feed-guestbook .content-card { background: #f3f6ed; }
 .feed-contact .content-card, .feed-sponsors .content-card { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .event-status { margin-bottom: .35rem; font-weight: 600; }

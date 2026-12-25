@@ -1,21 +1,14 @@
-import { BatchSummary, ContentFeed, EventClock, usePortal } from './PortalContent'
+import { BatchSummary, ContentFeed } from './PortalContent'
 import { PublicNotice, PublicPageFrame } from './PublicPageFrame'
 import type { PublicPageTone } from './PublicPageFrame'
-import { eventDays, eventVenue, JubileeInclusions } from './JubileeDetails'
+import { SchedulePage } from './SchedulePage'
 
 type PublicPage = { title: string; intro: string; empty?: string; links?: [string, string][]; tone?: PublicPageTone }
 const pages: Record<string, PublicPage> = {
   '/about': {
     title: 'ইভেন্ট সম্পর্কে',
     intro: '২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।',
-    links: [['/registration','রেজিস্ট্রেশন করুন'], ['/schedule','শিডিউল দেখুন']],
-  },
-  '/schedule': {
-    title: 'ইভেন্ট শিডিউল',
-    tone: 'gold',
-    intro: 'অনুষ্ঠানের তারিখ ও পর্বগুলোর সময় এখানে প্রকাশ করা হবে।',
-    empty: 'শিডিউল এখনো প্রকাশিত হয়নি',
-    links: [['/contact','আয়োজকদের সঙ্গে যোগাযোগ']],
+    links: [['/registration','রেজিস্ট্রেশন করুন'], ['/schedule','সময়সূচি দেখুন']],
   },
   '/batches': {
     title: 'ব্যাচভিত্তিক রেজিস্ট্রেশন',
@@ -70,23 +63,13 @@ export function publicPageTitle(path: string) {
     '/registration': 'রজতজয়ন্তী রেজিস্ট্রেশন',
     '/my-registration': 'আমার রেজিস্ট্রেশন',
     '/admin': 'অ্যাডমিন প্যানেল',
+    '/schedule': 'অনুষ্ঠানের সময়সূচি',
   }
   return pages[path]?.title ?? serviceTitles[path] ?? 'পৃষ্ঠাটি পাওয়া যায়নি'
 }
 
-function ScheduleDate() {
-  const { data } = usePortal('schedule')
-  return <div className="jubilee-fact-grid">
-    <PublicNotice title="তারিখ ও ভেন্যু">
-      <p>{eventDays}</p>
-      {data?.settings?.event_at && <EventClock eventAt={data.settings.event_at} />}
-      <p><strong>ভেন্যু:</strong> {eventVenue}</p>
-    </PublicNotice>
-    <JubileeInclusions />
-  </div>
-}
-
 export function PortalPage({ path }: { path: string }) {
+  if (path === '/schedule') return <SchedulePage />
   const page = pages[path]
   const section = path.slice(1)
   if (!page) return <PublicPageFrame title="পৃষ্ঠাটি পাওয়া যায়নি" intro="মেনু থেকে অন্য পৃষ্ঠা বেছে নিন।">
@@ -94,7 +77,6 @@ export function PortalPage({ path }: { path: string }) {
   </PublicPageFrame>
 
   return <PublicPageFrame title={page.title} intro={page.intro} tone={page.tone}>
-      {section === 'schedule' && <ScheduleDate />}
       {section === 'batches' && <BatchSummary />}
       {page.empty && <ContentFeed section={section} empty={page.empty} />}
       {path === '/about' && <>
