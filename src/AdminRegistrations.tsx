@@ -215,7 +215,7 @@ export function AdminRegistrations({ session, initialBatch }: { session: AdminSe
   }
 
   return <div className="notice admin-panel">
-    <h2 id="admin-section-title">নিবন্ধন তালিকা</h2>
+    <h2 id="admin-section-title">রেজিস্ট্রেশন লিস্ট</h2>
     <form className="admin-panel" onSubmit={search}>
       <div className="admin-filters">
         <label className="form-field">নিবন্ধন খুঁজুন<input type="search" value={draft.q} maxLength={160}

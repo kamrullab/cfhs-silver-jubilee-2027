@@ -125,7 +125,7 @@ export function AdminEventSettings({ session }: { session: AdminSession }) {
   const method = config?.methods.find(row => row.code === methodCode)
   const contribution = config?.contributions.find(row => String(row.id) === contributionId)
   return <section className="notice admin-panel">
-    <h2 id="admin-section-title">অনুষ্ঠান সেটিংস</h2>
+    <h2 id="admin-section-title">ইভেন্ট সেটিংস</h2>
     <nav className="admin-sections" aria-label="অনুষ্ঠান সেটিংসের বিভাগ">
       {allowed.map(([key, title]) => <button type="button" key={key} disabled={busy} aria-pressed={key === section}
         onClick={() => { setSection(key); setFeedback(undefined) }}>{title}</button>)}

@@ -80,7 +80,7 @@ export function AdminBatches({ session, openBatch }: { session: AdminSession; op
 
   return <div className="admin-report">
     <section className="notice admin-panel">
-      <h2 id="admin-section-title">ব্যাচ ব্যবস্থাপনা</h2>
+      <h2 id="admin-section-title">ব্যাচ ম্যানেজমেন্ট</h2>
       <form className="admin-panel" onSubmit={save}>
         <fieldset disabled={saving} className="admin-panel">
           <legend>{edit ? `${number.format(edit.passing_year)} ব্যাচ সম্পাদনা` : 'নতুন ব্যাচ তৈরি'}</legend>

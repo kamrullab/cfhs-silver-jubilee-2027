@@ -61,7 +61,7 @@ export function publicPageTitle(path: string) {
     '/registration': 'রজতজয়ন্তী নিবন্ধন',
     '/my-registration': 'আমার নিবন্ধন',
     '/verify': 'নিবন্ধন যাচাই',
-    '/admin': 'আয়োজন ব্যবস্থাপনা',
+    '/admin': 'অ্যাডমিন প্যানেল',
   }
   return pages[path]?.title ?? serviceTitles[path] ?? 'পৃষ্ঠাটি পাওয়া যায়নি'
 }

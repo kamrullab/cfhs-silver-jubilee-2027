@@ -153,7 +153,7 @@ export function AdminAttendance({ session }: { session: AdminSession }) {
 
   return <div className="admin-report">
     <section className="notice admin-panel">
-      <h2 id="admin-section-title">উপস্থিতি ও QR চেক-ইন</h2>
+      <h2 id="admin-section-title">কিউআর চেক-ইন ও অ্যাটেনড্যান্স</h2>
       {summary && <dl className="admin-report-stats">
         <div><dt>উপস্থিত নিবন্ধনকারী</dt><dd>{number.format(summary.participants)}</dd></div>
         <div><dt>উপস্থিত অতিথি</dt><dd>{number.format(summary.guests)}</dd></div>

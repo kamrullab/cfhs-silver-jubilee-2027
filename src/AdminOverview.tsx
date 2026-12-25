@@ -11,19 +11,19 @@ import './adminWorkspace.css'
 type Area = 'reports' | 'registrations' | 'payments' | 'batches' | 'event' | 'attendance'
 
 const areas: { key: Area; name: string; roles?: string[] }[] = [
-  { key: 'reports', name: 'সারসংক্ষেপ' },
-  { key: 'registrations', name: 'নিবন্ধন তালিকা', roles: ['registration_admin'] },
-  { key: 'payments', name: 'পেমেন্ট পর্যালোচনা', roles: ['finance_admin'] },
-  { key: 'batches', name: 'ব্যাচ ব্যবস্থাপনা', roles: ['registration_admin'] },
-  { key: 'event', name: 'অনুষ্ঠান সেটিংস', roles: ['event_manager', 'finance_admin'] },
-  { key: 'attendance', name: 'উপস্থিতি ও চেক-ইন', roles: ['event_manager'] },
+  { key: 'reports', name: 'ড্যাশবোর্ড' },
+  { key: 'registrations', name: 'রেজিস্ট্রেশন লিস্ট', roles: ['registration_admin'] },
+  { key: 'payments', name: 'পেমেন্ট রিভিউ', roles: ['finance_admin'] },
+  { key: 'batches', name: 'ব্যাচ ম্যানেজমেন্ট', roles: ['registration_admin'] },
+  { key: 'event', name: 'ইভেন্ট সেটিংস', roles: ['event_manager', 'finance_admin'] },
+  { key: 'attendance', name: 'কিউআর চেক-ইন', roles: ['event_manager'] },
 ]
 
 const roleLabels: Record<string, string> = {
   super_admin: 'সুপার অ্যাডমিন',
-  registration_admin: 'নিবন্ধন অ্যাডমিন',
-  finance_admin: 'অর্থ ব্যবস্থাপক',
-  event_manager: 'অনুষ্ঠান ব্যবস্থাপক',
+  registration_admin: 'রেজিস্ট্রেশন অ্যাডমিন',
+  finance_admin: 'ফাইন্যান্স অ্যাডমিন',
+  event_manager: 'ইভেন্ট ম্যানেজার',
 }
 
 function WorkspaceBrand() {
@@ -42,8 +42,8 @@ export function AdminOverview() {
     <div className="signin-layout">
       <div className="signin-identity">
         <WorkspaceBrand />
-        <h1>আয়োজন<br className="signin-title-break" /> ব্যবস্থাপনা</h1>
-        <p>নিবন্ধন, পেমেন্ট ও উপস্থিতি পরিচালনার জন্য আয়োজকের অ্যাকাউন্ট ব্যবহার করুন।</p>
+        <h1>অ্যাডমিন<br className="signin-title-break" /> প্যানেল</h1>
+        <p>রেজিস্ট্রেশন, পেমেন্ট ও চেক-ইন ম্যানেজ করতে অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।</p>
       </div>
       <section className="signin-form-panel" aria-labelledby="signin-title">
         <h2 id="signin-title">অ্যাডমিন লগইন</h2>
@@ -78,7 +78,7 @@ export function AdminOverview() {
     </aside>
     <div className="workspace-main">
       <header className="workspace-toolbar">
-        <h1>আয়োজন ব্যবস্থাপনা</h1>
+        <h1>অ্যাডমিন প্যানেল</h1>
         <div><span>{roleLabels[session.role] ?? 'অ্যাডমিন'}</span>
           <button type="button" onClick={logout}>লগআউট</button></div>
       </header>

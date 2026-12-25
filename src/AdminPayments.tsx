@@ -72,7 +72,7 @@ export function AdminLogin({ onLogin }: { onLogin: (session: AdminSession) => vo
     <label className="form-field">পাসওয়ার্ড<input name="password" required type="password" maxLength={256} autoComplete="current-password" /></label>
     {sitekey && <div ref={target} />}
     {error && <p role="alert" className="form-error">{error}</p>}
-    <button className="button" disabled={busy} type="submit">{busy ? 'অপেক্ষা করুন…' : 'প্রবেশ করুন'}</button>
+    <button className="button" disabled={busy} type="submit">{busy ? 'লগইন হচ্ছে…' : 'লগইন করুন'}</button>
   </form>
 }
 
@@ -163,7 +163,7 @@ export function AdminPayments({ session }: { session: AdminSession }) {
   }
 
   return <div className="notice admin-panel">
-    <h2 id="admin-section-title">পেমেন্ট</h2>
+    <h2 id="admin-section-title">পেমেন্ট রিভিউ</h2>
     <div className="admin-filters">
       <label className="form-field">পেমেন্টের অবস্থা<select disabled={saving} value={status} onChange={event => { setStatus(event.target.value); setOffset(0); setSelected(undefined) }}>
         <option value="">সব অবস্থা</option>{Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
