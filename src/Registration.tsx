@@ -51,7 +51,7 @@ export function Registration() {
   const [step, setStep] = useState(0)
   const [person, setPerson] = useState({
     full_name: '', mobile_e164: '', email: '', mailing_address: '', category: '',
-    passing_year: '', class_name: '', occupation: '', shirt_size: '', public_listing_consent: false,
+    passing_year: '', class_name: '', occupation: '', shirt_size: '',
   })
   const [guests, setGuests] = useState<Guest[]>([])
   const [amounts, setAmounts] = useState<Record<number, string>>({})
@@ -287,14 +287,12 @@ export function Registration() {
             }}><option value="">রেজিস্ট্রেশনের ধরন নির্বাচন করুন</option>
               {options.pricing.map(item => <option key={item.category} value={item.category}>{categories[item.category]}</option>)}
             </select></Field>
-            {person.category === 'alumni' && <Field label="ব্যাচ / পাসের সাল">
+            {person.category === 'alumni' && <Field label="ব্যাচ / পাসের সাল (আবশ্যক)">
               <input required inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="e.g. 2010"
                 value={person.passing_year} onChange={e => update('passing_year', asciiDigits(e.target.value))} />
-              <small>তালিকায় আগে থেকে ব্যাচ যোগ করার দরকার নেই। নিজের পাসের সাল লিখুন।</small>
             </Field>}
             {person.category === 'student' && <Field label="শ্রেণি"><input required maxLength={80} placeholder="e.g. Class 10" value={person.class_name} onChange={e => update('class_name', e.target.value)} /></Field>}
             <Field label="পেশা (ঐচ্ছিক)"><input maxLength={160} placeholder="Occupation" value={person.occupation} onChange={e => update('occupation', e.target.value)} /></Field>
-            {person.category === 'alumni' && <label><input type="checkbox" checked={person.public_listing_consent} onChange={e => update('public_listing_consent', e.target.checked)} /> ব্যাচের প্রকাশ্য তালিকায় আমার নাম দেখাতে সম্মতি দিচ্ছি।</label>}
           </div>}
           {step === 1 && <>
             <Field label="নিজের টি-শার্ট"><select value={person.shirt_size} onChange={e => update('shirt_size', e.target.value)}>{shirtOptions()}</select></Field>
