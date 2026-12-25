@@ -11,7 +11,24 @@
 .about-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 .service-form { max-width: 42rem; display: grid; gap: 1rem; justify-items: start; }
 .service-form .form-field { width: 100%; }
-.lookup-summary-list { display: grid; gap: .25rem; padding-inline-start: 1.2rem; list-style: decimal; margin-bottom: .5rem; }
+.lookup-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(13rem, 1fr); gap: 1rem; align-items: start; }
+.lookup-panel { min-width: 0; padding: clamp(1rem, 3vw, 1.65rem); }
+.lookup-panel form { display: grid; gap: .55rem; }
+.lookup-panel form > label { font-weight: 700; }
+.lookup-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; }
+.lookup-controls .button { margin-top: 0; line-height: 1.25; }
+.lookup-hint { color: #4f6759; font-size: .91rem; }
+.lookup-error { border-inline-start: 3px solid #ad5040; background: #fff1ec; border-radius: .35rem; padding: .55rem .7rem; }
+.lookup-outcome { border-top: 1px solid var(--jubilee-border); padding-top: 1rem; margin-top: 1rem; }
+.public-page .lookup-panel .lookup-outcome h2, .lookup-help h2 { font-size: clamp(1.13rem, 2vw, 1.45rem); }
+.lookup-summary-list { display: grid; gap: .4rem; }
+.lookup-summary-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; padding: .48rem .7rem; background: #edf3e9; border-radius: .4rem; }
+.lookup-help { background: #e9f0e6; border: 1px solid #d6e1d4; padding: clamp(1rem, 3vw, 1.45rem); border-radius: .75rem; }
+.lookup-help p { color: #385549; line-height: 1.62; }
+.lookup-help a { display: flex; align-items: center; justify-content: space-between; padding-top: .65rem; margin-top: .65rem; border-top: 1px solid #cbdaca; font-weight: 700; }
+.lookup-help a:hover { text-decoration: underline; }
+@media (max-width: 47.99rem) { .lookup-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 25rem) { .lookup-controls { grid-template-columns: minmax(0, 1fr); } }
 .gallery-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 .gallery-tile { display: grid; text-align: start; grid-template-rows: auto 1fr; overflow: hidden; border-radius: .85rem; border: 1px solid #dfd3ac; background: #fffdf7; }
 .gallery-tile:hover { border-color: #9e874f; }
