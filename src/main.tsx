@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Registration } from './Registration'
 import { PortalPage, publicPageTitle } from './PortalPages'
 import { SiteHeader } from './SiteHeader'
@@ -47,6 +47,31 @@ function HomeUpdates() {
     </dl>
     <a className="event-schedule-link" href="/schedule">সময়সূচি দেখুন <span aria-hidden="true">→</span></a>
   </section>
+}
+
+function JubileeWelcome() {
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const key = 'cfhs-jubilee-welcome-shown'
+    try { if (sessionStorage.getItem(key)) return } catch { /* Storage may be disabled. */ }
+    const timer = window.setTimeout(() => {
+      try { sessionStorage.setItem(key, '1') } catch { /* The notice can still be dismissed. */ }
+      setVisible(true)
+    }, 850)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  if (!visible) return null
+  return <aside className="jubilee-welcome" aria-labelledby="jubilee-welcome-title">
+    <img src="/jubilee-logo.png" alt="" width={400} height={400} />
+    <div>
+      <h2 id="jubilee-welcome-title">রজতজয়ন্তীতে স্বাগতম!</h2>
+      <p>চর ফকিরা উচ্চ বিদ্যালয় · ৩০ ও ৩১ জানুয়ারি ২০২৭</p>
+      <a href="/registration">রেজিস্ট্রেশন করুন <span aria-hidden="true">→</span></a>
+    </div>
+    <button type="button" aria-label="স্বাগত বার্তা বন্ধ করুন" onClick={() => setVisible(false)}>×</button>
+  </aside>
 }
 
 function App() {
@@ -122,6 +147,7 @@ function App() {
         <ContentFeed heading="আয়োজনে সহযোগিতা" section="sponsors" empty="স্পন্সরের তথ্য প্রকাশের অপেক্ষায়।" limit={3} hideWhenEmpty />
         <ContentFeed heading="উদযাপন কমিটির সঙ্গে যোগাযোগ" section="contact" empty="কমিটির যোগাযোগের তথ্য প্রকাশের অপেক্ষায়।" limit={2} hideWhenEmpty />
       </main>}
+      {path === '/' && <JubileeWelcome />}
       <footer className="site-footer">
         <div className="shell footer-layout">
           <div><strong>{school}</strong><p>রজতজয়ন্তী উদযাপন ২০২৭</p></div>

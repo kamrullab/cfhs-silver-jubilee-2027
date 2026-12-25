@@ -241,6 +241,37 @@
 .registration-steps li[aria-current="step"] { background: var(--school-lilac); border-color: #cdb1c8; color: var(--school-plum); font-weight: 700; }
 .registration-steps li[aria-current="step"] .registration-step-number { background: var(--school-plum); color: #fff; }
 .site-footer { background: var(--school-plum-dark); border-top: 1px solid #815478; }
+.jubilee-welcome {
+  position: fixed;
+  z-index: 5;
+  inset-inline-end: max(.65rem, env(safe-area-inset-right));
+  inset-block-end: max(.65rem, env(safe-area-inset-bottom));
+  width: min(23rem, calc(100% - 1.3rem));
+  display: grid;
+  grid-template-columns: 2.8rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .55rem;
+  padding: .75rem;
+  border: 1px solid #cdb1c8;
+  border-radius: .8rem;
+  background: #fff;
+  color: var(--school-plum);
+  box-shadow: 0 .55rem 2rem #2e0e2a2e;
+}
+.jubilee-welcome img { width: 100%; height: auto; }
+.jubilee-welcome h2 { font-size: 1.12rem; line-height: 1.35; }
+.jubilee-welcome p { margin-block: .2rem .35rem; color: #62405b; font-size: .85rem; }
+.jubilee-welcome a { display: inline-flex; align-items: center; gap: .35rem; color: var(--jubilee-forest); font-weight: 700; }
+.jubilee-welcome a:hover { color: var(--school-plum); }
+.jubilee-welcome button { display: grid; place-items: center; width: 2rem; aspect-ratio: 1; border-radius: .35rem; background: var(--school-lilac); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.jubilee-welcome button:hover { background: #e5cee2; }
+@media (prefers-reduced-motion: no-preference) {
+  .jubilee-welcome { animation: jubilee-welcome-enter .24s ease-out both; }
+}
+@keyframes jubilee-welcome-enter {
+  from { opacity: 0; transform: translateY(.6rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .preview-ribbon { background: #ffeec9; color: #42340c; border-bottom: 1px solid #ddc582; }
 .preview-ribbon > .shell { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem .8rem; padding-block: .55rem; }
 .preview-ribbon a { font-weight: 700; }
