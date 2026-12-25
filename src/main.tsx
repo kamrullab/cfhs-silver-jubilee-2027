@@ -32,11 +32,11 @@ function HomeUpdates() {
   return <section id="updates" className="home-update" aria-labelledby="event-info">
     <h2 id="event-info">অনুষ্ঠানের তথ্য</h2>
     <dl className="event-overview">
-      <div><dt>রেজিস্ট্রেশন</dt><dd>চলছে</dd></div>
+      <div><dt>রেজিস্ট্রেশন</dt><dd><span className="event-live-tag">চলছে</span></dd></div>
       <div><dt>অনলাইন ফর্ম</dt><dd>{publicPreview ? 'পরীক্ষার জন্য খোলা' : registration === true ? 'খোলা আছে' : 'এখনো চালু হয়নি'}</dd></div>
       <div><dt>রেজিস্ট্রেশনের ঘোষিত শেষ তারিখ</dt><dd><time dateTime="2027-01-15">{registrationDeadline}</time></dd></div>
       <div><dt>অনুষ্ঠান</dt><dd>{eventDays}{data?.settings?.event_at && <EventClock settings={data.settings} />}</dd></div>
-      <div><dt>ভেন্যু</dt><dd>{eventVenue}</dd></div>
+      <div className="event-venue"><dt>ভেন্যু</dt><dd>{eventVenue}</dd></div>
     </dl>
     <a className="event-schedule-link" href="/schedule">শিডিউল দেখুন <span aria-hidden="true">→</span></a>
   </section>

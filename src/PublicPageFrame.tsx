@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
 
-export function PublicPageFrame({ title, intro, children, actions, centered = false }: {
-  title: string; intro: string; children: ReactNode; actions?: ReactNode; centered?: boolean
+export type PublicPageTone = 'green' | 'gold' | 'blue'
+
+export function PublicPageFrame({ title, intro, children, actions, centered = false, tone = 'green' }: {
+  title: string; intro: string; children: ReactNode; actions?: ReactNode; centered?: boolean; tone?: PublicPageTone
 }) {
-  return <main id="main" className={centered ? 'portal-page public-page registration-page' : 'portal-page public-page'}>
+  return <main id="main" data-tone={tone} className={centered ? 'portal-page public-page registration-page' : 'portal-page public-page'}>
     <header className="page-banner">
       <div className="shell page-banner-inner">
         {centered && <div className="registration-emblem" aria-hidden="true"><span>২৫</span></div>}

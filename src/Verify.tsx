@@ -71,7 +71,7 @@ export function Verify() {
     setRequest(previous => ({ reference, count: previous.count + 1 }))
   }
 
-  return <PublicPageFrame title="কার্ড ভেরিফিকেশন" intro="কার্ডের কিউআর কোড স্ক্যান করুন অথবা কিউআর লিংক দিয়ে রেজিস্ট্রেশনের অবস্থা দেখুন।">
+  return <PublicPageFrame tone="blue" title="কার্ড ভেরিফিকেশন" intro="কার্ডের কিউআর কোড স্ক্যান করুন অথবা কিউআর লিংক দিয়ে রেজিস্ট্রেশনের অবস্থা দেখুন।">
     {publicPreview ? <form className="notice service-form" onSubmit={submit}>
       <p>পরীক্ষার জন্য একটি নমুনা রেজিস্ট্রেশনের ফল দেখুন।</p>
       <button className="button" type="submit">নমুনা যাচাই দেখুন</button>

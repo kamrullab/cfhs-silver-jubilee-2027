@@ -52,16 +52,16 @@
 
 /* Public layouts share a warm surface and a high-contrast action color. */
 :root {
-  --jubilee-paper: #f7f6ef;
-  --jubilee-ivory: #fffefa;
-  --jubilee-ink: #14382b;
-  --jubilee-forest: #10382b;
-  --jubilee-gold: #dfc180;
-  --jubilee-border: #deddd0;
+  --jubilee-paper: #f8f7f2;
+  --jubilee-ivory: #fffefb;
+  --jubilee-ink: #142f27;
+  --jubilee-forest: #114b38;
+  --jubilee-gold: #c1913f;
+  --jubilee-border: #dddccf;
   background: var(--jubilee-paper);
   color: var(--jubilee-ink);
 }
-.site-header { background: var(--jubilee-ivory); border-bottom-color: var(--jubilee-border); }
+.site-header { background: var(--jubilee-ivory); border-bottom-color: var(--jubilee-border); box-shadow: inset 0 2px #c1913f; }
 .site-header:has(.compact-header) { padding: 0; }
 .compact-header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 1rem; padding-block: .8rem; }
 .compact-header .brand { justify-self: start; }
@@ -80,7 +80,7 @@
 .site-header .header-action { border-radius: .45rem; }
 
 .jubilee-hero {
-  background: linear-gradient(115deg, #f7f7ee 15%, #e8efe4);
+  background: radial-gradient(ellipse at 88% 16%, #e3eee4, transparent 62%), linear-gradient(115deg, #fff8e8, #f4f6ed 72%);
   color: var(--jubilee-ink);
   border-bottom: 1px solid #d9e1d5;
 }
@@ -93,7 +93,7 @@
 .jubilee-hero .hero-intro { min-width: 0; }
 .jubilee-hero .eyebrow { color: #3e6755; font-size: clamp(1rem, 1.6vw, 1.25rem); font-weight: 600; }
 .jubilee-hero h1 { color: var(--jubilee-forest); font-size: clamp(2.45rem, 5.65vw, 5.05rem); line-height: 1.06; margin-block: .4rem .85rem; }
-.jubilee-hero h1 span { color: #806023; display: block; }
+.jubilee-hero h1 span { color: #875b22; display: block; }
 .jubilee-hero .hero-copy { color: #344e42; font-size: clamp(1rem, 1.5vw, 1.2rem); }
 .jubilee-hero .hero-actions .button, .public-page .button, .registration .button {
   border-radius: .5rem;
@@ -105,12 +105,14 @@
 .jubilee-hero .hero-actions .hero-secondary { background: transparent; color: var(--jubilee-forest); box-shadow: inset 0 0 0 1px #8ea798; }
 .jubilee-hero .hero-actions .hero-secondary:hover { background: #dbe8db; }
 
-.home-update { border-radius: 1rem; background: var(--jubilee-forest); color: #fff9eb; padding: clamp(1rem, 3.2vw, 1.8rem); box-shadow: 0 .7rem 2rem #10382b16; }
+.home-update { border: 1px solid #527763; border-radius: 1rem; background: linear-gradient(135deg, #123c30, #185843); color: #fff9eb; padding: clamp(1rem, 3.2vw, 1.8rem); box-shadow: 0 .7rem 2rem #10382b22; }
 .home-update h2 { margin-bottom: 1rem; font-size: clamp(1.35rem, 3vw, 1.75rem); }
-.event-overview { display: grid; gap: .85rem; margin: 0 0 1rem; }
+.event-overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem 1rem; margin: 0 0 1rem; }
 .event-overview > div { padding: .65rem 0; border-top: 1px solid #e6f2e03b; }
+.event-overview .event-venue { grid-column: 1 / -1; }
 .event-overview dt { color: #efd294; font-size: .89rem; }
 .event-overview dd { margin: .2rem 0 0; font-size: 1.13rem; }
+.event-live-tag { display: inline-block; padding: .05rem .54rem; border-radius: 100rem; background: #e2f0c9; color: #173f32; font-size: .9rem; font-weight: 700; }
 .event-overview .event-clock { margin: 0; }
 .event-overview .event-clock strong { font-weight: 500; }
 .event-schedule-link { display: flex; justify-content: space-between; gap: .5rem; padding: .6rem .8rem; border-radius: .4rem; background: #f1ddad; color: var(--jubilee-forest); font-weight: 700; }
@@ -137,8 +139,18 @@
 .directory-link { padding: .7rem .95rem; }
 .directory-link strong, .service-strip strong { font-size: 1.04rem; font-weight: 700; }
 
-.public-page .page-banner { background: linear-gradient(110deg, #eff3e8, #e3ede3); color: var(--jubilee-ink); border-bottom: 1px solid #d9e1d5; padding-block: clamp(1.65rem, 4vw, 3.25rem); }
-.public-page .page-banner-inner p { color: #3d5a4c; }
+.public-page {
+  --page-wash: #e8f3e9;
+  --page-wash-end: #f4f7ed;
+  --page-stripe: #4d8567;
+  --page-edge: #c9dbca;
+  --page-secondary: #244e3b;
+}
+.public-page[data-tone="gold"] { --page-wash: #f7ecd4; --page-wash-end: #fcf7e9; --page-stripe: #b07c37; --page-edge: #e7d8b6; --page-secondary: #674822; }
+.public-page[data-tone="blue"] { --page-wash: #e6f0f3; --page-wash-end: #f1f8f7; --page-stripe: #477985; --page-edge: #c7dce0; --page-secondary: #2d5360; }
+.public-page .page-banner { background: linear-gradient(107deg, var(--page-wash), var(--page-wash-end)); color: var(--jubilee-ink); border-bottom: 1px solid var(--page-edge); padding-block: clamp(1.65rem, 4vw, 3.25rem); }
+.public-page .page-banner-inner p { color: var(--page-secondary); }
+.public-page:not(.registration-page) .page-banner-inner { border-inline-start: 3px solid var(--page-stripe); padding-inline-start: clamp(.8rem, 2vw, 1.15rem); }
 .public-page .page-crumb { color: #375b49; text-decoration: none; }
 .public-page .page-crumb:hover { text-decoration: underline; }
 .public-page .page-banner h1 { font-size: clamp(1.8rem, 3.8vw, 2.9rem); margin-block: .35rem .45rem; }
@@ -147,11 +159,22 @@
 .public-page .notice, .public-page .gallery-tile, .registration .notice {
   border-color: var(--jubilee-border); border-radius: .75rem; background-color: var(--jubilee-ivory);
 }
-.public-page .public-notice { border-inline-start: .25rem solid #8eae99; }
+.public-page .public-notice { border-inline-start: .25rem solid var(--page-stripe); }
+.public-page .stat, .public-page .lookup-help { background: var(--page-wash-end); border-color: var(--page-edge); }
+.public-page .content-card { box-shadow: 0 .18rem .85rem #203a2709; }
+.public-page .public-page-actions a + a { background: var(--jubilee-ivory); color: var(--jubilee-forest); box-shadow: inset 0 0 0 1px var(--page-edge); }
+.public-page .public-page-actions a + a:hover { background: var(--page-wash); }
+.directory-group:nth-child(2) h3 { background: #f7edd5; color: #644823; }
+.jubilee-facts:has(.jubilee-fee-list) { border-top: 3px solid #4d8567; }
+.jubilee-facts:has(.jubilee-inclusions) { border-top: 3px solid #b07c37; }
+.jubilee-inclusions li { background: #faf0de; color: #5b4227; }
+.jubilee-fee-list dd { color: var(--jubilee-forest); }
 .public-page .service-form { padding: clamp(1.02rem, 3.3vw, 1.6rem); }
 .public-page .form-field input, .public-page .form-field select,
 .registration .form-field input, .registration .form-field select { border-color: #a5b0a0; border-radius: .5rem; }
 .public-page .form-field input:focus, .registration .form-field input:focus { border-color: var(--jubilee-forest); }
+.public-page .form-field :is(input, select, textarea):focus-visible { outline-color: var(--page-stripe); }
+.public-page .form-field input[aria-invalid="true"] { border-color: #ad5040; }
 .registration-layout { display: grid; gap: .9rem; align-items: start; }
 .registration-sidebar, .jubilee-facts { display: grid; gap: .65rem; min-width: 0; }
 .jubilee-facts h2 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); margin-bottom: 0; }

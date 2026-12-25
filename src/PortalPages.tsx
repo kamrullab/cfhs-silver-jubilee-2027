@@ -1,8 +1,9 @@
 import { BatchSummary, ContentFeed, EventClock, usePortal } from './PortalContent'
 import { PublicNotice, PublicPageFrame } from './PublicPageFrame'
+import type { PublicPageTone } from './PublicPageFrame'
 import { eventDays, eventVenue, JubileeInclusions } from './JubileeDetails'
 
-type PublicPage = { title: string; intro: string; empty?: string; links?: [string, string][] }
+type PublicPage = { title: string; intro: string; empty?: string; links?: [string, string][]; tone?: PublicPageTone }
 const pages: Record<string, PublicPage> = {
   '/about': {
     title: 'ইভেন্ট সম্পর্কে',
@@ -11,41 +12,48 @@ const pages: Record<string, PublicPage> = {
   },
   '/schedule': {
     title: 'ইভেন্ট শিডিউল',
+    tone: 'gold',
     intro: 'অনুষ্ঠানের তারিখ ও পর্বগুলোর সময় এখানে প্রকাশ করা হবে।',
     empty: 'শিডিউল এখনো প্রকাশিত হয়নি',
     links: [['/contact','আয়োজকদের সঙ্গে যোগাযোগ']],
   },
   '/batches': {
     title: 'ব্যাচভিত্তিক রেজিস্ট্রেশন',
+    tone: 'blue',
     intro: 'ব্যাচ অনুযায়ী রেজিস্ট্রেশন, অংশগ্রহণ ও অতিথির হিসাব।',
     links: [['/registration','নিজের ব্যাচে রেজিস্ট্রেশন করুন']],
   },
   '/gallery': {
     title: 'স্মৃতির গ্যালারি',
+    tone: 'gold',
     intro: 'বিদ্যালয়, সহপাঠী ও পুনর্মিলনের ছবি।',
     empty: 'এখনো কোনো ছবি প্রকাশিত হয়নি',
     links: [['/memories','স্মৃতিচারণ পড়ুন']],
   },
   '/memories': {
     title: '২৫ বছরের স্মৃতিচারণ',
+    tone: 'gold',
     intro: 'শ্রেণিকক্ষ, খেলার মাঠ আর প্রিয় মুখগুলোর স্মৃতি।',
     empty: 'স্মৃতিচারণ এখনো প্রকাশিত হয়নি',
     links: [['/gallery','স্মৃতির গ্যালারি দেখুন'], ['/guestbook','গেস্টবুক দেখুন']],
   },
   '/sponsors': {
     title: 'স্পন্সর ও ডোনেশন',
+    tone: 'gold',
     intro: 'যাঁদের সহযোগিতায় রজতজয়ন্তীর আয়োজন এগিয়ে যাবে।',
     empty: 'সহযোগিতার তথ্য এখনো প্রকাশিত হয়নি',
     links: [['/contact','সহযোগিতার জন্য যোগাযোগ করুন']],
   },
   '/guestbook': {
     title: 'গেস্টবুক',
+    tone: 'gold',
     intro: 'বিদ্যালয়ের জন্য প্রাক্তন শিক্ষার্থী, শিক্ষক ও শুভানুধ্যায়ীদের শুভেচ্ছা।',
     empty: 'এখনো কোনো শুভেচ্ছাবার্তা প্রকাশিত হয়নি',
     links: [['/memories','স্মৃতিচারণ পড়ুন']],
   },
   '/contact': {
     title: 'যোগাযোগ',
+    tone: 'blue',
     intro: 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী উদযাপন কমিটি',
     empty: 'কমিটির যোগাযোগের তথ্য এখনো প্রকাশিত হয়নি',
     links: [['/about#faq','এফএকিউ দেখুন'], ['/my-registration','নিজের রেজিস্ট্রেশন খুঁজুন']],
@@ -86,7 +94,7 @@ export function PortalPage({ path }: { path: string }) {
     <div className="public-page-actions"><a className="button" href="/">প্রচ্ছদে ফিরে যান</a></div>
   </PublicPageFrame>
 
-  return <PublicPageFrame title={page.title} intro={page.intro}>
+  return <PublicPageFrame title={page.title} intro={page.intro} tone={page.tone}>
       {section === 'schedule' && <ScheduleDate />}
       {section === 'batches' && <BatchSummary />}
       {page.empty && <ContentFeed section={section} empty={page.empty} />}

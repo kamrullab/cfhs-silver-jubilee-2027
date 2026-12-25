@@ -41,7 +41,7 @@ export function RegistrationLookup() {
     } finally { setBusy(false) }
   }
 
-  return <PublicPageFrame title="আমার রেজিস্ট্রেশন খুঁজুন" intro="রেজিস্ট্রেশনের সময় দেওয়া মোবাইল নম্বর দিয়ে রেজিস্ট্রেশন খুঁজুন।">
+  return <PublicPageFrame tone="blue" title="আমার রেজিস্ট্রেশন খুঁজুন" intro="রেজিস্ট্রেশনের সময় দেওয়া মোবাইল নম্বর দিয়ে রেজিস্ট্রেশন খুঁজুন।">
     <div className="lookup-layout">
       <section className="notice lookup-panel" aria-label="মোবাইল নম্বর অনুসন্ধান">
         <form onSubmit={search}>
