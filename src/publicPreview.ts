@@ -1,7 +1,7 @@
 const key = 'cfhs-public-preview'
 const query = new URLSearchParams(window.location.search).get('preview')
 
-export const publicPreview = (() => {
+export const publicPreview = import.meta.env.DEV && (() => {
   try {
     if (query === '1') window.sessionStorage.setItem(key, '1')
     if (query === '0') window.sessionStorage.removeItem(key)

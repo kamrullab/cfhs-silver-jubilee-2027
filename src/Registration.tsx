@@ -264,7 +264,7 @@ export function Registration() {
           setOptionsAttempt(previous => previous + 1)
         }}>আবার চেষ্টা করুন</button>}
         <div className="registration-state-actions">
-          <a className="registration-preview-action" href="/registration?preview=1">নমুনা ফর্ম দেখুন <span aria-hidden="true">→</span></a>
+          {import.meta.env.DEV && <a className="registration-preview-action" href="/registration?preview=1">নমুনা ফর্ম দেখুন <span aria-hidden="true">→</span></a>}
           <a href="/schedule">ইভেন্ট শিডিউল</a>
           <a href="/contact">যোগাযোগ <span aria-hidden="true">→</span></a>
         </div>
