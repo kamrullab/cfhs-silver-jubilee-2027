@@ -8,7 +8,6 @@
 .public-notice-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .public-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .8rem; max-width: 38rem; }
 .public-batch-table meter { width: min(5rem, 15vw); }
-.about-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 .service-form { max-width: 42rem; display: grid; gap: 1rem; justify-items: start; }
 .service-form .form-field { width: 100%; }
 .lookup-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(13rem, 1fr); gap: 1rem; align-items: start; }

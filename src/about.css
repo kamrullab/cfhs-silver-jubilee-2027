@@ -1,0 +1,78 @@
+.about-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse at 82% 50%, #74396d, transparent 55%),
+    linear-gradient(130deg, #2e0e2a, #46143f);
+  color: #fff;
+}
+.about-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(circle at 77% 50%, #f0d9ee26 0 1px, transparent 1px 2.25rem);
+  mask-image: linear-gradient(90deg, transparent 38%, #000 72%);
+  pointer-events: none;
+}
+.about-hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, .52fr);
+  align-items: center;
+  gap: clamp(1.1rem, 5vw, 4.5rem);
+  padding-block: clamp(1.7rem, 6vw, 4.2rem);
+}
+.about-intro { min-width: 0; }
+.about-intro .about-school { color: #f3d9ee; font-weight: 600; }
+.about-intro h1 { margin-block: .45rem .75rem; font-size: clamp(2rem, 5.4vw, 4.3rem); line-height: 1.14; text-wrap: balance; color: #fff6e3; }
+.about-intro p { max-width: 57ch; color: #f8eef6; line-height: 1.62; }
+.about-emblem { display: grid; place-items: center; }
+.about-emblem img { width: min(100%, 15rem); height: auto; filter: drop-shadow(0 .6rem 1.4rem #1b061b66); }
+.about-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .95rem; }
+.about-actions a { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem .8rem; border: 1px solid #e2bddc94; border-radius: .5rem; font-weight: 700; }
+.about-actions a:hover { background: #ffffff1c; }
+.about-actions .about-primary { background: #f4e7f0; color: #46143f; }
+.about-actions .about-primary:hover { background: #fff; }
+
+.about-body { display: grid; gap: .85rem; padding-block: .95rem 2.5rem; }
+.about-event-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.about-event-facts > div { padding: .75rem .9rem; border: 1px solid var(--jubilee-border); border-radius: .65rem; background: var(--school-lilac); }
+.about-event-facts dt { color: #694b64; font-size: .85rem; }
+.about-event-facts dd { color: var(--school-plum); font-weight: 700; }
+.about-participation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.about-audience, .about-questions { padding: clamp(.9rem, 2.25vw, 1.35rem); border: 1px solid var(--jubilee-border); border-radius: .75rem; background: #fff; }
+.about-audience h2, .about-questions h2 { color: var(--school-plum); font-size: clamp(1.2rem, 2.4vw, 1.55rem); margin-bottom: .45rem; }
+.about-audience ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .4rem; }
+.about-audience li { padding: .4rem .55rem; border-radius: .4rem; background: #eff7f1; color: #254b34; }
+.about-questions { scroll-margin-block-start: 1rem; }
+.about-questions details { border-bottom: 1px solid var(--jubilee-border); }
+.about-questions summary { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .65rem 0; list-style: none; cursor: pointer; font-weight: 600; }
+.about-questions summary::-webkit-details-marker { display: none; }
+.about-questions summary::after {
+  content: '';
+  width: .45rem;
+  height: .45rem;
+  margin-inline: .25rem;
+  flex: none;
+  border-inline-end: 2px solid var(--school-plum);
+  border-block-end: 2px solid var(--school-plum);
+  transform: rotate(45deg);
+}
+.about-questions details[open] summary::after { transform: rotate(225deg); }
+.about-questions details p { padding-bottom: .7rem; color: #5e4b5b; line-height: 1.65; }
+.about-questions .form-link { color: var(--jubilee-forest); }
+.about-contact { display: inline-block; margin-top: .75rem; }
+
+@media (max-width: 47.99rem) {
+  .about-hero-layout { grid-template-columns: minmax(0, 1fr); gap: .65rem; text-align: center; padding-block: 1.05rem 1.2rem; }
+  .about-hero::before { mask-image: linear-gradient(#000, transparent 80%); background-position: center; }
+  .about-intro p { margin-inline: auto; }
+  .about-intro h1 { font-size: clamp(1.85rem, 7vw, 3rem); }
+  .about-emblem { grid-row: 1; }
+  .about-emblem img { width: 4.5rem; }
+  .about-actions { justify-content: center; }
+  .about-event-facts, .about-participation { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .about-questions h2 { text-align: center; }
+  .about-questions summary { text-align: start; }
+}

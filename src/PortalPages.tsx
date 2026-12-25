@@ -2,14 +2,10 @@ import { BatchSummary, ContentFeed } from './PortalContent'
 import { PublicNotice, PublicPageFrame } from './PublicPageFrame'
 import type { PublicPageTone } from './PublicPageFrame'
 import { SchedulePage } from './SchedulePage'
+import { AboutPage } from './AboutPage'
 
 type PublicPage = { title: string; intro: string; empty?: string; links?: [string, string][]; tone?: PublicPageTone }
 const pages: Record<string, PublicPage> = {
-  '/about': {
-    title: 'ইভেন্ট সম্পর্কে',
-    intro: '২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।',
-    links: [['/registration','রেজিস্ট্রেশন করুন'], ['/schedule','সময়সূচি দেখুন']],
-  },
   '/batches': {
     title: 'ব্যাচভিত্তিক রেজিস্ট্রেশন',
     tone: 'blue',
@@ -64,12 +60,14 @@ export function publicPageTitle(path: string) {
     '/my-registration': 'আমার রেজিস্ট্রেশন',
     '/admin': 'অ্যাডমিন প্যানেল',
     '/schedule': 'অনুষ্ঠানের সময়সূচি',
+    '/about': 'ইভেন্ট সম্পর্কে',
   }
   return pages[path]?.title ?? serviceTitles[path] ?? 'পৃষ্ঠাটি পাওয়া যায়নি'
 }
 
 export function PortalPage({ path }: { path: string }) {
   if (path === '/schedule') return <SchedulePage />
+  if (path === '/about') return <AboutPage />
   const page = pages[path]
   const section = path.slice(1)
   if (!page) return <PublicPageFrame title="পৃষ্ঠাটি পাওয়া যায়নি" intro="মেনু থেকে অন্য পৃষ্ঠা বেছে নিন।">
@@ -79,18 +77,6 @@ export function PortalPage({ path }: { path: string }) {
   return <PublicPageFrame title={page.title} intro={page.intro} tone={page.tone}>
       {section === 'batches' && <BatchSummary />}
       {page.empty && <ContentFeed section={section} empty={page.empty} />}
-      {path === '/about' && <>
-        <div className="portal-grid about-grid">
-          <PublicNotice title="আমাদের আয়োজন"><p>চর ফকিরা উচ্চ বিদ্যালয়ের প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক ও শুভানুধ্যায়ীরা রজতজয়ন্তীতে একত্র হবেন।</p></PublicNotice>
-          <PublicNotice title="কারা অংশ নিতে পারবেন?"><p>প্রাক্তন ও বর্তমান শিক্ষার্থী, বর্তমান ও প্রাক্তন শিক্ষক, অতিথি এবং শুভানুধ্যায়ীরা রেজিস্ট্রেশন করতে পারবেন।</p></PublicNotice>
-        </div>
-        <section className="notice faq" id="faq">
-        <h2>আপনার প্রশ্ন</h2>
-        <details><summary>একই মোবাইল নম্বর দিয়ে আবার রেজিস্ট্রেশন করা যাবে?</summary><p>হ্যাঁ। প্রতিটি রেজিস্ট্রেশনের জন্য আলাদা রেজিস্ট্রেশন আইডি পাওয়া যাবে।</p></details>
-        <details><summary>পেমেন্ট জমা দেওয়ার পর কী হবে?</summary><p>রেজিস্ট্রেশন আইডি দেওয়া হবে। আয়োজকেরা আলাদাভাবে পেমেন্ট যাচাই করবেন।</p></details>
-        <details><summary>আগের কার্ড কীভাবে পাব?</summary><p>রেজিস্ট্রেশনের কনফার্মেশন ইমেইলের কার্ড লিংক দেখুন। <a className="form-link" href="/my-registration">আমার রেজিস্ট্রেশন</a> পৃষ্ঠায় মোবাইল নম্বর দিয়ে রেজিস্ট্রেশন খুঁজতে পারবেন।</p></details>
-        </section>
-      </>}
       {path === '/guestbook' && <PublicNotice title="শুভেচ্ছা প্রকাশের নিয়ম">
         <p>আয়োজকেরা পর্যালোচনার পর বার্তা প্রকাশ করেন। অনলাইনে বার্তা জমা চালু হলে এখানেই জানানো হবে।</p>
       </PublicNotice>}
