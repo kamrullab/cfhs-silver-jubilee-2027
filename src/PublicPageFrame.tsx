@@ -8,7 +8,7 @@ export function PublicPageFrame({ title, intro, children, actions, centered = fa
   return <main id="main" data-tone={tone} className={centered ? 'portal-page public-page registration-page' : 'portal-page public-page'}>
     <header className="page-banner">
       <div className="shell page-banner-inner">
-        {centered && <div className="registration-emblem"><img src="/school-logo.png" alt="" width={400} height={489} /></div>}
+        {centered && <div className="registration-emblem"><img src="/jubilee-logo.png" alt="" width={400} height={400} /></div>}
         <h1>{title}</h1>
         <p>{intro}</p>
         {actions && <div className="page-banner-actions">{actions}</div>}

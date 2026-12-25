@@ -83,7 +83,7 @@ export async function renderRegistrationCard(
 ): Promise<Blob> {
   const sample = 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী রেজিস্ট্রেশন'
   const logo = new Image()
-  logo.src = '/school-logo.png'
+  logo.src = '/jubilee-logo.png'
   const [fonts] = await Promise.all([
     Promise.all([document.fonts.load(font(34), sample), document.fonts.load(font(34, 700), sample)]),
     logo.decode(),

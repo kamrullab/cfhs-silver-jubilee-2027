@@ -41,7 +41,7 @@ function qrGraphic(url: URL) {
 }
 
 function cardHtml(card: RegistrationCard, url: URL) {
-  const logoUrl = new URL('/school-logo.png', url)
+  const logoUrl = new URL('/jubilee-logo.png', url)
   const fields = [
     ['নিবন্ধন আইডি', card.id], ['নাম', card.fullName], ['মোবাইল', card.maskedMobile],
     ['ইমেইল', card.email], ['নিবন্ধনের ধরন', card.category], ['ব্যাচ', card.batch ?? 'প্রযোজ্য নয়'],
@@ -73,7 +73,7 @@ function cardHtml(card: RegistrationCard, url: URL) {
     dl .total{background:#e3f1e7;color:#0d5835;font-weight:700;padding-inline:12px}
     footer{text-align:center;color:#46143f;padding:16px 60px 48px}svg{display:block;margin:0 auto 18px}
     </style><main><header><div><p>চর ফকিরা উচ্চ বিদ্যালয়</p><h1>রজতজয়ন্তী ২০২৭</h1><p>রেজিস্ট্রেশন কার্ড</p></div>
-    <img src="${escape(logoUrl.href)}" width="400" height="489" alt=""></header>
+    <img src="${escape(logoUrl.href)}" width="400" height="400" alt=""></header>
     <dl>${fields.map(([label, value]) => `<div${label === 'সর্বমোট' ? ' class="total"' : ''}><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
     <footer>${qrGraphic(url)}<p>২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।</p><p>${escape(card.committeeContact)}</p></footer></main>`
 }

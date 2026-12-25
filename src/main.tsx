@@ -35,7 +35,7 @@ function HomeUpdates() {
   return <section id="updates" className="home-update" aria-labelledby="event-info">
     <div className="home-update-heading">
       <h2 id="event-info">অনুষ্ঠানের তথ্য</h2>
-      <img src="/school-logo.png" alt="" width={400} height={489} />
+      <img src="/jubilee-logo.png" alt="" width={400} height={400} />
     </div>
     <dl className="event-overview">
       <div><dt>রেজিস্ট্রেশন</dt><dd><span className="event-live-tag">চলছে</span></dd></div>

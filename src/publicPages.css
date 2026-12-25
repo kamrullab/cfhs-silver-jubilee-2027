@@ -72,7 +72,7 @@
   text-decoration: none; background: var(--school-lilac); color: var(--school-plum);
 }
 .compact-header > .header-action { justify-self: end; white-space: nowrap; }
-.school-brand-logo { width: 2.85rem; height: auto; flex: none; border-radius: .35rem; }
+.jubilee-brand-logo { width: 2.85rem; height: auto; flex: none; }
 .site-header .brand { color: var(--school-plum); }
 .site-header .header-action { border-radius: .45rem; background: var(--jubilee-forest); }
 
