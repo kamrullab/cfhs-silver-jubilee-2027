@@ -4,6 +4,7 @@ import { CardPreview } from './CardPreview'
 import type { CardSnapshot } from './CardPreview'
 import { PublicPageFrame } from './PublicPageFrame'
 import { publicPreview } from './publicPreview'
+import { JubileeFees, registrationDeadline } from './JubileeDetails'
 
 const categories: Record<string, string> = {
   alumni: 'প্রাক্তন শিক্ষার্থী', student: 'বর্তমান শিক্ষার্থী', teacher: 'শিক্ষক',
@@ -221,7 +222,7 @@ export function Registration() {
   }
 
   return <PublicPageFrame title={id ? 'রেজিস্ট্রেশন কনফার্মেশন' : 'রজতজয়ন্তী রেজিস্ট্রেশন'}
-    intro={id ? 'আপনার রেজিস্ট্রেশন আইডি ও কার্ড নিচে পাওয়া যাবে।' : 'অংশগ্রহণকারী ও অতিথিদের জন্য অনলাইন রেজিস্ট্রেশন।'}>
+    intro={id ? 'আপনার রেজিস্ট্রেশন আইডি ও কার্ড নিচে পাওয়া যাবে।' : `রেজিস্ট্রেশনের শেষ তারিখ ${registrationDeadline}।`}>
     <div className="registration-layout">
     <div className="registration-main">
     {preview && <p className="notice preview-notice" role="status">পরীক্ষামূলক ফর্ম। ব্যাচ ও ফি শুধু উদাহরণ। কোনো তথ্য সার্ভারে জমা হবে না।</p>}
@@ -340,7 +341,9 @@ export function Registration() {
           </div>
         </form>}
     </div>
-    {!id && <aside className="registration-guide" aria-label="রেজিস্ট্রেশনের প্রস্তুতি">
+    {!id && <aside className="registration-sidebar" aria-label="ফি ও রেজিস্ট্রেশনের প্রস্তুতি">
+    {!preview && <JubileeFees />}
+    <div className="registration-guide">
       <h2>রেজিস্ট্রেশনের আগে যা প্রস্তুত রাখবেন</h2>
       <ul>
         <li>নিজের নাম, মোবাইল নম্বর, ইমেইল ও ঠিকানা</li>
@@ -351,6 +354,7 @@ export function Registration() {
       <div className="registration-guide-link">
         <a className="form-link" href="/my-registration">আগের রেজিস্ট্রেশন খুঁজুন</a>
       </div>
+    </div>
     </aside>}
     </div>
   </PublicPageFrame>

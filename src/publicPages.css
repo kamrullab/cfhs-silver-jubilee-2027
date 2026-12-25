@@ -153,6 +153,15 @@
 .registration .form-field input, .registration .form-field select { border-color: #a5b0a0; border-radius: .5rem; }
 .public-page .form-field input:focus, .registration .form-field input:focus { border-color: var(--jubilee-forest); }
 .registration-layout { display: grid; gap: .9rem; align-items: start; }
+.registration-sidebar, .jubilee-facts { display: grid; gap: .65rem; min-width: 0; }
+.jubilee-facts h2 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); margin-bottom: 0; }
+.jubilee-fact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.jubilee-fee-list { display: grid; }
+.jubilee-fee-list div { display: flex; flex-wrap: wrap; gap: .2rem .8rem; justify-content: space-between; border-bottom: 1px solid var(--jubilee-border); padding-block: .43rem; }
+.jubilee-fee-list div:last-child { border-bottom: 0; }
+.jubilee-fee-list dd { font-weight: 700; white-space: nowrap; }
+.jubilee-inclusions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.jubilee-inclusions li { background: #edf2e9; padding: .45rem .65rem; border-radius: .4rem; }
 .registration-layout:has(.registration-guide) { grid-template-columns: minmax(0, 1.62fr) minmax(14rem, 1fr); }
 .registration-main { min-width: 0; }
 .registration-main > .registration-form, .registration-main > .registration-state { max-width: none; }
@@ -182,7 +191,7 @@
   .jubilee-hero .hero-layout { grid-template-columns: minmax(0, 1fr); padding-block: 1.8rem 1.35rem; gap: 1.3rem; }
   .jubilee-hero h1 { font-size: clamp(2.4rem, 10vw, 3.8rem); }
   .jubilee-hero h1 span { display: inline; }
-  .directory-grid, .registration-layout:has(.registration-guide) { grid-template-columns: minmax(0, 1fr); }
+  .directory-grid, .jubilee-fact-grid, .registration-layout:has(.registration-guide) { grid-template-columns: minmax(0, 1fr); }
   .event-overview { grid-template-columns: 1fr 1fr; gap: .8rem; }
   .event-overview dd { font-size: .95rem; overflow-wrap: anywhere; }
   .event-overview .clock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

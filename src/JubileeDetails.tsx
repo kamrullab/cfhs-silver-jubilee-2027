@@ -1,0 +1,28 @@
+export const registrationDeadline = '১৫ জানুয়ারি ২০২৭'
+export const eventDays = '৩০ ও ৩১ তারিখ · দুই দিন'
+export const eventVenue = 'চর ফকিরা উচ্চ বিদ্যালয় মাঠ'
+
+const fees = [
+  ['প্রাক্তন ছাত্রছাত্রী', '১,০০০ টাকা'],
+  ['মেহমান', '১,০০০ টাকা'],
+  ['বর্তমান ছাত্রছাত্রী', '৫০০ টাকা'],
+]
+const inclusions = ['সকালের নাস্তা', 'টি-শার্ট ও ক্যাপ', 'ম্যাগাজিন', 'দুপুরের খাবার']
+
+export function JubileeFees() {
+  return <section className="notice jubilee-facts" aria-label="রেজিস্ট্রেশন ফি">
+    <h2>রেজিস্ট্রেশন ফি</h2>
+    <dl className="jubilee-fee-list">
+      {fees.map(([label, amount]) => <div key={label}><dt>{label}</dt><dd>{amount}</dd></div>)}
+    </dl>
+  </section>
+}
+
+export function JubileeInclusions() {
+  return <section className="notice jubilee-facts" aria-label="অনুষ্ঠানে যা থাকবে">
+    <h2>অনুষ্ঠানে যা থাকবে</h2>
+    <ul className="jubilee-inclusions">
+      {inclusions.map(item => <li key={item}>{item}</li>)}
+    </ul>
+  </section>
+}

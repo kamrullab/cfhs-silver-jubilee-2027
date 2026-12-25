@@ -7,6 +7,7 @@ import { SiteHeader } from './SiteHeader'
 import { RegistrationLookup } from './RegistrationLookup'
 import { BatchSummary, ContentFeed, EventClock, usePortal } from './PortalContent'
 import { publicPreview } from './publicPreview'
+import { eventDays, eventVenue, registrationDeadline, JubileeFees, JubileeInclusions } from './JubileeDetails'
 import './styles.css'
 import './publicPages.css'
 
@@ -26,14 +27,15 @@ const directory = [
 ]
 
 function HomeUpdates() {
-  const { data, unavailable } = usePortal('announcements')
+  const { data } = usePortal('announcements')
   const registration = data?.settings?.registration_open
   return <section id="updates" className="home-update" aria-labelledby="event-info">
     <h2 id="event-info">অনুষ্ঠানের তথ্য</h2>
     <dl className="event-overview">
       <div><dt>রেজিস্ট্রেশন</dt><dd>{publicPreview ? 'পরীক্ষার জন্য খোলা' : registration === true ? 'খোলা আছে' : registration === false ? 'এখন বন্ধ' : 'শুরুর ঘোষণা বাকি'}</dd></div>
-      <div><dt>অনুষ্ঠানের তারিখ</dt><dd>{unavailable
-        ? 'তারিখ এখন যাচাই করা যাচ্ছে না।' : <EventClock settings={data?.settings} />}</dd></div>
+      <div><dt>রেজিস্ট্রেশনের শেষ তারিখ</dt><dd><time dateTime="2027-01-15">{registrationDeadline}</time></dd></div>
+      <div><dt>অনুষ্ঠান</dt><dd>{data?.settings?.event_at ? <EventClock settings={data.settings} /> : eventDays}</dd></div>
+      <div><dt>ভেন্যু</dt><dd>{eventVenue}</dd></div>
     </dl>
     <a className="event-schedule-link" href="/schedule">শিডিউল দেখুন <span aria-hidden="true">→</span></a>
   </section>
@@ -89,6 +91,7 @@ function App() {
           <p>প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক এবং শুভানুধ্যায়ীদের নিয়ে আমাদের রজতজয়ন্তীর আয়োজন। পুরোনো সহপাঠীদের সঙ্গে আবার দেখা হবে, ভাগ করে নেওয়া হবে বিদ্যালয়ের স্মৃতি।</p>
         </section>
         <ContentFeed section="announcements" heading="সর্বশেষ ঘোষণা" empty="এখনো কোনো ঘোষণা প্রকাশিত হয়নি।" limit={3} hideWhenEmpty />
+        <div className="shell home-links jubilee-fact-grid"><JubileeFees /><JubileeInclusions /></div>
         <section className="shell home-links home-directory" aria-labelledby="explore">
           <h2 id="explore">আয়োজনের তথ্য ও স্মৃতি</h2>
           <div className="directory-grid">

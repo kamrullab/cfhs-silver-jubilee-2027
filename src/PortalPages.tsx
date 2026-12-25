@@ -1,5 +1,6 @@
 import { BatchSummary, ContentFeed, EventClock, usePortal } from './PortalContent'
 import { PublicNotice, PublicPageFrame } from './PublicPageFrame'
+import { eventDays, eventVenue, JubileeInclusions } from './JubileeDetails'
 
 type PublicPage = { title: string; intro: string; empty?: string; links?: [string, string][] }
 const pages: Record<string, PublicPage> = {
@@ -67,11 +68,14 @@ export function publicPageTitle(path: string) {
 }
 
 function ScheduleDate() {
-  const { data, unavailable } = usePortal('schedule')
-  if (!data && !unavailable) return null
-  return <PublicNotice title="অনুষ্ঠানের তারিখ">
-    {unavailable ? <p>তারিখ এখন যাচাই করা যাচ্ছে না।</p> : <EventClock settings={data?.settings} />}
-  </PublicNotice>
+  const { data } = usePortal('schedule')
+  return <div className="jubilee-fact-grid">
+    <PublicNotice title="তারিখ ও ভেন্যু">
+      {data?.settings?.event_at ? <EventClock settings={data.settings} /> : <p>{eventDays}। মাস ও সময় প্রকাশ করা হবে।</p>}
+      <p><strong>ভেন্যু:</strong> {eventVenue}</p>
+    </PublicNotice>
+    <JubileeInclusions />
+  </div>
 }
 
 export function PortalPage({ path }: { path: string }) {
