@@ -1,12 +1,12 @@
 import { createRoot } from 'react-dom/client'
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Registration } from './Registration'
 import { PortalPage, publicPageTitle } from './PortalPages'
 import { SiteHeader } from './SiteHeader'
 import { RegistrationLookup } from './RegistrationLookup'
 import { BatchSummary, ContentFeed, EventClock, usePortal } from './PortalContent'
 import { publicPreview } from './publicPreview'
-import { eventDays, eventVenue, registrationDeadline, JubileeFees, JubileeInclusions } from './JubileeDetails'
+import { eventDays, eventVenue, firstEventDayStart, registrationDeadline, JubileeFees, JubileeInclusions } from './JubileeDetails'
 import './styles.css'
 import './publicPages.css'
 
@@ -42,31 +42,36 @@ function HomeUpdates() {
         {onlineStatus && <span className={registration ? 'event-live-tag' : undefined}>{onlineStatus}</span>}
       </dd></div>
       <div><dt>রেজিস্ট্রেশনের শেষ তারিখ</dt><dd><time dateTime="2027-01-15">{registrationDeadline}</time></dd></div>
-      <div><dt>অনুষ্ঠান</dt><dd>{eventDays}{data?.settings?.event_at && <EventClock settings={data.settings} />}</dd></div>
+      <div><dt>অনুষ্ঠান</dt><dd>{eventDays}{data?.settings?.event_at && <EventClock eventAt={data.settings.event_at} />}</dd></div>
       <div><dt>ভেন্যু</dt><dd>{eventVenue}</dd></div>
     </dl>
     <a className="event-schedule-link" href="/schedule">সময়সূচি দেখুন <span aria-hidden="true">→</span></a>
+    <JubileeWelcome eventAt={data?.settings?.event_at} />
   </section>
 }
 
-function JubileeWelcome() {
+function JubileeWelcome({ eventAt }: { eventAt?: string | null }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     const key = 'cfhs-jubilee-welcome-shown'
     try { if (sessionStorage.getItem(key)) return } catch { /* Storage may be disabled. */ }
     const timer = window.setTimeout(() => {
       dialog.current?.showModal()
+      setOpen(true)
       try { sessionStorage.setItem(key, '1') } catch { /* The notice can still be dismissed. */ }
     }, 850)
     return () => window.clearTimeout(timer)
   }, [])
 
-  return <dialog ref={dialog} className="jubilee-welcome" aria-labelledby="jubilee-welcome-title" aria-describedby="jubilee-welcome-details">
+  return <dialog ref={dialog} className="jubilee-welcome" onClose={() => setOpen(false)} aria-labelledby="jubilee-welcome-title" aria-describedby="jubilee-welcome-details">
     <button className="jubilee-welcome-close" type="button" aria-label="স্বাগত বার্তা বন্ধ করুন" onClick={() => dialog.current?.close()}>×</button>
     <img src="/jubilee-logo.png" alt="" width={400} height={400} />
     <h2 id="jubilee-welcome-title">রজতজয়ন্তীতে স্বাগতম!</h2>
     <p id="jubilee-welcome-details">{eventDays}<br />{eventVenue}</p>
+    {open && <EventClock eventAt={eventAt ?? firstEventDayStart}
+      countdownLabel={eventAt ? 'অনুষ্ঠান শুরু হতে বাকি' : 'অনুষ্ঠানের দিন আসতে বাকি'} />}
     <div className="jubilee-welcome-actions">
       <a href="/registration">রেজিস্ট্রেশন করুন <span aria-hidden="true">→</span></a>
       <a href="/schedule">সময়সূচি দেখুন</a>
@@ -147,7 +152,6 @@ function App() {
         <ContentFeed heading="আয়োজনে সহযোগিতা" section="sponsors" empty="স্পন্সরের তথ্য প্রকাশের অপেক্ষায়।" limit={3} hideWhenEmpty />
         <ContentFeed heading="উদযাপন কমিটির সঙ্গে যোগাযোগ" section="contact" empty="কমিটির যোগাযোগের তথ্য প্রকাশের অপেক্ষায়।" limit={2} hideWhenEmpty />
       </main>}
-      {path === '/' && <JubileeWelcome />}
       <footer className="site-footer">
         <div className="shell footer-layout">
           <div><strong>{school}</strong><p>রজতজয়ন্তী উদযাপন ২০২৭</p></div>

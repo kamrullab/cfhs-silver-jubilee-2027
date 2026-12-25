@@ -1,5 +1,6 @@
 export const registrationDeadline = '১৫ জানুয়ারি ২০২৭'
 export const eventDays = '৩০ ও ৩১ জানুয়ারি ২০২৭ · দুই দিন'
+export const firstEventDayStart = '2027-01-30T00:00:00+06:00'
 export const eventVenue = 'চর ফকিরা উচ্চ বিদ্যালয় মাঠ'
 
 const fees: [string, string][] = [

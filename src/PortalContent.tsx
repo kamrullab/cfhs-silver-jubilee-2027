@@ -68,18 +68,23 @@ function Gallery({ items }: { items: Item[] }) {
   </>
 }
 
-export function EventClock({ settings }: { settings?: Settings | null }) {
+export function EventClock({ eventAt, countdownLabel }: { eventAt: string; countdownLabel?: string }) {
   const [now, setNow] = useState(Date.now)
-  const event = settings?.event_at ? Date.parse(settings.event_at) : NaN
+  const event = Date.parse(eventAt)
   useEffect(() => {
-    if (!Number.isFinite(event)) return
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    if (!Number.isFinite(event) || event <= Date.now()) return
+    const timer = window.setInterval(() => {
+      const time = Date.now()
+      setNow(time)
+      if (time >= event) window.clearInterval(timer)
+    }, 1000)
     return () => window.clearInterval(timer)
   }, [event])
-  const seconds = Math.max(0, Math.floor((event - now) / 1000))
-  return <aside className="event-clock" aria-label="অনুষ্ঠানের তারিখ">
-    <strong>{Number.isFinite(event) ? clock.format(event) : 'অনুষ্ঠানের তারিখ ঘোষণা করা হবে'}</strong>
-    {seconds > 0 && <div className="clock-grid">
+  const seconds = Math.max(0, Math.ceil((event - now) / 1000))
+  if (!Number.isFinite(event) || (countdownLabel && seconds === 0)) return null
+  return <aside className="event-clock" aria-label={countdownLabel ?? 'অনুষ্ঠানের তারিখ'}>
+    <strong>{countdownLabel ?? clock.format(event)}</strong>
+    {seconds > 0 && <div className="clock-grid" role="timer" aria-live="off">
       {[[Math.floor(seconds / 86400), 'দিন'], [Math.floor(seconds / 3600) % 24, 'ঘণ্টা'],
         [Math.floor(seconds / 60) % 60, 'মিনিট'], [seconds % 60, 'সেকেন্ড']].map(([value, label]) =>
         <div key={label}><b>{bn.format(Number(value))}</b><span>{label}</span></div>)}

@@ -260,6 +260,9 @@
 .jubilee-welcome img { width: 4.4rem; height: auto; margin: 0 auto .65rem; }
 .jubilee-welcome h2 { font-size: clamp(1.35rem, 5vw, 1.85rem); line-height: 1.25; }
 .jubilee-welcome p { margin-block: .5rem .9rem; color: #62405b; line-height: 1.55; }
+.jubilee-welcome .clock-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: .35rem; font-size: .82rem; }
+.jubilee-welcome .clock-grid div { background: var(--school-lilac); color: var(--school-plum); font-variant-numeric: tabular-nums; }
+.jubilee-welcome .clock-grid b { color: var(--school-plum); }
 .jubilee-welcome-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; }
 .jubilee-welcome-actions a { display: inline-flex; align-items: center; gap: .35rem; padding: .5rem .7rem; border: 1px solid var(--jubilee-border); border-radius: .45rem; color: var(--school-plum); font-weight: 700; }
 .jubilee-welcome-actions a:first-child { background: var(--jubilee-forest); color: white; border-color: var(--jubilee-forest); }

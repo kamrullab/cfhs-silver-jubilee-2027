@@ -79,7 +79,7 @@ function ScheduleDate() {
   return <div className="jubilee-fact-grid">
     <PublicNotice title="তারিখ ও ভেন্যু">
       <p>{eventDays}</p>
-      {data?.settings?.event_at && <EventClock settings={data.settings} />}
+      {data?.settings?.event_at && <EventClock eventAt={data.settings.event_at} />}
       <p><strong>ভেন্যু:</strong> {eventVenue}</p>
     </PublicNotice>
     <JubileeInclusions />
