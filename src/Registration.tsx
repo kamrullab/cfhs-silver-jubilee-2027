@@ -284,7 +284,7 @@ export function Registration() {
             <Field label="রেজিস্ট্রেশনের ধরন"><select required value={person.category} onChange={e => {
               setPerson(previous => ({ ...previous, category: e.target.value, passing_year: '', class_name: '', shirt_size: '' }))
               setGuests(previous => previous.map(guest => ({ ...guest, shirt_size: '' })))
-            }}><option value="">ধরন বেছে নিন</option>
+            }}><option value="">রেজিস্ট্রেশনের ধরন নির্বাচন করুন</option>
               {options.pricing.map(item => <option key={item.category} value={item.category}>{categories[item.category]}</option>)}
             </select></Field>
             {person.category === 'alumni' && <Field label="ব্যাচ / পাসের সাল">
