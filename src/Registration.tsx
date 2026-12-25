@@ -234,6 +234,7 @@ export function Registration() {
   const hasForm = Boolean(options?.pricing.length && options?.paymentMethods.length)
   return <PublicPageFrame centered title={id ? 'রেজিস্ট্রেশন কনফার্মেশন' : 'রজতজয়ন্তী রেজিস্ট্রেশন'}
     intro={id ? 'আপনার রেজিস্ট্রেশন আইডি ও কার্ড নিচে পাওয়া যাবে।' : `রেজিস্ট্রেশন চলছে। শেষ হবে ${registrationDeadline}।`}>
+    {!options && availability === 'loading' ? <p className="sr-only" role="status">রেজিস্ট্রেশনের তথ্য আনা হচ্ছে…</p> :
     <div className={hasForm && !id && !previewDone ? 'registration-layout' : 'registration-layout registration-layout-stacked'}>
     <div className="registration-main">
     {preview && <p className="notice preview-notice" role="status">পরীক্ষামূলক ফর্ম। ব্যাচ ও ফি শুধু উদাহরণ। কোনো তথ্য সার্ভারে জমা হবে না।</p>}
@@ -249,9 +250,8 @@ export function Registration() {
         'পেমেন্টের তথ্য জমা হয়েছে। লেনদেন যাচাই বাকি আছে।'}</p>
       {card ? <CardPreview snapshot={card} /> : <p>রেজিস্ট্রেশন কার্ড এখন লোড করা যায়নি।</p>}
     </section> : !options ? <section className="notice registration-state" role="status">
-      <h2>{availability === 'loading' ? 'রেজিস্ট্রেশনের তথ্য আনা হচ্ছে…' : availability === 'closed'
+      <h2>{availability === 'closed'
         ? 'অনলাইন ফর্ম এখনো চালু হয়নি' : availability === 'setup_pending' ? 'অনলাইন রেজিস্ট্রেশন এখনো চালু হয়নি' : 'রেজিস্ট্রেশনের তথ্য পাওয়া যাচ্ছে না'}</h2>
-      {availability !== 'loading' && <>
         <p>{availability === 'setup_pending' ? 'আয়োজকেরা রেজিস্ট্রেশন খুললে ফি, ব্যাচ ও পেমেন্টের নির্দেশনা এখানে দেখা যাবে। আপাতত কোনো টাকা পাঠাবেন না।'
           : availability === 'closed' ? 'রেজিস্ট্রেশন চলছে। অনলাইনে ফর্ম জমা দেওয়ার সুবিধা এখনো চালু হয়নি। রেজিস্ট্রেশনের জন্য আয়োজকদের সঙ্গে যোগাযোগ করুন।'
           : 'রেজিস্ট্রেশন সেবায় সাময়িক সমস্যা হচ্ছে। পরে আবার চেষ্টা করুন।'}</p>
@@ -264,7 +264,6 @@ export function Registration() {
           <a href="/schedule">ইভেন্ট শিডিউল</a>
           <a href="/contact">যোগাযোগ <span aria-hidden="true">→</span></a>
         </div>
-      </>}
     </section> :
       !options.pricing.length || !options.paymentMethods.length ?
         <section className="notice registration-state" role="status"><h2>ফি ও পেমেন্টের তথ্য প্রকাশিত হয়নি</h2>
@@ -369,6 +368,6 @@ export function Registration() {
       </div>
     </div>
     </aside>}
-    </div>
+    </div>}
   </PublicPageFrame>
 }

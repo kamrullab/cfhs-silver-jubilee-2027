@@ -111,6 +111,7 @@
 .event-overview .event-venue { grid-column: 1 / -1; }
 .event-overview dt { color: #eed6ec; font-size: .89rem; }
 .event-overview dd { margin: .2rem 0 0; font-size: 1.13rem; }
+.online-registration-status { min-block-size: 1lh; }
 .event-live-tag { display: inline-block; padding: .05rem .54rem; border-radius: 100rem; background: #e2f0c9; color: #173f32; font-size: .9rem; font-weight: 700; }
 .event-overview .event-clock { margin: 0; }
 .event-overview .event-clock strong { font-weight: 500; }

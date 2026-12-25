@@ -32,7 +32,7 @@ export function usePortal<T>(section: string) {
 function FeedState({ unavailable, ready, empty, retry }: {
   unavailable: boolean; ready: boolean; empty: string; retry: () => void
 }) {
-  if (!unavailable && !ready) return <p className="portal-empty" role="status">তথ্য লোড হচ্ছে…</p>
+  if (!unavailable && !ready) return <p className="sr-only" role="status">তথ্য লোড হচ্ছে…</p>
   return <PublicNotice title={unavailable ? 'তথ্য এখন পাওয়া যাচ্ছে না' : empty}
     actions={unavailable && <button className="form-link" type="button" onClick={retry}>আবার চেষ্টা করুন</button>}>
     {unavailable && <p>এই বিভাগের তথ্য দেখতে আবার চেষ্টা করুন।</p>}
