@@ -11,10 +11,6 @@ const categories: Record<string, string> = {
   alumni: 'প্রাক্তন শিক্ষার্থী', student: 'বর্তমান শিক্ষার্থী', teacher: 'শিক্ষক',
   former_teacher: 'প্রাক্তন শিক্ষক', guest: 'অতিথি', other: 'অন্যান্য',
 }
-const categoryOptions: Record<string, string> = {
-  alumni: 'Alumni', student: 'Current student', teacher: 'Teacher',
-  former_teacher: 'Former teacher', guest: 'Guest', other: 'Other',
-}
 const paymentOptions: Record<string, string> = {
   bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', bank: 'Bank transfer',
 }
@@ -285,11 +281,11 @@ export function Registration() {
             <Field label="মোবাইল নম্বর"><input type="tel" autoComplete="tel" placeholder="01XXXXXXXXX" dir="ltr" pattern="(?:[+]?[0-9]{8,15})" required value={person.mobile_e164} onChange={e => update('mobile_e164', asciiDigits(e.target.value))} /></Field>
             <Field label="ইমেইল"><input type="email" autoComplete="email" placeholder="name@example.com" maxLength={254} required value={person.email} onChange={e => update('email', e.target.value)} /></Field>
             <Field label="ঠিকানা"><input autoComplete="street-address" placeholder="Street address" maxLength={500} required value={person.mailing_address} onChange={e => update('mailing_address', e.target.value)} /></Field>
-            <Field label="রেজিস্ট্রেশন ক্যাটাগরি"><select required value={person.category} onChange={e => {
+            <Field label="রেজিস্ট্রেশনের ধরন"><select required value={person.category} onChange={e => {
               setPerson(previous => ({ ...previous, category: e.target.value, passing_year: '', class_name: '', shirt_size: '' }))
               setGuests(previous => previous.map(guest => ({ ...guest, shirt_size: '' })))
-            }}><option value="">Select category</option>
-              {options.pricing.map(item => <option key={item.category} value={item.category}>{categoryOptions[item.category]}</option>)}
+            }}><option value="">ধরন বেছে নিন</option>
+              {options.pricing.map(item => <option key={item.category} value={item.category}>{categories[item.category]}</option>)}
             </select></Field>
             {person.category === 'alumni' && <Field label="ব্যাচ / পাসের সাল">
               <input required inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="e.g. 2010"
