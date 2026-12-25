@@ -39,7 +39,7 @@ export async function onRequestPost({ request, env }: Context) {
   const phone = await readPhone(request)
   if (!phone) return json({ message: 'সঠিক বাংলাদেশি মোবাইল নম্বর দিন।' }, 400)
   const { SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: key } = env
-  if (!base || !key) return json({ message: 'নিবন্ধন অনুসন্ধান সেবা এখনো চালু হয়নি।' }, 503)
+  if (!base || !key) return json({ message: 'রেজিস্ট্রেশন অনুসন্ধান সেবা এখনো চালু হয়নি।' }, 503)
   try {
     const response = await fetch(new URL('/rest/v1/rpc/search_phone_registration_summary', base), {
       method: 'POST',
@@ -52,6 +52,6 @@ export async function onRequestPost({ request, env }: Context) {
     if (!Array.isArray(result.registrations)) throw new Error('Invalid search response')
     return json({ registrations: result.registrations.map(row => ({ reference: row.reference })) })
   } catch {
-    return json({ message: 'নিবন্ধনের তথ্য এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।' }, 503)
+    return json({ message: 'রেজিস্ট্রেশনের তথ্য এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।' }, 503)
   }
 }

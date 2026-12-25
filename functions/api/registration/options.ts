@@ -20,7 +20,7 @@ async function select<T>(env: Required<Env>, table: string, query: string): Prom
 
 export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    return json({ code: 'setup_pending', message: 'নিবন্ধন সেবা এখনো চালু হয়নি।' }, 503)
+    return json({ code: 'setup_pending', message: 'রেজিস্ট্রেশন সেবা এখনো চালু হয়নি।' }, 503)
   }
 
   const config = {
@@ -43,6 +43,6 @@ export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
 
     return json({ open: true, batches, pricing, paymentMethods, contributions })
   } catch {
-    return json({ message: 'নিবন্ধনের তথ্য এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।' }, 503)
+    return json({ message: 'রেজিস্ট্রেশনের তথ্য এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।' }, 503)
   }
 }

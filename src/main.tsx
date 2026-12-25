@@ -14,14 +14,14 @@ const school = 'চর ফকিরা উচ্চ বিদ্যালয়'
 const AdminOverview = lazy(() => import('./AdminOverview').then(module => ({ default: module.AdminOverview })))
 const directory = [
   { title: 'অংশগ্রহণ ও সহায়তা', links: [
-    ['/batches', 'ব্যাচভিত্তিক নিবন্ধন', 'পাসের সাল দিয়ে ব্যাচ খুঁজুন'],
-    ['/sponsors', 'স্পন্সর ও অনুদান', 'আয়োজনে সহযোগিতার তথ্য'],
+    ['/batches', 'ব্যাচভিত্তিক রেজিস্ট্রেশন', 'পাসের সাল দিয়ে ব্যাচ খুঁজুন'],
+    ['/sponsors', 'স্পন্সর ও ডোনেশন', 'আয়োজনে সহযোগিতার তথ্য'],
     ['/contact', 'যোগাযোগ', 'আয়োজন কমিটির সঙ্গে যোগাযোগ'],
   ] },
   { title: 'স্মৃতি ও শুভেচ্ছা', links: [
     ['/gallery', 'স্মৃতির গ্যালারি', 'বিদ্যালয় ও পুনর্মিলনের ছবি'],
     ['/memories', '২৫ বছরের স্মৃতিচারণ', 'বিদ্যালয়ের পথচলা ও প্রাক্তনদের স্মৃতি'],
-    ['/guestbook', 'শুভেচ্ছাবার্তা', 'বিদ্যালয়ের জন্য প্রকাশিত শুভেচ্ছা'],
+    ['/guestbook', 'গেস্টবুক', 'বিদ্যালয়ের জন্য প্রকাশিত শুভেচ্ছা'],
   ] },
 ]
 
@@ -31,11 +31,11 @@ function HomeUpdates() {
   return <section id="updates" className="home-update" aria-labelledby="event-info">
     <h2 id="event-info">অনুষ্ঠানের তথ্য</h2>
     <dl className="event-overview">
-      <div><dt>নিবন্ধন</dt><dd>{publicPreview ? 'পরীক্ষার জন্য খোলা' : registration === true ? 'খোলা আছে' : registration === false ? 'এখন বন্ধ' : 'শুরুর ঘোষণা বাকি'}</dd></div>
+      <div><dt>রেজিস্ট্রেশন</dt><dd>{publicPreview ? 'পরীক্ষার জন্য খোলা' : registration === true ? 'খোলা আছে' : registration === false ? 'এখন বন্ধ' : 'শুরুর ঘোষণা বাকি'}</dd></div>
       <div><dt>অনুষ্ঠানের তারিখ</dt><dd>{unavailable
         ? 'তারিখ এখন যাচাই করা যাচ্ছে না।' : <EventClock settings={data?.settings} />}</dd></div>
     </dl>
-    <a className="event-schedule-link" href="/schedule">সময়সূচি দেখুন <span aria-hidden="true">→</span></a>
+    <a className="event-schedule-link" href="/schedule">শিডিউল দেখুন <span aria-hidden="true">→</span></a>
   </section>
 }
 
@@ -71,17 +71,17 @@ function App() {
               <h1 id="welcome-heading">শুভ রজতজয়ন্তী <span>২০২৭</span></h1>
               <p className="hero-copy">২৫ বছরের স্মৃতি, ভালোবাসা, বন্ধুত্ব ও গৌরবময় পথচলার এক অনন্য উদযাপন।</p>
               <div className="hero-actions">
-                <a className="button" href="/registration">নিবন্ধন করুন</a>
-                <a className="button hero-secondary" href="/about">আয়োজন সম্পর্কে</a>
+                <a className="button" href="/registration">রেজিস্ট্রেশন করুন</a>
+                <a className="button hero-secondary" href="/about">ইভেন্ট সম্পর্কে</a>
               </div>
             </div>
             <HomeUpdates />
           </div>
         </section>
         <div className="shell home-services">
-          <nav className="service-strip" aria-label="নিবন্ধনের সেবা">
-            <a href="/my-registration"><strong>আমার নিবন্ধন</strong><span>মোবাইল নম্বর দিয়ে খুঁজুন</span><b aria-hidden="true">→</b></a>
-            <a href="/verify"><strong>কার্ড যাচাই</strong><span>QR বা যাচাই লিংক ব্যবহার করুন</span><b aria-hidden="true">→</b></a>
+          <nav className="service-strip" aria-label="রেজিস্ট্রেশনের সেবা">
+            <a href="/my-registration"><strong>আমার রেজিস্ট্রেশন</strong><span>মোবাইল নম্বর দিয়ে খুঁজুন</span><b aria-hidden="true">→</b></a>
+            <a href="/verify"><strong>কার্ড ভেরিফাই</strong><span>কিউআর বা যাচাই লিংক ব্যবহার করুন</span><b aria-hidden="true">→</b></a>
           </nav>
         </div>
         <section id="about" className="shell home-story">
@@ -111,8 +111,8 @@ function App() {
         <div className="shell footer-layout">
           <div><strong>{school}</strong><p>রজতজয়ন্তী উদযাপন ২০২৭</p></div>
           <nav aria-label="সহায়ক নেভিগেশন">
-            <a href="/registration">নিবন্ধন</a><a href="/my-registration">আমার নিবন্ধন</a>
-            <a href="/verify">কার্ড যাচাই</a><a href="/contact">যোগাযোগ</a>
+            <a href="/registration">রেজিস্ট্রেশন</a><a href="/my-registration">আমার রেজিস্ট্রেশন</a>
+            <a href="/verify">কার্ড ভেরিফাই</a><a href="/contact">যোগাযোগ</a>
           </nav>
         </div>
       </footer>

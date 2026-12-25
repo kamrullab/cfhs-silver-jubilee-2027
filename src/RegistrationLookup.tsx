@@ -41,7 +41,7 @@ export function RegistrationLookup() {
     } finally { setBusy(false) }
   }
 
-  return <PublicPageFrame title="আমার নিবন্ধন খুঁজুন" intro="নিবন্ধনের সময় দেওয়া মোবাইল নম্বর দিয়ে নিবন্ধন খুঁজুন।">
+  return <PublicPageFrame title="আমার রেজিস্ট্রেশন খুঁজুন" intro="রেজিস্ট্রেশনের সময় দেওয়া মোবাইল নম্বর দিয়ে রেজিস্ট্রেশন খুঁজুন।">
     <div className="lookup-layout">
       <section className="notice lookup-panel" aria-label="মোবাইল নম্বর অনুসন্ধান">
         <form onSubmit={search}>
@@ -52,22 +52,22 @@ export function RegistrationLookup() {
                 aria-describedby="lookup-hint" aria-invalid={error ? true : undefined} maxLength={16}
                 value={phone} onChange={event => { setPhone(event.target.value); setResults(undefined); setError('') }} disabled={busy} />
             </div>
-            <button className="button" type="submit" disabled={busy}>{busy ? 'খোঁজা হচ্ছে…' : 'নিবন্ধন খুঁজুন'}</button>
+            <button className="button" type="submit" disabled={busy}>{busy ? 'খোঁজা হচ্ছে…' : 'রেজিস্ট্রেশন খুঁজুন'}</button>
           </div>
           <p id="lookup-hint" className="lookup-hint">{publicPreview ? 'নমুনা ফল দেখতে ০১৭০০০০০০০০ লিখুন।' : 'বাংলা বা ইংরেজি অঙ্কে নম্বর লিখতে পারবেন।'}</p>
           {error && <p className="lookup-error form-error" role="alert">{error}</p>}
         </form>
         {results && <div className="lookup-outcome" role="status">
-          <h2>{results.length ? `${bn.format(results.length)}টি নিবন্ধন পাওয়া গেছে` : 'এই নম্বরে কোনো নিবন্ধন পাওয়া যায়নি'}</h2>
+          <h2>{results.length ? `${bn.format(results.length)}টি রেজিস্ট্রেশন পাওয়া গেছে` : 'এই নম্বরে কোনো রেজিস্ট্রেশন পাওয়া যায়নি'}</h2>
           {results.length > 0 ? <ol className="lookup-summary-list">{results.map((match, index) =>
-            <li key={index}><span>নিবন্ধন {bn.format(index + 1)}</span><strong><bdi>{match.reference}</bdi></strong></li>)}</ol>
-            : <p>নিবন্ধনের সময় দেওয়া নম্বরটি মিলিয়ে আবার চেষ্টা করুন।</p>}
+            <li key={index}><span>রেজিস্ট্রেশন {bn.format(index + 1)}</span><strong><bdi>{match.reference}</bdi></strong></li>)}</ol>
+            : <p>রেজিস্ট্রেশনের সময় দেওয়া নম্বরটি মিলিয়ে আবার চেষ্টা করুন।</p>}
         </div>}
       </section>
       <aside className="lookup-help">
-        <h2>নিবন্ধন কার্ড দেখতে চান?</h2>
-        <p>JPEG কার্ডের লিংক নিবন্ধনের নিশ্চিতকরণ ইমেইলে পাবেন। কার্ডটি থাকলে QR লিংক দিয়ে যাচাই করতে পারবেন।</p>
-        <a href="/verify">কার্ড যাচাই করুন <span aria-hidden="true">→</span></a>
+        <h2>রেজিস্ট্রেশন কার্ড দেখতে চান?</h2>
+        <p>জেপিইজি কার্ডের লিংক রেজিস্ট্রেশনের কনফার্মেশন ইমেইলে পাবেন। কার্ডটি থাকলে কিউআর লিংক দিয়ে যাচাই করতে পারবেন।</p>
+        <a href="/verify">কার্ড ভেরিফাই করুন <span aria-hidden="true">→</span></a>
       </aside>
     </div>
   </PublicPageFrame>

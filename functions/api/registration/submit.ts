@@ -63,7 +63,7 @@ function readPayload(form: FormData) {
   try {
     data = JSON.parse(field(form, 'registration', 48 * 1024))
   } catch {
-    throw new SubmissionError('নিবন্ধনের তথ্য সঠিকভাবে পূরণ করুন।')
+    throw new SubmissionError('রেজিস্ট্রেশনের তথ্য সঠিকভাবে পূরণ করুন।')
   }
   const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -71,7 +71,7 @@ function readPayload(form: FormData) {
   if (!isRecord(data) || !isRecord(data.person) || !isRecord(data.payment)
     || !Array.isArray(data.guests) || !data.guests.every(isRecord)
     || !Array.isArray(data.contributions) || !data.contributions.every(isRecord)) {
-    throw new SubmissionError('নিবন্ধনের তথ্য সঠিকভাবে পূরণ করুন।')
+    throw new SubmissionError('রেজিস্ট্রেশনের তথ্য সঠিকভাবে পূরণ করুন।')
   }
   const { method_code, sender_reference, transaction_id } = data.payment
   if (typeof method_code !== 'string' || typeof sender_reference !== 'string'
@@ -115,13 +115,13 @@ export async function onRequestPost({ request, env, waitUntil }: {
   waitUntil: (work: Promise<unknown>) => void
 }) {
   const { SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: key, TURNSTILE_SECRET_KEY: secret } = env
-  if (!base || !key || !secret) return json({ message: 'নিবন্ধন সেবা এখনো চালু হয়নি।' }, 503)
+  if (!base || !key || !secret) return json({ message: 'রেজিস্ট্রেশন সেবা এখনো চালু হয়নি।' }, 503)
   const headers = { apikey: key, Authorization: `Bearer ${key}` }
 
   try {
     const form = await readForm(request)
     const submissionKey = field(form, 'idempotency_key', 36).toLowerCase()
-    if (!uuid.test(submissionKey)) throw new SubmissionError('নিবন্ধন ফর্মটি আবার খুলুন।')
+    if (!uuid.test(submissionKey)) throw new SubmissionError('রেজিস্ট্রেশন ফর্মটি আবার খুলুন।')
     const data = readPayload(form)
     const screenshot = form.get('screenshot')
     if (typeof screenshot === 'string') throw new SubmissionError('পেমেন্টের ছবি আবার যুক্ত করুন।')
@@ -156,13 +156,13 @@ export async function onRequestPost({ request, env, waitUntil }: {
     if (!response.ok) {
       const error = await response.json() as { code?: string; message?: string }
       if (error.message === 'registration_closed') {
-        throw new SubmissionError('এখন নিবন্ধন বন্ধ আছে।', 409)
+        throw new SubmissionError('এখন রেজিস্ট্রেশন বন্ধ আছে।', 409)
       }
       if (error.code === '23505' && error.message?.includes('payments_transaction_idx')) {
         throw new SubmissionError('এই লেনদেন আইডি আগে ব্যবহার করা হয়েছে।', 409)
       }
       if (error.code?.startsWith('22') || error.code?.startsWith('23') || error.code === 'P0001') {
-        throw new SubmissionError('নিবন্ধন বা পেমেন্টের তথ্য আবার যাচাই করুন।')
+        throw new SubmissionError('রেজিস্ট্রেশন বা পেমেন্টের তথ্য আবার যাচাই করুন।')
       }
       throw new Error('Registration transaction failed')
     }
@@ -182,6 +182,6 @@ export async function onRequestPost({ request, env, waitUntil }: {
     return json({ registrationId, card }, 200)
   } catch (error) {
     if (error instanceof SubmissionError) return json({ message: error.message }, error.status)
-    return json({ message: 'নিবন্ধন জমা দেওয়া যায়নি। একই ফর্ম থেকে আবার চেষ্টা করুন।' }, 503)
+    return json({ message: 'রেজিস্ট্রেশন জমা দেওয়া যায়নি। একই ফর্ম থেকে আবার চেষ্টা করুন।' }, 503)
   }
 }

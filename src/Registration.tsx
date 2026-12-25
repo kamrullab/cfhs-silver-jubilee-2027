@@ -204,7 +204,7 @@ export function Registration() {
       const response = await fetch('/api/registration/submit', { method: 'POST', body: form })
       const result = await response.json() as { registrationId?: string; message?: string; card?: CardSnapshot }
       if (!response.ok || !result.registrationId) {
-        setError(result.message ?? 'নিবন্ধন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।')
+        setError(result.message ?? 'রেজিস্ট্রেশন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।')
       } else {
         setCard(result.card ? { ...result.card, category: categories[result.card.category] ?? 'অন্যান্য' } : undefined)
         setId(result.registrationId)
@@ -212,7 +212,7 @@ export function Registration() {
         window.scrollTo(0, 0)
       }
     } catch {
-      setError('নিবন্ধন জমা দেওয়া যায়নি। একই ফর্ম থেকে আবার চেষ্টা করুন।')
+      setError('রেজিস্ট্রেশন জমা দেওয়া যায়নি। একই ফর্ম থেকে আবার চেষ্টা করুন।')
     } finally {
       setBusy(false)
       setToken('')
@@ -220,44 +220,44 @@ export function Registration() {
     }
   }
 
-  return <PublicPageFrame title={id ? 'নিবন্ধন নিশ্চিতকরণ' : 'রজতজয়ন্তী নিবন্ধন'}
-    intro={id ? 'আপনার নিবন্ধন আইডি ও কার্ড নিচে পাওয়া যাবে।' : 'অংশগ্রহণকারী ও অতিথিদের জন্য অনলাইন নিবন্ধন।'}>
+  return <PublicPageFrame title={id ? 'রেজিস্ট্রেশন কনফার্মেশন' : 'রজতজয়ন্তী রেজিস্ট্রেশন'}
+    intro={id ? 'আপনার রেজিস্ট্রেশন আইডি ও কার্ড নিচে পাওয়া যাবে।' : 'অংশগ্রহণকারী ও অতিথিদের জন্য অনলাইন রেজিস্ট্রেশন।'}>
     <div className="registration-layout">
     <div className="registration-main">
     {preview && <p className="notice preview-notice" role="status">পরীক্ষামূলক ফর্ম। ব্যাচ ও ফি শুধু উদাহরণ। কোনো তথ্য সার্ভারে জমা হবে না।</p>}
     {previewDone ? <section className="notice" role="status">
       <h2>ফর্মের পরীক্ষামূলক ধাপ শেষ</h2>
-      <p>লাইভ নিবন্ধন জমা হয়নি।</p>
+      <p>লাইভ রেজিস্ট্রেশন জমা হয়নি।</p>
       <button className="button" type="button" onClick={() => { setPreviewDone(false); setStep(0) }}>প্রথম ধাপে ফিরুন</button>
     </section> : id ? <section className="notice" role="status">
-      <h2>নিবন্ধন জমা হয়েছে</h2>
-      <p>নিবন্ধন আইডি: <strong dir="ltr">{id}</strong></p>
+      <h2>রেজিস্ট্রেশন জমা হয়েছে</h2>
+      <p>রেজিস্ট্রেশন আইডি: <strong dir="ltr">{id}</strong></p>
       <p>{card?.paymentStatus === 'verified' ? 'পেমেন্ট যাচাই হয়েছে।' :
         card?.paymentStatus === 'rejected' ? 'পেমেন্টে সমস্যা পাওয়া গেছে।' :
         'পেমেন্টের তথ্য জমা হয়েছে। লেনদেন যাচাই বাকি আছে।'}</p>
       {card ? <CardPreview snapshot={card} /> : <p>রেজিস্ট্রেশন কার্ড এখন লোড করা যায়নি।</p>}
     </section> : !options ? <section className="notice registration-state" role="status">
-      <h2>{availability === 'loading' ? 'নিবন্ধনের তথ্য আনা হচ্ছে…' : availability === 'closed'
-        ? 'নিবন্ধন এখন বন্ধ আছে' : availability === 'setup_pending' ? 'অনলাইন নিবন্ধন এখনো চালু হয়নি' : 'নিবন্ধনের তথ্য পাওয়া যাচ্ছে না'}</h2>
+      <h2>{availability === 'loading' ? 'রেজিস্ট্রেশনের তথ্য আনা হচ্ছে…' : availability === 'closed'
+        ? 'রেজিস্ট্রেশন এখন বন্ধ আছে' : availability === 'setup_pending' ? 'অনলাইন রেজিস্ট্রেশন এখনো চালু হয়নি' : 'রেজিস্ট্রেশনের তথ্য পাওয়া যাচ্ছে না'}</h2>
       {availability !== 'loading' && <>
-        <p>{availability === 'setup_pending' ? 'আয়োজকেরা নিবন্ধন খুললে ফি, ব্যাচ ও পেমেন্টের নির্দেশনা এখানে দেখা যাবে। আপাতত কোনো টাকা পাঠাবেন না।'
-          : availability === 'closed' ? 'নিবন্ধন চালুর ঘোষণা হোমপেজে পাওয়া যাবে।'
-          : 'নিবন্ধন সেবায় সাময়িক সমস্যা হচ্ছে। পরে আবার চেষ্টা করুন।'}</p>
+        <p>{availability === 'setup_pending' ? 'আয়োজকেরা রেজিস্ট্রেশন খুললে ফি, ব্যাচ ও পেমেন্টের নির্দেশনা এখানে দেখা যাবে। আপাতত কোনো টাকা পাঠাবেন না।'
+          : availability === 'closed' ? 'রেজিস্ট্রেশন চালুর ঘোষণা হোমপেজে পাওয়া যাবে।'
+          : 'রেজিস্ট্রেশন সেবায় সাময়িক সমস্যা হচ্ছে। পরে আবার চেষ্টা করুন।'}</p>
         {availability === 'unavailable' && <button className="button" type="button" onClick={() => {
           setAvailability('loading')
           setOptionsAttempt(previous => previous + 1)
         }}>আবার চেষ্টা করুন</button>}
         <div className="registration-state-actions">
-          <a href="/schedule">অনুষ্ঠানের সময়সূচি <span aria-hidden="true">→</span></a>
+          <a href="/schedule">ইভেন্ট শিডিউল <span aria-hidden="true">→</span></a>
           <a href="/contact">যোগাযোগ <span aria-hidden="true">→</span></a>
         </div>
       </>}
     </section> :
       !options.pricing.length || !options.paymentMethods.length ?
         <section className="notice registration-state" role="status"><h2>ফি ও পেমেন্টের তথ্য প্রকাশিত হয়নি</h2>
-          <p>আয়োজকেরা নির্দেশনা প্রকাশ করলে নিবন্ধন করতে পারবেন।</p></section> :
+          <p>আয়োজকেরা নির্দেশনা প্রকাশ করলে রেজিস্ট্রেশন করতে পারবেন।</p></section> :
         <form className="registration-form notice" onSubmit={submit}>
-          <ol className="registration-steps" aria-label="নিবন্ধনের ধাপ">
+          <ol className="registration-steps" aria-label="রেজিস্ট্রেশনের ধাপ">
             {steps.map((title, index) => <li key={title} aria-current={step === index ? 'step' : undefined}>
               {new Intl.NumberFormat('bn-BD').format(index + 1)}. {title}
             </li>)}
@@ -268,7 +268,7 @@ export function Registration() {
             <Field label="মোবাইল নম্বর"><input type="tel" autoComplete="tel" pattern="(?:[+]?[0-9০-৯]{8,15})" required value={person.mobile_e164} onChange={e => update('mobile_e164', e.target.value)} /></Field>
             <Field label="ইমেইল"><input type="email" autoComplete="email" maxLength={254} required value={person.email} onChange={e => update('email', e.target.value)} /></Field>
             <Field label="ঠিকানা"><input autoComplete="street-address" maxLength={500} required value={person.mailing_address} onChange={e => update('mailing_address', e.target.value)} /></Field>
-            <Field label="নিবন্ধনের ধরন"><select required value={person.category} onChange={e => {
+            <Field label="রেজিস্ট্রেশন ক্যাটাগরি"><select required value={person.category} onChange={e => {
               setPerson(previous => ({ ...previous, category: e.target.value, batch_id: '', class_name: '', shirt_size: '' }))
               setGuests(previous => previous.map(guest => ({ ...guest, shirt_size: '' })))
             }}><option value="">ধরন নির্বাচন করুন</option>
@@ -303,7 +303,7 @@ export function Registration() {
               : <Field key={option.id} label={`${option.label_bn} (টাকা)`}><input type="number" min="0" max="21474836.47" step="0.01" value={amounts[option.id] ?? ''} onChange={e => setAmounts({ ...amounts, [option.id]: e.target.value })} /></Field>)}
           </div>}
           {step === 3 && <>
-            <Field label="পেমেন্ট মাধ্যম"><select required value={methodCode} onChange={e => { setMethodCode(e.target.value); setCopyStatus('') }}><option value="">মাধ্যম নির্বাচন করুন</option>
+            <Field label="পেমেন্ট মেথড"><select required value={methodCode} onChange={e => { setMethodCode(e.target.value); setCopyStatus('') }}><option value="">মাধ্যম নির্বাচন করুন</option>
               {options.paymentMethods.map(item => <option key={item.code} value={item.code}>{item.label_bn}</option>)}
             </select></Field>
             {method && <div className="notice whitespace-pre-wrap">
@@ -327,7 +327,7 @@ export function Registration() {
             <div id="registration-challenge" /></>}
           </>}
           {step > 0 && <dl className="notice form-total" aria-live="polite">
-            <div><dt>নিজের নিবন্ধন</dt><dd>{taka.format(ownFee / 100)}</dd></div>
+            <div><dt>নিজের রেজিস্ট্রেশন</dt><dd>{taka.format(ownFee / 100)}</dd></div>
             <div><dt>অতিথির ফি</dt><dd>{taka.format(guestFee / 100)}</dd></div>
             <div><dt>টি-শার্ট</dt><dd>{taka.format(shirtFee / 100)}</dd></div>
             <div><dt>অতিরিক্ত অবদান</dt><dd>{taka.format(extraFee / 100)}</dd></div>
@@ -336,12 +336,12 @@ export function Registration() {
           {error && <p className="form-error" role="alert">{error}</p>}
           <div className="flex flex-wrap gap-4">
             {step > 0 && <button type="button" className="form-link" disabled={busy} onClick={() => { setError(''); setToken(''); setStep(step - 1) }}>আগের ধাপ</button>}
-            <button className="button" disabled={busy} type="submit">{step < 3 ? 'পরের ধাপ' : preview ? 'পরীক্ষা শেষ করুন' : busy ? 'জমা হচ্ছে…' : 'নিবন্ধন জমা দিন'}</button>
+            <button className="button" disabled={busy} type="submit">{step < 3 ? 'পরের ধাপ' : preview ? 'পরীক্ষা শেষ করুন' : busy ? 'জমা হচ্ছে…' : 'রেজিস্ট্রেশন জমা দিন'}</button>
           </div>
         </form>}
     </div>
-    {!id && <aside className="registration-guide" aria-label="নিবন্ধনের প্রস্তুতি">
-      <h2>নিবন্ধনের আগে যা প্রস্তুত রাখবেন</h2>
+    {!id && <aside className="registration-guide" aria-label="রেজিস্ট্রেশনের প্রস্তুতি">
+      <h2>রেজিস্ট্রেশনের আগে যা প্রস্তুত রাখবেন</h2>
       <ul>
         <li>নিজের নাম, মোবাইল নম্বর, ইমেইল ও ঠিকানা</li>
         <li>প্রাক্তন শিক্ষার্থীদের পাসের সাল</li>
@@ -349,7 +349,7 @@ export function Registration() {
         <li>ফি প্রকাশের পর পেমেন্টের লেনদেন আইডি বা ছবি</li>
       </ul>
       <div className="registration-guide-link">
-        <a className="form-link" href="/my-registration">আগের নিবন্ধন খুঁজুন</a>
+        <a className="form-link" href="/my-registration">আগের রেজিস্ট্রেশন খুঁজুন</a>
       </div>
     </aside>}
     </div>

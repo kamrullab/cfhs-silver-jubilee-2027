@@ -120,20 +120,20 @@ export function BatchSummary({ limit, heading, hideWhenEmpty }: { limit?: number
   const visible = rows.filter(row => String(row.year).includes(digits)).sort((a, b) =>
     order === 'participation' ? b.registrations - a.registrations || b.year - a.year : b.year - a.year)
   const summary = <div className="batch-summary">
-    <dl className="portal-grid">{[[rows.length, 'ব্যাচ'], [registrations, 'নিবন্ধন'], [guests, 'অতিরিক্ত অতিথি']].map(([value, label]) =>
+    <dl className="portal-grid">{[[rows.length, 'ব্যাচ'], [registrations, 'রেজিস্ট্রেশন'], [guests, 'অতিরিক্ত অতিথি']].map(([value, label]) =>
       <div className="notice stat" key={label}><dt>{label}</dt><dd>{bn.format(Number(value))}</dd></div>)}</dl>
     {limit === undefined && <div className="public-filters">
-      <label className="form-field">পাসের সাল খুঁজুন<input type="search" value={query} onChange={event => setQuery(event.target.value)}
+      <label className="form-field">পাসের সাল সার্চ করুন<input type="search" value={query} onChange={event => setQuery(event.target.value)}
         placeholder="যেমন ২০১০" inputMode="numeric" maxLength={4} /></label>
       <label className="form-field">সাজানোর ক্রম<select value={order} onChange={event => setOrder(event.target.value)}>
-        <option value="year">পাসের সাল</option><option value="participation">বেশি নিবন্ধন আগে</option>
+        <option value="year">পাসের সাল</option><option value="participation">বেশি রেজিস্ট্রেশন আগে</option>
       </select></label>
     </div>}
     <div className="notice admin-table-scroll"><table className="admin-table public-batch-table">
-      <caption className="sr-only">ব্যাচ অনুযায়ী নিবন্ধন</caption>
-      <thead><tr><th scope="col">ব্যাচ</th><th scope="col">নিবন্ধন</th><th scope="col">অতিথি</th></tr></thead>
+      <caption className="sr-only">ব্যাচ অনুযায়ী রেজিস্ট্রেশন</caption>
+      <thead><tr><th scope="col">ব্যাচ</th><th scope="col">রেজিস্ট্রেশন</th><th scope="col">অতিথি</th></tr></thead>
       <tbody>{visible.length ? visible.slice(0, limit).map(row => <tr key={row.year}><th scope="row">{bn.format(row.year)}</th>
-        <td>{bn.format(row.registrations)} <meter min={0} max={max} value={row.registrations} aria-label="নিবন্ধন" /></td>
+        <td>{bn.format(row.registrations)} <meter min={0} max={max} value={row.registrations} aria-label="রেজিস্ট্রেশন" /></td>
         <td>{bn.format(row.guests)}</td></tr>) : <tr><td colSpan={3}>এই সালে কোনো ব্যাচ পাওয়া যায়নি।</td></tr>}</tbody>
     </table></div>
   </div>

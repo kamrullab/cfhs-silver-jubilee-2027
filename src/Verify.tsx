@@ -65,30 +65,30 @@ export function Verify() {
     const reference = readReference(input.trim())
     if (!reference || !uuid.test(reference)) {
       setResult(undefined)
-      setMessage('কার্ডের QR কোড থেকে পাওয়া সঠিক লিংক বা রেফারেন্স দিন।')
+      setMessage('কার্ডের কিউআর কোড থেকে পাওয়া সঠিক লিংক বা রেফারেন্স দিন।')
       return
     }
     setRequest(previous => ({ reference, count: previous.count + 1 }))
   }
 
-  return <PublicPageFrame title="নিবন্ধন যাচাই" intro="কার্ডের QR কোড স্ক্যান করুন অথবা QR লিংক দিয়ে নিবন্ধনের অবস্থা দেখুন।">
+  return <PublicPageFrame title="কার্ড ভেরিফিকেশন" intro="কার্ডের কিউআর কোড স্ক্যান করুন অথবা কিউআর লিংক দিয়ে রেজিস্ট্রেশনের অবস্থা দেখুন।">
     {publicPreview ? <form className="notice service-form" onSubmit={submit}>
-      <p>পরীক্ষার জন্য একটি নমুনা নিবন্ধনের ফল দেখুন।</p>
+      <p>পরীক্ষার জন্য একটি নমুনা রেজিস্ট্রেশনের ফল দেখুন।</p>
       <button className="button" type="submit">নমুনা যাচাই দেখুন</button>
     </form> : <form className="notice service-form" onSubmit={submit}>
-      <label className="form-field">QR লিংক বা যাচাই রেফারেন্স
+      <label className="form-field">কিউআর লিংক বা যাচাই রেফারেন্স
         <input type="text" required value={input} onChange={event => setInput(event.target.value)}
           maxLength={2048} autoComplete="off" spellCheck={false} dir="ltr" />
       </label>
-      <button className="button" type="submit" disabled={busy}>{busy ? 'যাচাই হচ্ছে…' : 'নিবন্ধন যাচাই করুন'}</button>
+      <button className="button" type="submit" disabled={busy}>{busy ? 'যাচাই হচ্ছে…' : 'কার্ড ভেরিফাই করুন'}</button>
       {message && <p className="form-error" role="alert">{message}</p>}
     </form>}
-    {result && <PublicNotice title="নিবন্ধন পাওয়া গেছে">
+    {result && <PublicNotice title="রেজিস্ট্রেশন পাওয়া গেছে">
       <div role="status">
-        <p>নিবন্ধন আইডি: <strong dir="ltr">{result.registrationId}</strong></p>
-        <p>পেমেন্টের অবস্থা: {labels[result.paymentStatus]}</p>
+        <p>রেজিস্ট্রেশন আইডি: <strong dir="ltr">{result.registrationId}</strong></p>
+        <p>পেমেন্ট স্ট্যাটাস: {labels[result.paymentStatus]}</p>
       </div>
     </PublicNotice>}
-    <div className="public-page-actions"><a href="/my-registration" className="form-link">নিজের নিবন্ধন কার্ড খুঁজুন</a></div>
+    <div className="public-page-actions"><a href="/my-registration" className="form-link">নিজের রেজিস্ট্রেশন কার্ড খুঁজুন</a></div>
   </PublicPageFrame>
 }

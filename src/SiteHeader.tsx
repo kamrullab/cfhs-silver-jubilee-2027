@@ -1,7 +1,7 @@
 const headerLinks = [
-  ['/about', 'আয়োজন সম্পর্কে'],
+  ['/about', 'ইভেন্ট সম্পর্কে'],
   ['/contact', 'যোগাযোগ'],
-  ['/my-registration', 'আমার নিবন্ধন'],
+  ['/my-registration', 'আমার রেজিস্ট্রেশন'],
 ] as const
 
 export function SiteHeader({ path, school }: { path: string; school: string }) {
@@ -15,7 +15,7 @@ export function SiteHeader({ path, school }: { path: string; school: string }) {
         {headerLinks.map(([href, label]) =>
           <a key={href} href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
       </nav>
-      <a className="header-action" href="/registration" aria-current={path === '/registration' ? 'page' : undefined}>নিবন্ধন করুন</a>
+      <a className="header-action" href="/registration" aria-current={path === '/registration' ? 'page' : undefined}>রেজিস্ট্রেশন করুন</a>
     </div>
   </header>
 }

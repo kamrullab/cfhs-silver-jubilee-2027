@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }: VerifyContext) {
     })
     if (!response.ok) throw new Error('Verification lookup failed')
     const result = await response.json() as { registrationId: string; paymentStatus: string } | null
-    if (result === null) return json({ message: 'এই রেফারেন্সে কোনো নিবন্ধন পাওয়া যায়নি।' }, 404)
+    if (result === null) return json({ message: 'এই রেফারেন্সে কোনো রেজিস্ট্রেশন পাওয়া যায়নি।' }, 404)
     if (!/^CFHS-SJ27-\d{6,}$/.test(result.registrationId) || !paymentStates.has(result.paymentStatus)) {
       throw new Error('Invalid verification response')
     }

@@ -81,7 +81,7 @@ export async function renderRegistrationCard(
   card: RegistrationCard,
   qr: readonly (readonly boolean[])[],
 ): Promise<Blob> {
-  const sample = 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী নিবন্ধন'
+  const sample = 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী রেজিস্ট্রেশন'
   const fonts = await Promise.all([document.fonts.load(font(34), sample), document.fonts.load(font(34, 700), sample)])
   if (fonts.some(faces => faces.length === 0)) throw new Error('Bengali card font unavailable')
 
@@ -90,11 +90,11 @@ export async function renderRegistrationCard(
   if (!ctx) throw new Error('Canvas unavailable')
   const money = (minor: number) => currency.format(minor / 100)
   const fields: [string, string][] = [
-    ['নিবন্ধন আইডি', card.id],
+    ['রেজিস্ট্রেশন আইডি', card.id],
     ['নাম', card.fullName],
     ['মোবাইল', card.maskedMobile],
     ['ইমেইল', card.email],
-    ['নিবন্ধনের ধরন', card.category],
+    ['রেজিস্ট্রেশনের ধরন', card.category],
     ...(card.batch ? [['ব্যাচ', card.batch] as [string, string]] : []),
     ['নিজের টি-শার্ট', card.shirt ?? 'নেই'],
     ['অতিথি সংখ্যা', card.guests.length.toLocaleString('bn-BD')],
@@ -102,14 +102,14 @@ export async function renderRegistrationCard(
       `অতিথি ${(index + 1).toLocaleString('bn-BD')}`,
       `${guest.name} · ${guest.relationship} · টি-শার্ট: ${guest.shirt ?? 'নেই'}`,
     ]),
-    ['নিজের নিবন্ধন ফি', money(card.registrationFee)],
+    ['নিজের রেজিস্ট্রেশন ফি', money(card.registrationFee)],
     ['অতিথি ফি', money(card.guestFee)],
     ['টি-শার্ট ফি', money(card.shirtFee)],
     ['অতিরিক্ত অবদান', money(card.contributions)],
     ['সর্বমোট', money(card.total)],
     ['পেমেন্ট মাধ্যম', card.paymentMethod],
-    ['পেমেন্টের অবস্থা', status[card.paymentStatus]],
-    ['নিবন্ধনের তারিখ', date.format(card.registeredAt)],
+    ['পেমেন্ট স্ট্যাটাস', status[card.paymentStatus]],
+    ['রেজিস্ট্রেশনের তারিখ', date.format(card.registeredAt)],
   ]
 
   ctx.font = font(32)
@@ -135,7 +135,7 @@ export async function renderRegistrationCard(
   ctx.font = font(63, 700)
   ctx.fillText('রজতজয়ন্তী ২০২৭', inset, 137)
   ctx.font = font(34)
-  ctx.fillText('নিবন্ধন কার্ড', inset, 245)
+  ctx.fillText('রেজিস্ট্রেশন কার্ড', inset, 245)
 
   let y = 389
   for (const { label, lines } of rows) {
