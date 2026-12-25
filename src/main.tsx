@@ -1,7 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { lazy, Suspense, useEffect } from 'react'
 import { Registration } from './Registration'
-import { Verify } from './Verify'
 import { PortalPage, publicPageTitle } from './PortalPages'
 import { SiteHeader } from './SiteHeader'
 import { RegistrationLookup } from './RegistrationLookup'
@@ -43,12 +42,16 @@ function HomeUpdates() {
 }
 
 function App() {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const requestedPath = window.location.pathname.replace(/\/+$/, '') || '/'
+  const path = requestedPath === '/verify' ? '/my-registration' : requestedPath
   const registration = path === '/registration'
-  const verification = path === '/verify'
   useEffect(() => {
+    if (requestedPath === '/verify') {
+      const preview = new URLSearchParams(window.location.search).get('preview')
+      window.history.replaceState(null, '', preview === '1' || preview === '0' ? `${path}?preview=${preview}` : path)
+    }
     if (path !== '/') document.title = `${publicPageTitle(path)} | ${school}`
-  }, [path])
+  }, [path, requestedPath])
   if (path === '/admin') return <>
     <a className="skip" href="#main">মূল অংশে যান</a>
     <Suspense fallback={<main id="main" className="shell page-body"><p role="status">পৃষ্ঠা লোড হচ্ছে…</p></main>}>
@@ -64,7 +67,7 @@ function App() {
           <a href={`${path}?preview=0`}>লাইভ মোডে ফিরুন</a>
         </div>
       </div>}
-      {registration ? <Registration /> : verification ? <Verify /> :
+      {registration ? <Registration /> :
         path === '/my-registration' ? <RegistrationLookup /> :
         path !== '/' ? <PortalPage path={path} /> : <main id="main" className="jubilee-home">
         <section className="hero jubilee-hero" aria-labelledby="welcome-heading">
@@ -84,7 +87,7 @@ function App() {
         <div className="shell home-services">
           <nav className="service-strip" aria-label="রেজিস্ট্রেশনের সেবা">
             <a href="/my-registration"><strong>আমার রেজিস্ট্রেশন</strong><span>মোবাইল নম্বর দিয়ে খুঁজুন</span><b aria-hidden="true">→</b></a>
-            <a href="/verify"><strong>কার্ড ভেরিফাই</strong><span>কিউআর বা যাচাই লিংক ব্যবহার করুন</span><b aria-hidden="true">→</b></a>
+            <a href="/contact"><strong>যোগাযোগ</strong><span>আয়োজন কমিটির সঙ্গে যোগাযোগ করুন</span><b aria-hidden="true">→</b></a>
           </nav>
         </div>
         <section id="about" className="shell home-story">
@@ -116,7 +119,7 @@ function App() {
           <div><strong>{school}</strong><p>রজতজয়ন্তী উদযাপন ২০২৭</p></div>
           <nav aria-label="সহায়ক নেভিগেশন">
             <a href="/registration">রেজিস্ট্রেশন</a><a href="/my-registration">আমার রেজিস্ট্রেশন</a>
-            <a href="/verify">কার্ড ভেরিফাই</a><a href="/contact">যোগাযোগ</a>
+            <a href="/contact">যোগাযোগ</a>
           </nav>
         </div>
       </footer>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { PublicPageFrame } from './PublicPageFrame'
 import { publicPreview } from './publicPreview'
+import { asciiDigits } from './formInput'
 
 type Match = { reference: string }
 const bn = new Intl.NumberFormat('bn-BD')
@@ -17,7 +18,7 @@ export function RegistrationLookup() {
     if (busy) return
     setError('')
     setResults(undefined)
-    const digits = phone.trim().replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 2534))
+    const digits = asciiDigits(phone.trim())
     const normalized = digits.startsWith('01') ? `+88${digits}` : digits
     if (!/^\+8801[3-9]\d{8}$/.test(normalized)) {
       setError('সঠিক বাংলাদেশি মোবাইল নম্বর দিন।')
@@ -48,13 +49,13 @@ export function RegistrationLookup() {
           <label className="form-field" htmlFor="lookup-phone">মোবাইল নম্বর</label>
           <div className="lookup-controls">
             <div className="form-field">
-              <input id="lookup-phone" required type="tel" autoComplete="tel" inputMode="tel" placeholder="০১XXXXXXXXX"
+              <input id="lookup-phone" required type="tel" autoComplete="tel" inputMode="tel" placeholder="01XXXXXXXXX" dir="ltr"
                 aria-describedby="lookup-hint" aria-invalid={error ? true : undefined} maxLength={16}
-                value={phone} onChange={event => { setPhone(event.target.value); setResults(undefined); setError('') }} disabled={busy} />
+                value={phone} onChange={event => { setPhone(asciiDigits(event.target.value)); setResults(undefined); setError('') }} disabled={busy} />
             </div>
             <button className="button" type="submit" disabled={busy}>{busy ? 'খোঁজা হচ্ছে…' : 'রেজিস্ট্রেশন খুঁজুন'}</button>
           </div>
-          <p id="lookup-hint" className="lookup-hint">{publicPreview ? 'নমুনা ফল দেখতে ০১৭০০০০০০০০ লিখুন।' : 'বাংলা বা ইংরেজি অঙ্কে নম্বর লিখতে পারবেন।'}</p>
+          <p id="lookup-hint" className="lookup-hint">{publicPreview ? 'নমুনা ফল দেখতে 01700000000 লিখুন।' : 'রেজিস্ট্রেশনের সময় দেওয়া মোবাইল নম্বর দিন।'}</p>
           {error && <p className="lookup-error form-error" role="alert">{error}</p>}
         </form>
         {results && <div className="lookup-outcome" role="status">
@@ -66,8 +67,7 @@ export function RegistrationLookup() {
       </section>
       <aside className="lookup-help">
         <h2>রেজিস্ট্রেশন কার্ড দেখতে চান?</h2>
-        <p>জেপিইজি কার্ডের লিংক রেজিস্ট্রেশনের কনফার্মেশন ইমেইলে পাবেন। কার্ডটি থাকলে কিউআর লিংক দিয়ে যাচাই করতে পারবেন।</p>
-        <a href="/verify">কার্ড ভেরিফাই করুন <span aria-hidden="true">→</span></a>
+        <p>জেপিইজি কার্ড ডাউনলোডের লিংক রেজিস্ট্রেশনের কনফার্মেশন ইমেইলে পাবেন।</p>
       </aside>
     </div>
   </PublicPageFrame>

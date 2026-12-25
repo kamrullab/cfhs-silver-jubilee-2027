@@ -68,8 +68,8 @@ export function AdminLogin({ onLogin }: { onLogin: (session: AdminSession) => vo
   }
 
   return <form className="admin-fields" onSubmit={submit}>
-    <label className="form-field">ইমেইল<input name="email" required type="email" maxLength={254} autoComplete="username" /></label>
-    <label className="form-field">পাসওয়ার্ড<input name="password" required type="password" maxLength={256} autoComplete="current-password" /></label>
+    <label className="form-field">ইমেইল<input name="email" required type="email" placeholder="Email address" maxLength={254} autoComplete="username" /></label>
+    <label className="form-field">পাসওয়ার্ড<input name="password" required type="password" placeholder="Password" maxLength={256} autoComplete="current-password" /></label>
     {sitekey && <div ref={target} />}
     {error && <p role="alert" className="form-error">{error}</p>}
     <button className="button" disabled={busy} type="submit">{busy ? 'লগইন হচ্ছে…' : 'লগইন করুন'}</button>
@@ -166,10 +166,10 @@ export function AdminPayments({ session }: { session: AdminSession }) {
     <h2 id="admin-section-title">পেমেন্ট রিভিউ</h2>
     <div className="admin-filters">
       <label className="form-field">পেমেন্ট স্ট্যাটাস<select disabled={saving} value={status} onChange={event => { setStatus(event.target.value); setOffset(0); setSelected(undefined) }}>
-        <option value="">সব অবস্থা</option>{Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        <option value="">All statuses</option>{Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
       <label className="form-field">পেমেন্ট মাধ্যম<select disabled={saving} value={method} onChange={event => { setMethod(event.target.value); setOffset(0); setSelected(undefined) }}>
-        <option value="">সব মাধ্যম</option>{Object.entries(methods).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        <option value="">All methods</option>{Object.entries(methods).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
     </div>
     {loading ? <p role="status">পেমেন্ট লোড হচ্ছে…</p> : error ? <p role="alert" className="form-error">{error}</p> :
@@ -191,7 +191,7 @@ export function AdminPayments({ session }: { session: AdminSession }) {
       <p>লেনদেন আইডি: {selected.transaction_id ?? 'দেওয়া হয়নি'} · প্রেরক: {selected.sender_reference}</p>
       {detailError && <p role="alert" className="form-error">{detailError}</p>}
       {imageUrl && <a href={imageUrl} target="_blank" rel="noreferrer"><img className="admin-evidence" src={imageUrl} alt="পেমেন্টের প্রমাণ বড় করে দেখুন" /></a>}
-      <label className="form-field">অভ্যন্তরীণ মন্তব্য<textarea maxLength={2000} disabled={saving} rows={3} value={note} onChange={event => setNote(event.target.value)} /></label>
+      <label className="form-field">অভ্যন্তরীণ মন্তব্য<textarea maxLength={2000} placeholder="Internal note" disabled={saving} rows={3} value={note} onChange={event => setNote(event.target.value)} /></label>
       <div className="flex flex-wrap gap-3">{['verified','rejected','unverified'].map(next =>
         <button className="button" type="button" key={next} disabled={saving || selected.status === next}
           onClick={() => void review(next)}>{labels[next]} হিসেবে চিহ্নিত করুন</button>)}</div>

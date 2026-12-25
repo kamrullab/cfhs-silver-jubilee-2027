@@ -105,10 +105,10 @@ function RegistrationEdit({ entry, token, onSave, onCancel }: {
     <h3>রেজিস্ট্রেশন এডিট</h3>
     <p>নাম, ঠিকানা, শ্রেণি ও পেশা সম্পাদনা করা যাবে।</p>
     <fieldset className="form-grid" disabled={saving}>
-      <label className="form-field">সম্পূর্ণ নাম<input name="fullName" required maxLength={160} defaultValue={entry.full_name} /></label>
-      <label className="form-field">ঠিকানা<input name="address" required maxLength={500} defaultValue={entry.mailing_address} /></label>
-      <label className="form-field">শ্রেণি<input name="className" maxLength={80} defaultValue={entry.class_name ?? ''} /></label>
-      <label className="form-field">পেশা<input name="occupation" maxLength={160} defaultValue={entry.occupation ?? ''} /></label>
+      <label className="form-field">সম্পূর্ণ নাম<input name="fullName" required placeholder="Full name" maxLength={160} defaultValue={entry.full_name} /></label>
+      <label className="form-field">ঠিকানা<input name="address" required placeholder="Street address" maxLength={500} defaultValue={entry.mailing_address} /></label>
+      <label className="form-field">শ্রেণি<input name="className" placeholder="Class" maxLength={80} defaultValue={entry.class_name ?? ''} /></label>
+      <label className="form-field">পেশা<input name="occupation" placeholder="Occupation" maxLength={160} defaultValue={entry.occupation ?? ''} /></label>
     </fieldset>
     {error && <p className="form-error" role="alert">{error}</p>}
     <div className="flex flex-wrap gap-3">
@@ -219,12 +219,12 @@ export function AdminRegistrations({ session, initialBatch }: { session: AdminSe
     <form className="admin-panel" onSubmit={search}>
       <div className="admin-filters">
         <label className="form-field">রেজিস্ট্রেশন সার্চ<input type="search" value={draft.q} maxLength={160}
-          placeholder="নাম, মোবাইল বা রেজিস্ট্রেশন আইডি" onChange={event => setDraft({ ...draft, q: event.target.value })} /></label>
+          placeholder="Name, mobile number, or registration ID" onChange={event => setDraft({ ...draft, q: event.target.value })} /></label>
         <label className="form-field">ব্যাচ<select value={draft.batch} onChange={event => setDraft({ ...draft, batch: event.target.value })}>
-          <option value="">সব ব্যাচ</option>{batches.map(batch => <option key={batch.id} value={batch.id}>{bn.format(batch.passing_year)}</option>)}
+          <option value="">All batches</option>{batches.map(batch => <option key={batch.id} value={batch.id}>{batch.passing_year}</option>)}
         </select></label>
         <label className="form-field">পেমেন্ট স্ট্যাটাস<select value={draft.status} onChange={event => setDraft({ ...draft, status: event.target.value })}>
-          <option value="">সব অবস্থা</option>{Object.entries(states).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          <option value="">All statuses</option>{Object.entries(states).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select></label>
         <label className="form-field">শুরুর তারিখ<input type="date" value={draft.from} max={draft.through || undefined}
           onChange={event => setDraft({ ...draft, from: event.target.value })} /></label>

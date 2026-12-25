@@ -61,7 +61,7 @@ const pages: Record<string, PublicPage> = {
   '/registration/success': {
     title: 'রেজিস্ট্রেশন কনফার্মেশন',
     intro: 'রেজিস্ট্রেশন জমা দেওয়ার পর আইডি ও জেপিইজি কার্ড এই ধাপে দেখা যায়।',
-    links: [['/my-registration','আগের রেজিস্ট্রেশন খুঁজুন'], ['/verify','কার্ড ভেরিফাই করুন']],
+    links: [['/my-registration','আগের রেজিস্ট্রেশন খুঁজুন']],
   },
 }
 
@@ -69,7 +69,6 @@ export function publicPageTitle(path: string) {
   const serviceTitles: Record<string, string> = {
     '/registration': 'রজতজয়ন্তী রেজিস্ট্রেশন',
     '/my-registration': 'আমার রেজিস্ট্রেশন',
-    '/verify': 'কার্ড ভেরিফিকেশন',
     '/admin': 'অ্যাডমিন প্যানেল',
   }
   return pages[path]?.title ?? serviceTitles[path] ?? 'পৃষ্ঠাটি পাওয়া যায়নি'

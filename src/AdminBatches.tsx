@@ -85,7 +85,7 @@ export function AdminBatches({ session, openBatch }: { session: AdminSession; op
         <fieldset disabled={saving} className="admin-panel">
           <legend>{edit ? `${number.format(edit.passing_year)} ব্যাচ এডিট` : 'নতুন ব্যাচ তৈরি'}</legend>
           <label className="form-field">পাসের সাল<input name="passingYear" required inputMode="numeric"
-            maxLength={4} placeholder="যেমন ২০১০" value={form.year} onChange={event => setForm({ ...form, year: event.target.value })} /></label>
+            maxLength={4} placeholder="e.g. 2010" value={form.year} onChange={event => setForm({ ...form, year: digits(event.target.value) })} /></label>
           <label><input type="checkbox" checked={form.active} onChange={event => setForm({ ...form, active: event.target.checked })} /> পাবলিক ব্যাচ লিস্টে দেখান</label>
           <div className="flex flex-wrap gap-3">
             <button className="button" type="submit">{saving ? 'অপেক্ষা করুন…' : edit ? 'পরিবর্তন সংরক্ষণ করুন' : 'ব্যাচ তৈরি করুন'}</button>
@@ -109,7 +109,7 @@ export function AdminBatches({ session, openBatch }: { session: AdminSession; op
             </button></td>
             <td><div className="flex flex-wrap gap-3">
               <button type="button" className="form-link" disabled={saving} onClick={() => {
-                setEdit(batch); setForm({ year: number.format(batch.passing_year), active: batch.active }); setFeedback(undefined)
+                setEdit(batch); setForm({ year: String(batch.passing_year), active: batch.active }); setFeedback(undefined)
               }}>এডিট</button>
               {batch.registration_count === 0 && <button type="button" className="form-link" disabled={saving} onClick={() => {
                 if (window.confirm(`${number.format(batch.passing_year)} সালের অব্যবহৃত ব্যাচটি মুছে ফেলবেন?`)) void mutate('delete', batch)

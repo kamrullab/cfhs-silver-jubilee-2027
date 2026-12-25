@@ -5,10 +5,18 @@ import type { CardSnapshot } from './CardPreview'
 import { PublicPageFrame } from './PublicPageFrame'
 import { publicPreview } from './publicPreview'
 import { JubileeFees, registrationDeadline } from './JubileeDetails'
+import { asciiDigits } from './formInput'
 
 const categories: Record<string, string> = {
   alumni: 'প্রাক্তন শিক্ষার্থী', student: 'বর্তমান শিক্ষার্থী', teacher: 'শিক্ষক',
   former_teacher: 'প্রাক্তন শিক্ষক', guest: 'অতিথি', other: 'অন্যান্য',
+}
+const categoryOptions: Record<string, string> = {
+  alumni: 'Alumni', student: 'Current student', teacher: 'Teacher',
+  former_teacher: 'Former teacher', guest: 'Guest', other: 'Other',
+}
+const paymentOptions: Record<string, string> = {
+  bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', bank: 'Bank transfer',
 }
 const steps = ['ব্যক্তিগত তথ্য', 'অতিথি ও টি-শার্ট', 'অনুদান ও ফি', 'পেমেন্ট']
 const taka = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT' })
@@ -149,7 +157,7 @@ export function Registration() {
   }
 
   function shirtOptions() {
-    return <><option value="">টি-শার্ট লাগবে না</option>
+    return <><option value="">No T-shirt</option>
       {price?.available_sizes.map(size => <option key={size}>{size}</option>)}</>
   }
 
@@ -169,7 +177,7 @@ export function Registration() {
     event.preventDefault()
     if (busy) return
     setError('')
-    const passingYear = person.passing_year.trim().replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 2534))
+    const passingYear = asciiDigits(person.passing_year.trim())
     if (step === 0 && person.category === 'alumni'
       && (!/^\d{4}$/.test(passingYear) || Number(passingYear) < 1900 || Number(passingYear) > 2027)) {
       setError('পাসের সাল চার অঙ্কে লিখুন (১৯০০–২০২৭)।')
@@ -196,7 +204,7 @@ export function Registration() {
     form.set('idempotency_key', submissionKey)
     form.set('turnstile_token', token)
     if (screenshot) form.set('screenshot', screenshot)
-    const phone = person.mobile_e164.trim().replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 2534))
+    const phone = asciiDigits(person.mobile_e164.trim())
     form.set('registration', JSON.stringify({
       person: {
         ...person, mobile_e164: phone.startsWith('01') ? `+88${phone}` : phone,
@@ -273,32 +281,32 @@ export function Registration() {
           </ol>
           <h2>{steps[step]}</h2>
           {step === 0 && <div className="form-grid">
-            <Field label="সম্পূর্ণ নাম"><input autoComplete="name" maxLength={160} required value={person.full_name} onChange={e => update('full_name', e.target.value)} /></Field>
-            <Field label="মোবাইল নম্বর"><input type="tel" autoComplete="tel" pattern="(?:[+]?[0-9০-৯]{8,15})" required value={person.mobile_e164} onChange={e => update('mobile_e164', e.target.value)} /></Field>
-            <Field label="ইমেইল"><input type="email" autoComplete="email" maxLength={254} required value={person.email} onChange={e => update('email', e.target.value)} /></Field>
-            <Field label="ঠিকানা"><input autoComplete="street-address" maxLength={500} required value={person.mailing_address} onChange={e => update('mailing_address', e.target.value)} /></Field>
+            <Field label="সম্পূর্ণ নাম"><input autoComplete="name" maxLength={160} placeholder="Full name" required value={person.full_name} onChange={e => update('full_name', e.target.value)} /></Field>
+            <Field label="মোবাইল নম্বর"><input type="tel" autoComplete="tel" placeholder="01XXXXXXXXX" dir="ltr" pattern="(?:[+]?[0-9]{8,15})" required value={person.mobile_e164} onChange={e => update('mobile_e164', asciiDigits(e.target.value))} /></Field>
+            <Field label="ইমেইল"><input type="email" autoComplete="email" placeholder="name@example.com" maxLength={254} required value={person.email} onChange={e => update('email', e.target.value)} /></Field>
+            <Field label="ঠিকানা"><input autoComplete="street-address" placeholder="Street address" maxLength={500} required value={person.mailing_address} onChange={e => update('mailing_address', e.target.value)} /></Field>
             <Field label="রেজিস্ট্রেশন ক্যাটাগরি"><select required value={person.category} onChange={e => {
               setPerson(previous => ({ ...previous, category: e.target.value, passing_year: '', class_name: '', shirt_size: '' }))
               setGuests(previous => previous.map(guest => ({ ...guest, shirt_size: '' })))
-            }}><option value="">ধরন নির্বাচন করুন</option>
-              {options.pricing.map(item => <option key={item.category} value={item.category}>{categories[item.category]}</option>)}
+            }}><option value="">Select category</option>
+              {options.pricing.map(item => <option key={item.category} value={item.category}>{categoryOptions[item.category]}</option>)}
             </select></Field>
             {person.category === 'alumni' && <Field label="ব্যাচ / পাসের সাল">
-              <input required inputMode="numeric" maxLength={4} pattern="[0-9০-৯]{4}" placeholder="যেমন ২০১০"
-                value={person.passing_year} onChange={e => update('passing_year', e.target.value)} />
+              <input required inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="e.g. 2010"
+                value={person.passing_year} onChange={e => update('passing_year', asciiDigits(e.target.value))} />
               <small>তালিকায় আগে থেকে ব্যাচ যোগ করার দরকার নেই। নিজের পাসের সাল লিখুন।</small>
             </Field>}
-            {person.category === 'student' && <Field label="শ্রেণি"><input required maxLength={80} value={person.class_name} onChange={e => update('class_name', e.target.value)} /></Field>}
-            <Field label="পেশা (ঐচ্ছিক)"><input maxLength={160} value={person.occupation} onChange={e => update('occupation', e.target.value)} /></Field>
+            {person.category === 'student' && <Field label="শ্রেণি"><input required maxLength={80} placeholder="e.g. Class 10" value={person.class_name} onChange={e => update('class_name', e.target.value)} /></Field>}
+            <Field label="পেশা (ঐচ্ছিক)"><input maxLength={160} placeholder="Occupation" value={person.occupation} onChange={e => update('occupation', e.target.value)} /></Field>
             {person.category === 'alumni' && <label><input type="checkbox" checked={person.public_listing_consent} onChange={e => update('public_listing_consent', e.target.checked)} /> ব্যাচের প্রকাশ্য তালিকায় আমার নাম দেখাতে সম্মতি দিচ্ছি।</label>}
           </div>}
           {step === 1 && <>
             <Field label="নিজের টি-শার্ট"><select value={person.shirt_size} onChange={e => update('shirt_size', e.target.value)}>{shirtOptions()}</select></Field>
             {guests.map((guest, index) => <fieldset key={guest.key} className="notice form-grid">
               <legend>অতিথি {new Intl.NumberFormat('bn-BD').format(index + 1)}</legend>
-              <Field label="অতিথির নাম"><input required maxLength={160} value={guest.full_name} onChange={e => updateGuest(guest.key, 'full_name', e.target.value)} /></Field>
-              <Field label="সম্পর্ক"><input required maxLength={80} value={guest.relationship} onChange={e => updateGuest(guest.key, 'relationship', e.target.value)} /></Field>
-              <Field label="বয়স (ঐচ্ছিক)"><input type="number" min={0} max={130} value={guest.age} onChange={e => updateGuest(guest.key, 'age', e.target.value)} /></Field>
+              <Field label="অতিথির নাম"><input required maxLength={160} placeholder="Guest name" value={guest.full_name} onChange={e => updateGuest(guest.key, 'full_name', e.target.value)} /></Field>
+              <Field label="সম্পর্ক"><input required maxLength={80} placeholder="Relationship" value={guest.relationship} onChange={e => updateGuest(guest.key, 'relationship', e.target.value)} /></Field>
+              <Field label="বয়স (ঐচ্ছিক)"><input type="number" min={0} max={130} placeholder="Age" value={guest.age} onChange={e => updateGuest(guest.key, 'age', e.target.value)} /></Field>
               <Field label="টি-শার্ট"><select value={guest.shirt_size} onChange={e => updateGuest(guest.key, 'shirt_size', e.target.value)}>{shirtOptions()}</select></Field>
               <button type="button" className="form-link" onClick={() => setGuests(guests.filter(item => item.key !== guest.key))}>অতিথি সরান</button>
             </fieldset>)}
@@ -310,11 +318,11 @@ export function Registration() {
             {!options.contributions.length && <p>ঐচ্ছিক অনুদানের কোনো খাত এখন চালু নেই।</p>}
             {options.contributions.map(option => option.fixed_amount_minor !== null
               ? <label key={option.id}><input type="checkbox" checked={Boolean(amounts[option.id])} onChange={e => setAmounts({ ...amounts, [option.id]: e.target.checked ? '1' : '' })} /> {option.label_bn} · {taka.format(option.fixed_amount_minor / 100)}</label>
-              : <Field key={option.id} label={`${option.label_bn} (টাকা)`}><input type="number" min="0" max="21474836.47" step="0.01" value={amounts[option.id] ?? ''} onChange={e => setAmounts({ ...amounts, [option.id]: e.target.value })} /></Field>)}
+              : <Field key={option.id} label={`${option.label_bn} (টাকা)`}><input type="number" min="0" max="21474836.47" step="0.01" placeholder="0.00" value={amounts[option.id] ?? ''} onChange={e => setAmounts({ ...amounts, [option.id]: e.target.value })} /></Field>)}
           </div>}
           {step === 3 && <>
-            <Field label="পেমেন্ট মেথড"><select required value={methodCode} onChange={e => { setMethodCode(e.target.value); setCopyStatus('') }}><option value="">মাধ্যম নির্বাচন করুন</option>
-              {options.paymentMethods.map(item => <option key={item.code} value={item.code}>{item.label_bn}</option>)}
+            <Field label="পেমেন্ট মেথড"><select required value={methodCode} onChange={e => { setMethodCode(e.target.value); setCopyStatus('') }}><option value="">Select payment method</option>
+              {options.paymentMethods.map(item => <option key={item.code} value={item.code}>{paymentOptions[item.code]}</option>)}
             </select></Field>
             {method && <div className="notice whitespace-pre-wrap">
               <p>{method.public_payment_destination}</p><p>{method.instructions_bn}</p>
@@ -330,9 +338,9 @@ export function Registration() {
                 <span role="status">{copyStatus}</span>
               </div>}
             </div>}
-            {!preview && <><Field label="যে নম্বর বা অ্যাকাউন্ট থেকে টাকা পাঠিয়েছেন"><input required maxLength={160} value={sender} onChange={e => setSender(e.target.value)} /></Field>
+            {!preview && <><Field label="যে নম্বর বা অ্যাকাউন্ট থেকে টাকা পাঠিয়েছেন"><input required maxLength={160} placeholder="Sender phone or account number" value={sender} onChange={e => setSender(asciiDigits(e.target.value))} /></Field>
             <p>লেনদেন আইডি অথবা পেমেন্টের ছবি দিন।</p>
-            <Field label="লেনদেন আইডি"><input maxLength={128} value={transaction} onChange={e => setTransaction(e.target.value)} /></Field>
+            <Field label="লেনদেন আইডি"><input maxLength={128} placeholder="Transaction ID" value={transaction} onChange={e => setTransaction(asciiDigits(e.target.value))} /></Field>
             <Field label="পেমেন্টের ছবি (সর্বোচ্চ ৫ এমবি)"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setScreenshot(e.target.files?.[0])} /></Field>
             <div id="registration-challenge" /></>}
           </>}

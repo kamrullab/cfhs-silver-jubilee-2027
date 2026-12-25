@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { PublicNotice } from './PublicPageFrame'
 import { publicPreview, publicPreviewData } from './publicPreview'
+import { asciiDigits } from './formInput'
 
 type Item = { id: number; title: string; description: string; image_url: string | null; starts_at: string | null }
 type Batch = { year: number; registrations: number; guests: number }
@@ -116,17 +117,17 @@ export function BatchSummary({ limit, heading, hideWhenEmpty }: { limit?: number
   const registrations = rows.reduce((sum, row) => sum + row.registrations, 0)
   const guests = rows.reduce((sum, row) => sum + row.guests, 0)
   const max = Math.max(1, ...rows.map(row => row.registrations))
-  const digits = query.trim().replace(/[০-৯]/g, value => String(value.charCodeAt(0) - 2534))
+  const digits = asciiDigits(query.trim())
   const visible = rows.filter(row => String(row.year).includes(digits)).sort((a, b) =>
     order === 'participation' ? b.registrations - a.registrations || b.year - a.year : b.year - a.year)
   const summary = <div className="batch-summary">
     <dl className="portal-grid">{[[rows.length, 'ব্যাচ'], [registrations, 'রেজিস্ট্রেশন'], [guests, 'অতিরিক্ত অতিথি']].map(([value, label]) =>
       <div className="notice stat" key={label}><dt>{label}</dt><dd>{bn.format(Number(value))}</dd></div>)}</dl>
     {limit === undefined && <div className="public-filters">
-      <label className="form-field">পাসের সাল সার্চ করুন<input type="search" value={query} onChange={event => setQuery(event.target.value)}
-        placeholder="যেমন ২০১০" inputMode="numeric" maxLength={4} /></label>
+      <label className="form-field">পাসের সাল সার্চ করুন<input type="search" value={query} onChange={event => setQuery(asciiDigits(event.target.value))}
+        placeholder="e.g. 2010" inputMode="numeric" maxLength={4} /></label>
       <label className="form-field">সাজানোর ক্রম<select value={order} onChange={event => setOrder(event.target.value)}>
-        <option value="year">পাসের সাল</option><option value="participation">বেশি রেজিস্ট্রেশন আগে</option>
+        <option value="year">Passing year</option><option value="participation">Most registrations</option>
       </select></label>
     </div>}
     <div className="notice admin-table-scroll"><table className="admin-table public-batch-table">

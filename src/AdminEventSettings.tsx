@@ -36,7 +36,7 @@ function Field({ title, children }: { title: string; children: ReactNode }) {
 }
 function Fee({ name, title, amount, optional }: { name: string; title: string; amount?: number | null; optional?: boolean }) {
   return <Field title={title}>
-    <input name={name} type="number" inputMode="decimal" min={optional ? '0.01' : '0'} max="100000" step=".01"
+    <input name={name} type="number" inputMode="decimal" placeholder="0.00" min={optional ? '0.01' : '0'} max="100000" step=".01"
       required={!optional} defaultValue={amount == null ? optional ? '' : '0' : String(amount / 100)} />
   </Field>
 }
@@ -146,7 +146,7 @@ export function AdminEventSettings({ session }: { session: AdminSession }) {
         </Field>}
         {section === 'contribution' && <Field title="অবদানের খাত">
           <select value={contributionId} disabled={busy} onChange={event => { setContributionId(event.target.value); setFeedback(undefined) }}>
-            <option value="">নতুন খাত তৈরি করুন</option>
+            <option value="">Create new contribution</option>
             {config.contributions.map(row => <option key={row.id} value={row.id}>
               {row.label_bn} · {row.fixed_amount_minor === null ? 'নিজের মতো পরিমাণ' : taka.format(row.fixed_amount_minor / 100)}
             </option>)}
@@ -177,13 +177,13 @@ export function AdminEventSettings({ session }: { session: AdminSession }) {
               <p>এখানে দেওয়া প্রাপকের তথ্য রেজিস্ট্রেশন ফর্মে প্রকাশিত হবে।</p>
               <div className="form-grid">
                 {(methodCode === 'bank' ? [...accountFields, ...bankFields] : [...accountFields, ['number','পেমেন্ট নম্বর']]).map(([key, title]) =>
-                  <Field key={key} title={title}><input name={key} maxLength={160} defaultValue={method?.destination?.[key] ?? ''} /></Field>)}
+                  <Field key={key} title={title}><input name={key} placeholder={key.replaceAll('_', ' ')} maxLength={160} defaultValue={method?.destination?.[key] ?? ''} /></Field>)}
               </div>
-              <Field title="পেমেন্টের নির্দেশনা"><textarea name="instructions_bn" rows={4} maxLength={2000} defaultValue={method?.instructions_bn ?? ''} /></Field>
+              <Field title="পেমেন্টের নির্দেশনা"><textarea name="instructions_bn" placeholder="Payment instructions" rows={4} maxLength={2000} defaultValue={method?.instructions_bn ?? ''} /></Field>
               <label><input name="active" type="checkbox" defaultChecked={method?.active} /> এই পেমেন্ট মাধ্যম চালু রাখুন</label>
             </>}
             {section === 'contribution' && <>
-              <Field title="খাতের নাম"><input name="label_bn" required maxLength={120} defaultValue={contribution?.label_bn ?? ''} /></Field>
+              <Field title="খাতের নাম"><input name="label_bn" placeholder="Contribution name" required maxLength={120} defaultValue={contribution?.label_bn ?? ''} /></Field>
               <Fee name="fixed_amount_minor" title="নির্ধারিত অঙ্ক (টাকা, ঐচ্ছিক)" amount={contribution?.fixed_amount_minor} optional />
               <p>অঙ্ক খালি রাখলে পার্টিসিপ্যান্ট নিজের মতো করে পরিমাণ দিতে পারবেন।</p>
               <label><input name="active" type="checkbox" defaultChecked={contribution?.active} /> রেজিস্ট্রেশন ফর্মে খাতটি দেখান</label>

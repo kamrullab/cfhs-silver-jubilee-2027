@@ -173,7 +173,7 @@ export function AdminAttendance({ session }: { session: AdminSession }) {
         setStatus({ text: 'ক্যামেরা চালু করা যায়নি। অনুমতি যাচাই করুন অথবা কিউআর লিংক ব্যবহার করুন।', error: true })
       }} />}
       <form className="admin-panel" onSubmit={submit}>
-        <label className="form-field">কিউআর লিংক বা রেফারেন্স<input value={input} onChange={event => setInput(event.target.value)}
+        <label className="form-field">কিউআর লিংক বা রেফারেন্স<input placeholder="QR link or reference" value={input} onChange={event => setInput(event.target.value)}
           maxLength={2048} autoComplete="off" required disabled={busy} /></label>
         <div><button className="button" type="submit" disabled={busy}>{busy ? 'অপেক্ষা করুন…' : 'রেজিস্ট্রেশন দেখুন'}</button></div>
       </form>
