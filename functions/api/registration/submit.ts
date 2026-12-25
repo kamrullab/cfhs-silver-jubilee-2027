@@ -158,6 +158,9 @@ export async function onRequestPost({ request, env, waitUntil }: {
       if (error.message === 'registration_closed') {
         throw new SubmissionError('এখন রেজিস্ট্রেশন বন্ধ আছে।', 409)
       }
+      if (error.message === 'batch_year_invalid' || error.message === 'batch_required') {
+        throw new SubmissionError('পাসের সাল চার অঙ্কে লিখুন (১৯০০–২০২৭)।')
+      }
       if (error.code === '23505' && error.message?.includes('payments_transaction_idx')) {
         throw new SubmissionError('এই লেনদেন আইডি আগে ব্যবহার করা হয়েছে।', 409)
       }

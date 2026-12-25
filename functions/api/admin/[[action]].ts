@@ -134,7 +134,7 @@ export async function onRequest({ request, env }: Context) {
         if (message === 'settings_forbidden') return json({ message: 'এই সেটিংস পরিবর্তনের অনুমতি নেই।' }, 403)
         if (message === 'settings_conflict') return json({ message: 'সেটিংস অন্য কেউ বদলেছেন। আবার লোড করে চেষ্টা করুন।' }, 409)
         if (message === 'settings_not_ready') return json({
-          message: 'রেজিস্ট্রেশন খোলা রাখতে সক্রিয় ফি ও পেমেন্ট গন্তব্য প্রয়োজন। প্রাক্তন শিক্ষার্থীর রেজিস্ট্রেশন চালু থাকলে অন্তত একটি চালু ব্যাচ রাখুন। সক্রিয় অবদান খাত ৫০টির মধ্যে রাখুন।',
+          message: 'রেজিস্ট্রেশন খোলা রাখতে সক্রিয় ফি ও পেমেন্ট গন্তব্য প্রয়োজন। সক্রিয় অবদান খাত ৫০টির মধ্যে রাখুন।',
         }, 409)
         if (message === 'settings_payment_details_required') return json({ message: 'চালু পেমেন্ট মাধ্যমের প্রাপকের নম্বর বা ব্যাংক তথ্য দিন।' }, 400)
         if (message === 'settings_not_found') return json({ message: 'অবদানের খাতটি পাওয়া যায়নি।' }, 404)

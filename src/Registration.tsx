@@ -47,7 +47,7 @@ export function Registration() {
   const [step, setStep] = useState(0)
   const [person, setPerson] = useState({
     full_name: '', mobile_e164: '', email: '', mailing_address: '', category: '',
-    batch_id: '', class_name: '', occupation: '', shirt_size: '', public_listing_consent: false,
+    passing_year: '', class_name: '', occupation: '', shirt_size: '', public_listing_consent: false,
   })
   const [guests, setGuests] = useState<Guest[]>([])
   const [amounts, setAmounts] = useState<Record<number, string>>({})
@@ -169,6 +169,12 @@ export function Registration() {
     event.preventDefault()
     if (busy) return
     setError('')
+    const passingYear = person.passing_year.trim().replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 2534))
+    if (step === 0 && person.category === 'alumni'
+      && (!/^\d{4}$/.test(passingYear) || Number(passingYear) < 1900 || Number(passingYear) > 2027)) {
+      setError('পাসের সাল চার অঙ্কে লিখুন (১৯০০–২০২৭)।')
+      return
+    }
     if (step < 3) {
       setStep(step + 1)
       return
@@ -194,7 +200,7 @@ export function Registration() {
     form.set('registration', JSON.stringify({
       person: {
         ...person, mobile_e164: phone.startsWith('01') ? `+88${phone}` : phone,
-        batch_id: person.batch_id || null, shirt_size: person.shirt_size || null,
+        passing_year: person.category === 'alumni' ? passingYear : null, shirt_size: person.shirt_size || null,
       },
       guests: guests.map(({ full_name, relationship, age, shirt_size }) =>
         ({ full_name, relationship, age: age || null, shirt_size: shirt_size || null })),
@@ -270,15 +276,16 @@ export function Registration() {
             <Field label="ইমেইল"><input type="email" autoComplete="email" maxLength={254} required value={person.email} onChange={e => update('email', e.target.value)} /></Field>
             <Field label="ঠিকানা"><input autoComplete="street-address" maxLength={500} required value={person.mailing_address} onChange={e => update('mailing_address', e.target.value)} /></Field>
             <Field label="রেজিস্ট্রেশন ক্যাটাগরি"><select required value={person.category} onChange={e => {
-              setPerson(previous => ({ ...previous, category: e.target.value, batch_id: '', class_name: '', shirt_size: '' }))
+              setPerson(previous => ({ ...previous, category: e.target.value, passing_year: '', class_name: '', shirt_size: '' }))
               setGuests(previous => previous.map(guest => ({ ...guest, shirt_size: '' })))
             }}><option value="">ধরন নির্বাচন করুন</option>
               {options.pricing.map(item => <option key={item.category} value={item.category}>{categories[item.category]}</option>)}
             </select></Field>
-            {person.category === 'alumni' && <Field label="ব্যাচ / পাসের সাল"><select required value={person.batch_id} onChange={e => update('batch_id', e.target.value)}>
-              <option value="">ব্যাচ নির্বাচন করুন</option>
-              {options.batches.map(batch => <option key={batch.id} value={batch.id}>{batch.passing_year.toLocaleString('bn-BD', { useGrouping: false })}</option>)}
-            </select></Field>}
+            {person.category === 'alumni' && <Field label="ব্যাচ / পাসের সাল">
+              <input required inputMode="numeric" maxLength={4} pattern="[0-9০-৯]{4}" placeholder="যেমন ২০১০"
+                value={person.passing_year} onChange={e => update('passing_year', e.target.value)} />
+              <small>তালিকায় আগে থেকে ব্যাচ যোগ করার দরকার নেই। নিজের পাসের সাল লিখুন।</small>
+            </Field>}
             {person.category === 'student' && <Field label="শ্রেণি"><input required maxLength={80} value={person.class_name} onChange={e => update('class_name', e.target.value)} /></Field>}
             <Field label="পেশা (ঐচ্ছিক)"><input maxLength={160} value={person.occupation} onChange={e => update('occupation', e.target.value)} /></Field>
             {person.category === 'alumni' && <label><input type="checkbox" checked={person.public_listing_consent} onChange={e => update('public_listing_consent', e.target.checked)} /> ব্যাচের প্রকাশ্য তালিকায় আমার নাম দেখাতে সম্মতি দিচ্ছি।</label>}
