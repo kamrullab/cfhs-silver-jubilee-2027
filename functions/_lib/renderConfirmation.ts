@@ -41,6 +41,7 @@ function qrGraphic(url: URL) {
 }
 
 function cardHtml(card: RegistrationCard, url: URL) {
+  const logoUrl = new URL('/school-logo.png', url)
   const fields = [
     ['নিবন্ধন আইডি', card.id], ['নাম', card.fullName], ['মোবাইল', card.maskedMobile],
     ['ইমেইল', card.email], ['নিবন্ধনের ধরন', card.category], ['ব্যাচ', card.batch ?? 'প্রযোজ্য নয়'],
@@ -62,15 +63,18 @@ function cardHtml(card: RegistrationCard, url: URL) {
   return `<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="referrer" content="no-referrer">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap">
     <style>
-    *{box-sizing:border-box}body{margin:0;background:#10362a;color:#16382c;font:32px/1.45 "Hind Siliguri",sans-serif}
-    main{margin:28px;border:3px solid #bd984e;background:#faf7ee}
-    header{padding:52px 60px;background:#10362a;color:#f2d898}
-    p,h1,dl,dd{margin:0}h1{font-size:62px;color:#fff9e9}
-    dl{padding:25px 60px}dl div{display:grid;grid-template-columns:32% 1fr;gap:24px;padding:10px 0;border-bottom:1px solid #dfd3ac}
-    dt{font-weight:700}dd{overflow-wrap:anywhere}
-    footer{text-align:center;padding:16px 60px 48px}svg{display:block;margin:0 auto 18px}
-    </style><main><header><p>চর ফকিরা উচ্চ বিদ্যালয়</p><h1>রজতজয়ন্তী ২০২৭</h1><p>নিবন্ধন কার্ড</p></header>
-    <dl>${fields.map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
+    *{box-sizing:border-box}body{margin:0;background:#2e0e2a;color:#291e29;font:32px/1.45 "Hind Siliguri",sans-serif}
+    main{margin:28px;border:3px solid #ad84a6;background:#f8f6f8}
+    header{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:48px 60px;background:linear-gradient(135deg,#2e0e2a,#693060);color:#eed6ec;border-bottom:6px solid #b32635}
+    header img{width:190px;height:auto;flex:none;background:white;padding:10px;border-radius:16px}
+    p,h1,dl,dd{margin:0}h1{font-size:62px;color:white}
+    dl{padding:25px 60px}dl div{display:grid;grid-template-columns:32% 1fr;gap:24px;padding:10px 0;border-bottom:1px solid #e5dae4}
+    dt{font-weight:700;color:#46143f}dd{overflow-wrap:anywhere}
+    dl .total{background:#e3f1e7;color:#0d5835;font-weight:700;padding-inline:12px}
+    footer{text-align:center;color:#46143f;padding:16px 60px 48px}svg{display:block;margin:0 auto 18px}
+    </style><main><header><div><p>চর ফকিরা উচ্চ বিদ্যালয়</p><h1>রজতজয়ন্তী ২০২৭</h1><p>রেজিস্ট্রেশন কার্ড</p></div>
+    <img src="${escape(logoUrl.href)}" width="400" height="489" alt=""></header>
+    <dl>${fields.map(([label, value]) => `<div${label === 'সর্বমোট' ? ' class="total"' : ''}><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
     <footer>${qrGraphic(url)}<p>২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।</p><p>${escape(card.committeeContact)}</p></footer></main>`
 }
 

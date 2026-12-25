@@ -82,7 +82,12 @@ export async function renderRegistrationCard(
   qr: readonly (readonly boolean[])[],
 ): Promise<Blob> {
   const sample = 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী রেজিস্ট্রেশন'
-  const fonts = await Promise.all([document.fonts.load(font(34), sample), document.fonts.load(font(34, 700), sample)])
+  const logo = new Image()
+  logo.src = '/school-logo.png'
+  const [fonts] = await Promise.all([
+    Promise.all([document.fonts.load(font(34), sample), document.fonts.load(font(34, 700), sample)]),
+    logo.decode(),
+  ])
   if (fonts.some(faces => faces.length === 0)) throw new Error('Bengali card font unavailable')
 
   const canvas = document.createElement('canvas')
@@ -120,18 +125,33 @@ export async function renderRegistrationCard(
   canvas.width = width
   canvas.height = 920 + rowsHeight + contact.length * 44
   ctx.textBaseline = 'top'
-  ctx.fillStyle = '#faf7ee'
+  ctx.fillStyle = '#f8f6f8'
   ctx.fillRect(0, 0, width, canvas.height)
-  ctx.fillStyle = '#10362a'
+  const header = ctx.createLinearGradient(0, 0, width, 346)
+  header.addColorStop(0, '#2e0e2a')
+  header.addColorStop(1, '#693060')
+  ctx.fillStyle = header
   ctx.fillRect(0, 0, width, 346)
-  ctx.strokeStyle = '#bb944a'
+  ctx.fillStyle = '#b32635'
+  ctx.fillRect(0, 346, width, 6)
+  ctx.strokeStyle = '#ad84a6'
   ctx.lineWidth = 3
   ctx.strokeRect(27, 27, width - 54, canvas.height - 54)
 
-  ctx.fillStyle = '#f2d898'
+  const logoWidth = 170
+  const logoHeight = logoWidth * logo.naturalHeight / logo.naturalWidth
+  const logoX = width - inset - logoWidth
+  const logoY = (346 - logoHeight) / 2
+  ctx.fillStyle = '#ffffff'
+  ctx.beginPath()
+  ctx.roundRect(logoX - 10, logoY - 10, logoWidth + 20, logoHeight + 20, 16)
+  ctx.fill()
+  ctx.drawImage(logo, logoX, logoY, logoWidth, logoHeight)
+
+  ctx.fillStyle = '#eed6ec'
   ctx.font = font(36, 700)
   ctx.fillText('চর ফকিরা উচ্চ বিদ্যালয়', inset, 79)
-  ctx.fillStyle = '#fff9e9'
+  ctx.fillStyle = '#ffffff'
   ctx.font = font(63, 700)
   ctx.fillText('রজতজয়ন্তী ২০২৭', inset, 137)
   ctx.font = font(34)
@@ -139,17 +159,23 @@ export async function renderRegistrationCard(
 
   let y = 389
   for (const { label, lines } of rows) {
-    ctx.fillStyle = '#16382c'
+    const rowHeight = lines.length * 44 + 22
+    if (label === 'সর্বমোট') {
+      ctx.fillStyle = '#e3f1e7'
+      ctx.fillRect(inset - 15, y - 6, width - 2 * inset + 30, rowHeight)
+    }
+    ctx.fillStyle = '#46143f'
     ctx.font = font(30, 700)
     ctx.fillText(label, inset, y)
-    ctx.font = font(32)
+    ctx.fillStyle = label === 'সর্বমোট' ? '#0d5835' : '#291e29'
+    ctx.font = font(32, label === 'সর্বমোট' ? 700 : 400)
     lines.forEach((line, index) => ctx.fillText(line, valueX, y + index * 44))
-    y += lines.length * 44 + 22
+    y += rowHeight
   }
 
   y += 12
   y += drawQr(ctx, qr, y) + 22
-  ctx.fillStyle = '#16382c'
+  ctx.fillStyle = '#46143f'
   ctx.textAlign = 'center'
   ctx.font = font(32, 700)
   ctx.fillText('২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।', width / 2, y)
