@@ -66,7 +66,7 @@ function cardHtml(card: RegistrationCard, url: URL) {
     *{box-sizing:border-box}body{margin:0;background:#2e0e2a;color:#291e29;font:32px/1.45 "Hind Siliguri",sans-serif}
     main{margin:28px;border:3px solid #ad84a6;background:#f8f6f8}
     header{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:48px 60px;background:linear-gradient(135deg,#2e0e2a,#693060);color:#eed6ec;border-bottom:6px solid #b32635}
-    header img{width:190px;height:auto;flex:none;background:white;padding:10px;border-radius:16px}
+    header img{width:170px;height:auto;flex:none}
     p,h1,dl,dd{margin:0}h1{font-size:62px;color:white}
     dl{padding:25px 60px}dl div{display:grid;grid-template-columns:32% 1fr;gap:24px;padding:10px 0;border-bottom:1px solid #e5dae4}
     dt{font-weight:700;color:#46143f}dd{overflow-wrap:anywhere}

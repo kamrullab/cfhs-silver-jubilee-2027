@@ -142,10 +142,6 @@ export async function renderRegistrationCard(
   const logoHeight = logoWidth * logo.naturalHeight / logo.naturalWidth
   const logoX = width - inset - logoWidth
   const logoY = (346 - logoHeight) / 2
-  ctx.fillStyle = '#ffffff'
-  ctx.beginPath()
-  ctx.roundRect(logoX - 10, logoY - 10, logoWidth + 20, logoHeight + 20, 16)
-  ctx.fill()
   ctx.drawImage(logo, logoX, logoY, logoWidth, logoHeight)
 
   ctx.fillStyle = '#eed6ec'
