@@ -46,6 +46,12 @@ function App() {
   useEffect(() => {
     if (path !== '/') document.title = `${publicPageTitle(path)} | ${school}`
   }, [path])
+  if (path === '/admin') return <>
+    <a className="skip" href="#main">মূল অংশে যান</a>
+    <Suspense fallback={<main id="main" className="shell page-body"><p role="status">পৃষ্ঠা লোড হচ্ছে…</p></main>}>
+      <AdminOverview />
+    </Suspense>
+  </>
   return (
     <>
       <a className="skip" href="#main">মূল অংশে যান</a>
@@ -56,8 +62,7 @@ function App() {
         </div>
       </div>}
       {registration ? <Registration /> : verification ? <Verify /> :
-        path === '/my-registration' ? <RegistrationLookup /> : path === '/admin' ?
-          <Suspense fallback={<main id="main" className="shell page-body"><p role="status">পৃষ্ঠা লোড হচ্ছে…</p></main>}><AdminOverview /></Suspense> :
+        path === '/my-registration' ? <RegistrationLookup /> :
         path !== '/' ? <PortalPage path={path} /> : <main id="main" className="jubilee-home">
         <section className="hero jubilee-hero" aria-labelledby="welcome-heading">
           <div className="shell hero-layout">

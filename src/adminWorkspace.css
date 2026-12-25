@@ -1,0 +1,103 @@
+.workspace-signin, .workspace-admin {
+  --admin-ink: #182b27;
+  --admin-muted: #52655d;
+  --admin-surface: #fff;
+  --admin-line: #dde6e0;
+  --admin-rail: #102d25;
+  --admin-action: #175740;
+  color: var(--admin-ink);
+  background: #eef3ef;
+  min-height: 100dvh;
+}
+
+.workspace-signin { display: grid; place-items: center; padding: clamp(1rem, 6vw, 4rem); }
+.signin-layout {
+  width: min(100%, 56rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border: 1px solid var(--admin-line);
+  border-radius: 1rem;
+  overflow: clip;
+  background: var(--admin-surface);
+  box-shadow: 0 18px 60px #25433212;
+}
+.signin-identity {
+  color: #f9f9f0;
+  background: radial-gradient(ellipse at 100% 100%, #205641, var(--admin-rail) 70%);
+  padding: clamp(1.55rem, 5vw, 3.15rem);
+  display: grid;
+  align-content: start;
+}
+.signin-identity h1 { font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.08; margin-block: clamp(1.8rem, 6vw, 3.7rem) .85rem; }
+.signin-identity p { max-width: 29ch; color: #d0e3d8; line-height: 1.65; }
+.signin-form-panel { align-self: center; padding: clamp(1.4rem, 5vw, 3rem); min-width: 0; }
+.signin-form-panel h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 1.35rem; }
+.signin-form-panel .admin-fields { gap: 1rem; margin: 0; }
+.signin-form-panel .admin-fields .button { width: 100%; min-height: 2.9rem; margin: .4rem 0 0; }
+
+.workspace-brand { display: flex; align-items: center; gap: .65rem; color: #f2f7ed; font-weight: 700; line-height: 1.3; }
+.workspace-brand small { display: block; margin-top: .16rem; color: #c3d9ca; font-size: .79rem; font-weight: 500; }
+.workspace-mark { display: grid; place-items: center; flex: 0 0 2.5rem; height: 2.5rem; border: 1px solid #c7ae64; border-radius: .6rem; color: #f1d98d; background: #f8e2a210; }
+
+.workspace-admin { display: grid; grid-template-columns: 14.5rem minmax(0, 1fr); }
+.workspace-rail { padding: 1.25rem .85rem; background: var(--admin-rail); color: #e6f0e7; }
+.workspace-rail .workspace-brand { padding-inline: .45rem; }
+.workspace-nav { display: grid; gap: .3rem; margin-top: 1.85rem; }
+.workspace-nav button {
+  min-height: 2.65rem;
+  text-align: start;
+  padding: .5rem .75rem;
+  border-inline-start: 3px solid transparent;
+  border-radius: .38rem;
+  color: #d6e5db;
+}
+.workspace-nav button:hover { background: #ffffff0c; }
+.workspace-nav button[aria-pressed="true"] { background: #214c3d; color: white; border-inline-start-color: #e0c375; font-weight: 700; }
+.workspace-main, .workspace-content { min-width: 0; }
+.workspace-toolbar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  padding: .75rem clamp(1rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--admin-line);
+  background: var(--admin-surface);
+}
+.workspace-toolbar h1 { font-size: clamp(1.1rem, 2vw, 1.42rem); margin: 0; }
+.workspace-toolbar div { display: flex; align-items: center; gap: .55rem; }
+.workspace-toolbar span { color: var(--admin-muted); font-size: .88rem; }
+.workspace-toolbar button { border: 1px solid #c7d5cc; padding: .38rem .65rem; border-radius: .42rem; }
+.workspace-toolbar button:hover { background: #eef4ef; }
+.workspace-content { max-width: 102rem; margin-inline: auto; padding: clamp(.85rem, 3vw, 2rem); }
+.workspace-content .notice { background: var(--admin-surface); border-color: var(--admin-line); border-radius: .65rem; min-width: 0; padding: clamp(.85rem, 2.2vw, 1.35rem); }
+.workspace-content h2 { font-size: clamp(1.45rem, 3vw, 2rem); margin-bottom: .35rem; }
+.workspace-content h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); font-weight: 700; }
+.workspace-content .admin-report-stats { gap: .65rem; }
+.workspace-content .admin-report-stats > div { background: #f2f7f3; border-color: #deebe2; padding: .75rem .85rem; }
+.workspace-content .admin-report-stats dt { color: var(--admin-muted); font-size: .9rem; }
+.workspace-content .admin-report-stats dd { font-size: 1.7rem; line-height: 1.35; color: var(--admin-action); }
+.workspace-content .admin-table th { background: #edf4ef; }
+.workspace-content .admin-table td, .workspace-content .admin-table th { border-color: var(--admin-line); }
+.workspace-content .admin-table-scroll { border-radius: .4rem; }
+.workspace-content .admin-sections button { border-color: #c4d5ca; }
+.workspace-content .admin-sections button[aria-pressed="true"],
+.workspace-signin .button, .workspace-admin .button { background: var(--admin-action); color: white; }
+.workspace-signin .button:hover, .workspace-admin .button:hover { background: #21664d; }
+.workspace-signin .form-field input, .workspace-admin .form-field :is(input, select, textarea) { border-color: #aabdb1; border-radius: .45rem; }
+
+@media (max-width: 47.99rem) {
+  .workspace-admin, .signin-layout { grid-template-columns: minmax(0, 1fr); }
+  .signin-identity h1 { margin-top: 1.25rem; }
+  .signin-title-break { display: none; }
+  .workspace-rail { padding: .8rem; }
+  .workspace-nav {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    margin-top: .65rem;
+    padding: .25rem;
+  }
+  .workspace-nav button { flex: 0 0 auto; min-height: 2.35rem; border-inline-start: 0; padding: .35rem .6rem; }
+  .workspace-content .admin-table th, .workspace-content .admin-table td { padding: .53rem; }
+}
