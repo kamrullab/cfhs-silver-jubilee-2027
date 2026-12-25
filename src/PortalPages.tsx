@@ -71,7 +71,8 @@ function ScheduleDate() {
   const { data } = usePortal('schedule')
   return <div className="jubilee-fact-grid">
     <PublicNotice title="তারিখ ও ভেন্যু">
-      {data?.settings?.event_at ? <EventClock settings={data.settings} /> : <p>{eventDays}। মাস ও সময় প্রকাশ করা হবে।</p>}
+      <p>{eventDays}</p>
+      {data?.settings?.event_at && <EventClock settings={data.settings} />}
       <p><strong>ভেন্যু:</strong> {eventVenue}</p>
     </PublicNotice>
     <JubileeInclusions />

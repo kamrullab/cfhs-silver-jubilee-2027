@@ -222,7 +222,7 @@ export function Registration() {
   }
 
   return <PublicPageFrame title={id ? 'রেজিস্ট্রেশন কনফার্মেশন' : 'রজতজয়ন্তী রেজিস্ট্রেশন'}
-    intro={id ? 'আপনার রেজিস্ট্রেশন আইডি ও কার্ড নিচে পাওয়া যাবে।' : `রেজিস্ট্রেশনের শেষ তারিখ ${registrationDeadline}।`}>
+    intro={id ? 'আপনার রেজিস্ট্রেশন আইডি ও কার্ড নিচে পাওয়া যাবে।' : `রেজিস্ট্রেশনের ঘোষিত শেষ তারিখ ${registrationDeadline}।`}>
     <div className="registration-layout">
     <div className="registration-main">
     {preview && <p className="notice preview-notice" role="status">পরীক্ষামূলক ফর্ম। ব্যাচ ও ফি শুধু উদাহরণ। কোনো তথ্য সার্ভারে জমা হবে না।</p>}
@@ -239,10 +239,10 @@ export function Registration() {
       {card ? <CardPreview snapshot={card} /> : <p>রেজিস্ট্রেশন কার্ড এখন লোড করা যায়নি।</p>}
     </section> : !options ? <section className="notice registration-state" role="status">
       <h2>{availability === 'loading' ? 'রেজিস্ট্রেশনের তথ্য আনা হচ্ছে…' : availability === 'closed'
-        ? 'রেজিস্ট্রেশন এখন বন্ধ আছে' : availability === 'setup_pending' ? 'অনলাইন রেজিস্ট্রেশন এখনো চালু হয়নি' : 'রেজিস্ট্রেশনের তথ্য পাওয়া যাচ্ছে না'}</h2>
+        ? 'অনলাইন ফর্ম এখনো চালু হয়নি' : availability === 'setup_pending' ? 'অনলাইন রেজিস্ট্রেশন এখনো চালু হয়নি' : 'রেজিস্ট্রেশনের তথ্য পাওয়া যাচ্ছে না'}</h2>
       {availability !== 'loading' && <>
         <p>{availability === 'setup_pending' ? 'আয়োজকেরা রেজিস্ট্রেশন খুললে ফি, ব্যাচ ও পেমেন্টের নির্দেশনা এখানে দেখা যাবে। আপাতত কোনো টাকা পাঠাবেন না।'
-          : availability === 'closed' ? 'রেজিস্ট্রেশন চালুর ঘোষণা হোমপেজে পাওয়া যাবে।'
+          : availability === 'closed' ? 'রেজিস্ট্রেশন চলছে। অনলাইনে ফর্ম জমা দেওয়ার সুবিধা এখনো চালু হয়নি। রেজিস্ট্রেশনের জন্য আয়োজকদের সঙ্গে যোগাযোগ করুন।'
           : 'রেজিস্ট্রেশন সেবায় সাময়িক সমস্যা হচ্ছে। পরে আবার চেষ্টা করুন।'}</p>
         {availability === 'unavailable' && <button className="button" type="button" onClick={() => {
           setAvailability('loading')
