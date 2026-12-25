@@ -16,7 +16,7 @@ const categories = {
 }
 const methods = { bkash: 'বিকাশ', nagad: 'নগদ', rocket: 'রকেট', bank: 'ব্যাংক ট্রান্সফার' }
 const sections: [Section, string][] = [
-  ['event','তারিখ ও নিবন্ধন'], ['pricing','নিবন্ধন ফি ও টি-শার্ট'],
+  ['event','তারিখ ও রেজিস্ট্রেশন'], ['pricing','রেজিস্ট্রেশন ফি ও টি-শার্ট'],
   ['method','পেমেন্ট মাধ্যম'], ['contribution','অনুদান ও অবদান'],
 ]
 const sizes = ['S','M','L','XL','XXL','XXXL']
@@ -64,10 +64,10 @@ export function AdminEventSettings({ session }: { session: AdminSession }) {
       .then(async response => {
         const data = await response.json() as { settings?: Config; message?: string }
         if (controller.signal.aborted) return
-        if (!response.ok || !data.settings) setLoadError(data.message ?? 'অনুষ্ঠান সেটিংস পাওয়া যায়নি।')
+        if (!response.ok || !data.settings) setLoadError(data.message ?? 'ইভেন্ট সেটিংস পাওয়া যায়নি।')
         else setConfig(data.settings)
       })
-      .catch(() => { if (!controller.signal.aborted) setLoadError('অনুষ্ঠান সেটিংস পাওয়া যায়নি।') })
+      .catch(() => { if (!controller.signal.aborted) setLoadError('ইভেন্ট সেটিংস পাওয়া যায়নি।') })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [attempt, session.token])
@@ -81,7 +81,7 @@ export function AdminEventSettings({ session }: { session: AdminSession }) {
     let values: Record<string, unknown>
     if (section === 'event') {
       if (active !== config.event.registration_open
-        && !window.confirm(active ? 'জনসাধারণের জন্য নিবন্ধন খুলবেন?' : 'নতুন নিবন্ধন বন্ধ করবেন?')) return
+        && !window.confirm(active ? 'জনসাধারণের জন্য রেজিস্ট্রেশন খুলবেন?' : 'নতুন রেজিস্ট্রেশন বন্ধ করবেন?')) return
       const input = text(form, 'event_at')
       const parsed = input ? new Date(`${input}:00+06:00`) : null
       if (parsed && !Number.isFinite(parsed.valueOf())) {
@@ -126,15 +126,15 @@ export function AdminEventSettings({ session }: { session: AdminSession }) {
   const contribution = config?.contributions.find(row => String(row.id) === contributionId)
   return <section className="notice admin-panel">
     <h2 id="admin-section-title">ইভেন্ট সেটিংস</h2>
-    <nav className="admin-sections" aria-label="অনুষ্ঠান সেটিংসের বিভাগ">
+    <nav className="admin-sections" aria-label="ইভেন্ট সেটিংসের বিভাগ">
       {allowed.map(([key, title]) => <button type="button" key={key} disabled={busy} aria-pressed={key === section}
         onClick={() => { setSection(key); setFeedback(undefined) }}>{title}</button>)}
     </nav>
     {loading ? <p role="status">সেটিংস লোড হচ্ছে…</p> : loadError || !config
       ? <p className="form-error" role="alert">{loadError || 'সেটিংস পাওয়া যায়নি।'}</p>
       : <>
-        <p>নিবন্ধন এখন <strong>{config.event.registration_open ? 'খোলা' : 'বন্ধ'}</strong>।</p>
-        {section === 'pricing' && <Field title="নিবন্ধনের ধরন">
+        <p>রেজিস্ট্রেশন এখন <strong>{config.event.registration_open ? 'খোলা' : 'বন্ধ'}</strong>।</p>
+        {section === 'pricing' && <Field title="রেজিস্ট্রেশনের ধরন">
           <select value={category} disabled={busy} onChange={event => { setCategory(event.target.value); setFeedback(undefined) }}>
             {Object.entries(categories).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
           </select>
@@ -155,26 +155,26 @@ export function AdminEventSettings({ session }: { session: AdminSession }) {
         <form className="admin-panel" onSubmit={save} key={`${config.event.config_version}-${section}-${category}-${methodCode}-${contributionId}`}>
           <fieldset disabled={busy} className="admin-panel">
             {section === 'event' && <>
-              <Field title="অনুষ্ঠানের তারিখ ও সময় (বাংলাদেশ সময়)">
+              <Field title="ইভেন্টের তারিখ ও সময় (বাংলাদেশ সময়)">
                 <input type="datetime-local" name="event_at" min="1900-01-01T00:00" max="2200-12-31T23:59"
                   defaultValue={config.event.event_at ? dhaka.format(new Date(config.event.event_at)).replace(' ', 'T') : ''} />
               </Field>
               <p>তারিখ ঠিক না হলে খালি রাখুন। তারিখ প্রকাশিত হলে হোমপেজে কাউন্টডাউন দেখা যাবে।</p>
-              <label><input name="active" type="checkbox" defaultChecked={config.event.registration_open} /> জনসাধারণের জন্য নিবন্ধন খোলা রাখুন</label>
+              <label><input name="active" type="checkbox" defaultChecked={config.event.registration_open} /> জনসাধারণের জন্য রেজিস্ট্রেশন খোলা রাখুন</label>
             </>}
             {section === 'pricing' && <>
               <div className="form-grid">
-                <Fee name="registration_fee_minor" title="নিজের নিবন্ধন ফি (টাকা)" amount={price?.registration_fee_minor} />
+                <Fee name="registration_fee_minor" title="নিজের রেজিস্ট্রেশন ফি (টাকা)" amount={price?.registration_fee_minor} />
                 <Fee name="guest_fee_minor" title="প্রতি অতিথির ফি (টাকা)" amount={price?.guest_fee_minor} />
                 <Fee name="shirt_fee_minor" title="প্রতি টি-শার্টের ফি (টাকা)" amount={price?.shirt_fee_minor} />
               </div>
               <fieldset className="admin-filters"><legend>যেসব সাইজ দেওয়া হবে</legend>
                 {sizes.map(size => <label key={size}><input name="size" type="checkbox" value={size} defaultChecked={price?.available_sizes.includes(size)} /> {size}</label>)}
               </fieldset>
-              <label><input name="active" type="checkbox" defaultChecked={price?.active} /> এই ধরনের নিবন্ধন চালু রাখুন</label>
+              <label><input name="active" type="checkbox" defaultChecked={price?.active} /> এই ধরনের রেজিস্ট্রেশন চালু রাখুন</label>
             </>}
             {section === 'method' && <>
-              <p>এখানে দেওয়া প্রাপকের তথ্য নিবন্ধন ফর্মে প্রকাশিত হবে।</p>
+              <p>এখানে দেওয়া প্রাপকের তথ্য রেজিস্ট্রেশন ফর্মে প্রকাশিত হবে।</p>
               <div className="form-grid">
                 {(methodCode === 'bank' ? [...accountFields, ...bankFields] : [...accountFields, ['number','পেমেন্ট নম্বর']]).map(([key, title]) =>
                   <Field key={key} title={title}><input name={key} maxLength={160} defaultValue={method?.destination?.[key] ?? ''} /></Field>)}
@@ -185,8 +185,8 @@ export function AdminEventSettings({ session }: { session: AdminSession }) {
             {section === 'contribution' && <>
               <Field title="খাতের নাম"><input name="label_bn" required maxLength={120} defaultValue={contribution?.label_bn ?? ''} /></Field>
               <Fee name="fixed_amount_minor" title="নির্ধারিত অঙ্ক (টাকা, ঐচ্ছিক)" amount={contribution?.fixed_amount_minor} optional />
-              <p>অঙ্ক খালি রাখলে নিবন্ধনকারী নিজের মতো করে পরিমাণ দিতে পারবেন।</p>
-              <label><input name="active" type="checkbox" defaultChecked={contribution?.active} /> নিবন্ধন ফর্মে খাতটি দেখান</label>
+              <p>অঙ্ক খালি রাখলে পার্টিসিপ্যান্ট নিজের মতো করে পরিমাণ দিতে পারবেন।</p>
+              <label><input name="active" type="checkbox" defaultChecked={contribution?.active} /> রেজিস্ট্রেশন ফর্মে খাতটি দেখান</label>
             </>}
             <button type="submit" className="button">{busy ? 'সংরক্ষণ হচ্ছে…' : 'সেটিংস সংরক্ষণ করুন'}</button>
           </fieldset>
@@ -195,6 +195,6 @@ export function AdminEventSettings({ session }: { session: AdminSession }) {
     {feedback && <p role={feedback.error ? 'alert' : 'status'} className={feedback.error ? 'form-error' : undefined}>{feedback.text}</p>}
     <button className="form-link" type="button" disabled={loading || busy} onClick={() => {
       setFeedback(undefined); setAttempt(value => value + 1)
-    }}>সেটিংস পুনরায় লোড করুন</button>
+    }}>সেটিংস রিফ্রেশ করুন</button>
   </section>
 }

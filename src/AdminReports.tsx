@@ -67,7 +67,7 @@ export function AdminReports({ session, openBatch }: { session: AdminSession; op
   }
   const shirts = shirtsFor(shirt => scope === 'all' || (shirt.batch_id === null ? 'none' : String(shirt.batch_id)) === scope)
   const metrics = [
-    ['মোট নিবন্ধন', count.format(totals.registrations)], ['স্বতন্ত্র মোবাইল নম্বর', count.format(totals.unique_mobiles)],
+    ['মোট রেজিস্ট্রেশন', count.format(totals.registrations)], ['ইউনিক মোবাইল নম্বর', count.format(totals.unique_mobiles)],
     ['অতিরিক্ত অতিথি', count.format(totals.guests)], ['পেমেন্ট তথ্য জমা', count.format(totals.submitted)],
     ['যাচাই বাকি', count.format(totals.unverified)], ['পেমেন্ট যাচাই হয়েছে', count.format(totals.verified)],
     ['পেমেন্ট প্রত্যাখ্যাত', count.format(totals.rejected)],
@@ -80,7 +80,7 @@ export function AdminReports({ session, openBatch }: { session: AdminSession; op
     setWorking(true)
     setExportMessage('')
     try {
-      const headings = ['ব্যাচ', 'নিবন্ধন', 'স্বতন্ত্র মোবাইল নম্বর', 'অতিথি', 'যাচাইকৃত পেমেন্ট',
+      const headings = ['ব্যাচ', 'রেজিস্ট্রেশন', 'ইউনিক মোবাইল নম্বর', 'অতিথি', 'যাচাইকৃত পেমেন্ট',
         ...(finance ? ['যাচাইকৃত সংগ্রহ (টাকা)', 'যাচাইয়ের অপেক্ষায় (টাকা)'] : []),
         ...sizes.map(size => `টি-শার্ট ${size}`)]
       const rows = batches.map(batch => [
@@ -101,9 +101,9 @@ export function AdminReports({ session, openBatch }: { session: AdminSession; op
       <dl className="admin-report-stats">
         {metrics.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
-      <p>একই নম্বরে একাধিক নিবন্ধন আলাদাভাবে গণনা হয়। স্বতন্ত্র মোবাইল সংখ্যায় প্রতিটি নম্বর একবার গণনা হয়।</p>
+      <p>একই নম্বরে একাধিক রেজিস্ট্রেশন আলাদাভাবে গণনা হয়। ইউনিক মোবাইল কাউন্টে প্রতিটি নম্বর একবার গণনা হয়।</p>
       {finance && <p>যাচাইয়ের অপেক্ষায় থাকা অঙ্কে জমা দেওয়া ও এখনো যাচাই না হওয়া পেমেন্ট অন্তর্ভুক্ত।</p>}
-      <button className="form-link" type="button" onClick={() => setAttempt(value => value + 1)}>রিপোর্ট পুনরায় লোড করুন</button>
+      <button className="form-link" type="button" onClick={() => setAttempt(value => value + 1)}>রিপোর্ট রিফ্রেশ করুন</button>
     </section>
     <section className="notice admin-panel">
       <h3>ব্যাচভিত্তিক অংশগ্রহণ ও সংগ্রহ</h3>
@@ -112,27 +112,27 @@ export function AdminReports({ session, openBatch }: { session: AdminSession; op
         {report.batches.map(batch => <option key={batchKey(batch)} value={batchKey(batch)}>{batchName(batch)}</option>)}
       </select></label>
       <div className="admin-table-scroll"><table className="admin-table">
-        <thead><tr>{['ব্যাচ', 'নিবন্ধন', 'স্বতন্ত্র নম্বর', 'অতিথি', 'যাচাইকৃত পেমেন্ট',
+        <thead><tr>{['ব্যাচ', 'রেজিস্ট্রেশন', 'স্বতন্ত্র নম্বর', 'অতিথি', 'যাচাইকৃত পেমেন্ট',
           ...(finance ? ['যাচাইকৃত সংগ্রহ', 'যাচাইয়ের অপেক্ষায়'] : [])].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
         <tbody>{batches.length ? batches.map(batch => <tr key={batchKey(batch)}>
           <th scope="row">{batch.id !== null && canOpenBatch
             ? <button className="form-link" type="button" onClick={() => openBatch(batch.id!)}>{batchName(batch)}</button>
             : batchName(batch)}{batch.active === false && ' (বন্ধ)'}</th>
-          <td>{count.format(batch.registrations)} <meter min={0} max={max} value={batch.registrations} aria-label="ব্যাচে নিবন্ধন" /></td>
+          <td>{count.format(batch.registrations)} <meter min={0} max={max} value={batch.registrations} aria-label="ব্যাচে রেজিস্ট্রেশন" /></td>
           <td>{count.format(batch.unique_mobiles)}</td><td>{count.format(batch.guests)}</td><td>{count.format(batch.verified)}</td>
           {finance && <><td>{currency.format((batch.verified_minor ?? 0) / 100)}</td><td>{currency.format((batch.pending_minor ?? 0) / 100)}</td></>}
         </tr>) : <tr><td colSpan={finance ? 7 : 5}>ব্যাচের তথ্য পাওয়া যায়নি।</td></tr>}</tbody>
       </table></div>
       <div className="form-inline-actions">
-        <button className="form-link" type="button" disabled={working || !batches.length} onClick={() => void exportReport('csv')}>ব্যাচ রিপোর্ট CSV</button>
-        <button className="form-link" type="button" disabled={working || !batches.length} onClick={() => void exportReport('xlsx')}>ব্যাচ রিপোর্ট Excel</button>
+        <button className="form-link" type="button" disabled={working || !batches.length} onClick={() => void exportReport('csv')}>সিএসভি এক্সপোর্ট</button>
+        <button className="form-link" type="button" disabled={working || !batches.length} onClick={() => void exportReport('xlsx')}>এক্সেল এক্সপোর্ট</button>
         {exportMessage && <span role="status">{exportMessage}</span>}
       </div>
     </section>
     <section className="notice admin-panel">
       <h3>টি-শার্টের পরিসংখ্যান</h3>
       <div className="admin-table-scroll"><table className="admin-table">
-        <thead><tr>{['সাইজ', 'নিবন্ধনকারী', 'অতিথি', 'মোট'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+        <thead><tr>{['সাইজ', 'পার্টিসিপ্যান্ট', 'অতিথি', 'মোট'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
         <tbody>{shirts.map(shirt => <tr key={shirt.size}><th scope="row">{shirt.size}</th>
           <td>{count.format(shirt.participants)}</td><td>{count.format(shirt.guests)}</td><td>{count.format(shirt.participants + shirt.guests)}</td>
         </tr>)}</tbody>

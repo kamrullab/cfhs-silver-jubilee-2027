@@ -131,7 +131,7 @@ export function AdminPayments({ session }: { session: AdminSession }) {
       if (!response.ok) throw new Error()
       const data = await response.json() as { history: History[] }
       if (!controller.signal.aborted) setHistory(data.history)
-    }).catch(() => { if (!controller.signal.aborted) setDetailError('পর্যালোচনার ইতিহাস লোড করা যায়নি।') })
+    }).catch(() => { if (!controller.signal.aborted) setDetailError('রিভিউ হিস্ট্রি লোড করা যায়নি।') })
     if (selected.hasScreenshot) void fetch(`/api/admin/evidence?id=${id}`, options).then(async response => {
       if (!response.ok) throw new Error()
       const screenshot = await response.blob()
@@ -144,7 +144,7 @@ export function AdminPayments({ session }: { session: AdminSession }) {
     if (!selected || saving) return
     const payment = selected
     if (next === 'rejected' && !note.trim()) { setMessage('প্রত্যাখ্যানের কারণ লিখুন।'); return }
-    if (!window.confirm(`এই পেমেন্টের অবস্থা “${labels[next]}” করবেন?`)) return
+    if (!window.confirm(`এই পেমেন্ট স্ট্যাটাস “${labels[next]}” করবেন?`)) return
     setSaving(true)
     setMessage('')
     try {
@@ -156,7 +156,7 @@ export function AdminPayments({ session }: { session: AdminSession }) {
       if (!response.ok || !result.status) { setMessage(result.message ?? 'সিদ্ধান্ত সংরক্ষণ করা যায়নি।'); return }
       setSelected({ ...payment, status: result.status })
       setNote('')
-      setMessage('পেমেন্টের সিদ্ধান্ত সংরক্ষিত হয়েছে।')
+      setMessage('পেমেন্ট রিভিউয়ের সিদ্ধান্ত সংরক্ষিত হয়েছে।')
       setRefresh(value => value + 1)
     } catch { setMessage('সিদ্ধান্ত সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।') }
     finally { setSaving(false) }
@@ -165,7 +165,7 @@ export function AdminPayments({ session }: { session: AdminSession }) {
   return <div className="notice admin-panel">
     <h2 id="admin-section-title">পেমেন্ট রিভিউ</h2>
     <div className="admin-filters">
-      <label className="form-field">পেমেন্টের অবস্থা<select disabled={saving} value={status} onChange={event => { setStatus(event.target.value); setOffset(0); setSelected(undefined) }}>
+      <label className="form-field">পেমেন্ট স্ট্যাটাস<select disabled={saving} value={status} onChange={event => { setStatus(event.target.value); setOffset(0); setSelected(undefined) }}>
         <option value="">সব অবস্থা</option>{Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
       <label className="form-field">পেমেন্ট মাধ্যম<select disabled={saving} value={method} onChange={event => { setMethod(event.target.value); setOffset(0); setSelected(undefined) }}>
@@ -174,16 +174,16 @@ export function AdminPayments({ session }: { session: AdminSession }) {
     </div>
     {loading ? <p role="status">পেমেন্ট লোড হচ্ছে…</p> : error ? <p role="alert" className="form-error">{error}</p> :
       <div className="admin-table-scroll"><table className="admin-table">
-        <thead><tr><th scope="col">নিবন্ধন আইডি</th><th scope="col">মাধ্যম</th><th scope="col">পরিমাণ</th><th scope="col">অবস্থা</th></tr></thead>
+        <thead><tr><th scope="col">রেজিস্ট্রেশন আইডি</th><th scope="col">মাধ্যম</th><th scope="col">পরিমাণ</th><th scope="col">অবস্থা</th></tr></thead>
         <tbody>{rows.length ? rows.map(row => <tr key={row.registration_id}>
           <td><button className="form-link" type="button" disabled={saving} onClick={() => { setSelected(row); setNote(''); setMessage('') }}>{row.registrations.registration_code}</button></td>
           <td>{methods[row.method_code]}</td><td>{money.format(row.registrations.total_minor / 100)}</td><td>{labels[row.status]}</td>
         </tr>) : <tr><td colSpan={4}>এই তালিকায় কোনো পেমেন্ট নেই।</td></tr>}</tbody>
       </table></div>}
     <div className="flex flex-wrap gap-4">
-      {offset > 0 && <button type="button" className="form-link" disabled={saving || loading} onClick={() => setOffset(value => value - 50)}>আগের পৃষ্ঠা</button>}
-      {rows.length === 50 && <button type="button" className="form-link" disabled={saving || loading} onClick={() => setOffset(value => value + 50)}>পরের পৃষ্ঠা</button>}
-      <button type="button" className="form-link" disabled={saving || loading} onClick={() => { setSelected(undefined); setRefresh(value => value + 1) }}>তালিকা পুনরায় লোড করুন</button>
+      {offset > 0 && <button type="button" className="form-link" disabled={saving || loading} onClick={() => setOffset(value => value - 50)}>আগের পেজ</button>}
+      {rows.length === 50 && <button type="button" className="form-link" disabled={saving || loading} onClick={() => setOffset(value => value + 50)}>পরের পেজ</button>}
+      <button type="button" className="form-link" disabled={saving || loading} onClick={() => { setSelected(undefined); setRefresh(value => value + 1) }}>লিস্ট রিফ্রেশ করুন</button>
     </div>
     {selected && <section className="admin-review">
       <h3>{selected.registrations.registration_code} · {selected.registrations.full_name}</h3>
@@ -196,7 +196,7 @@ export function AdminPayments({ session }: { session: AdminSession }) {
         <button className="button" type="button" key={next} disabled={saving || selected.status === next}
           onClick={() => void review(next)}>{labels[next]} হিসেবে চিহ্নিত করুন</button>)}</div>
       {message && <p role="status">{message}</p>}
-      <h3>পর্যালোচনার ইতিহাস</h3>
+      <h3>রিভিউ হিস্ট্রি</h3>
       {history.length ? <ul>{history.map((item, index) => <li key={`${item.created_at}-${index}`}>
         {date.format(new Date(item.created_at))} · {labels[item.previous_status]} → {labels[item.new_status]} {item.note && `· ${item.note}`}
       </li>)}</ul> : <p>আগের কোনো সিদ্ধান্ত দেখানো যাচ্ছে না।</p>}

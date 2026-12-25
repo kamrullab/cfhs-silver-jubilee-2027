@@ -1,6 +1,6 @@
 type Cell = string | number
 
-const columns = ['নিবন্ধন আইডি', 'নাম', 'মোবাইল', 'ব্যাচ', 'নিবন্ধনের তারিখ', 'অতিথি', 'সর্বমোট (টাকা)', 'পেমেন্টের অবস্থা']
+const columns = ['রেজিস্ট্রেশন আইডি', 'নাম', 'মোবাইল', 'ব্যাচ', 'রেজিস্ট্রেশনের তারিখ', 'অতিথি', 'সর্বমোট (টাকা)', 'পেমেন্ট স্ট্যাটাস']
 
 function csvCell(value: Cell) {
   if (typeof value === 'number') return String(value)

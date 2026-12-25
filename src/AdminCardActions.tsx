@@ -15,8 +15,8 @@ export function AdminCardActions({ id, code, token, generatedAt, emailStatus, on
 
   async function run(action: Action) {
     if (busy) return
-    if (action === 'confirmation-resend' && !window.confirm('নিবন্ধনে সংরক্ষিত ইমেইলে নিশ্চিতকরণ ও JPEG কার্ড আবার পাঠাবেন?')) return
-    if (action === 'card-regenerate' && !window.confirm('বর্তমান নিবন্ধন তথ্য দিয়ে সংরক্ষিত JPEG কার্ডটি বদলাবেন?')) return
+    if (action === 'confirmation-resend' && !window.confirm('রেজিস্ট্রেশনে সংরক্ষিত ইমেইলে নিশ্চিতকরণ ও জেপিইজি কার্ড আবার পাঠাবেন?')) return
+    if (action === 'card-regenerate' && !window.confirm('বর্তমান রেজিস্ট্রেশন তথ্য দিয়ে সংরক্ষিত জেপিইজি কার্ডটি বদলাবেন?')) return
     setBusy(action)
     setStatus(undefined)
     try {
@@ -28,7 +28,7 @@ export function AdminCardActions({ id, code, token, generatedAt, emailStatus, on
       })
       if (get && response.ok) {
         downloadRegistrationCard(await response.blob(), code)
-        setStatus({ message: 'JPEG ডাউনলোড শুরু হয়েছে।', error: false })
+        setStatus({ message: 'জেপিইজি ডাউনলোড শুরু হয়েছে।', error: false })
       } else {
         const result = await response.json() as { message?: string }
         setStatus({ message: result.message ?? 'কার্ড বা ইমেইলের কাজটি সম্পন্ন করা যায়নি।', error: !response.ok })
@@ -40,13 +40,13 @@ export function AdminCardActions({ id, code, token, generatedAt, emailStatus, on
   }
 
   return <section className="notice admin-panel">
-    <h3>নিবন্ধন কার্ড ও ইমেইল</h3>
-    <p>{generatedAt ? `সর্বশেষ JPEG তৈরি: ${date.format(new Date(generatedAt))}` : 'সংরক্ষিত JPEG এখনও তালিকাভুক্ত নেই।'}</p>
+    <h3>রেজিস্ট্রেশন কার্ড ও ইমেইল</h3>
+    <p>{generatedAt ? `সর্বশেষ জেপিইজি তৈরি: ${date.format(new Date(generatedAt))}` : 'সংরক্ষিত জেপিইজি এখনও তালিকাভুক্ত নেই।'}</p>
     <p>{emailStatus ? emailLabels[emailStatus] : 'ইমেইল পাঠানোর রেকর্ড নেই।'}</p>
     <div className="flex flex-wrap gap-3">
-      <button className="form-link" type="button" disabled={Boolean(busy)} onClick={() => void run('registration-card')}>JPEG ডাউনলোড করুন</button>
-      <button className="form-link" type="button" disabled={Boolean(busy)} onClick={() => void run('card-regenerate')}>JPEG পুনরায় তৈরি করুন</button>
-      <button className="form-link" type="button" disabled={Boolean(busy)} onClick={() => void run('confirmation-resend')}>নিশ্চিতকরণ ইমেইল আবার পাঠান</button>
+      <button className="form-link" type="button" disabled={Boolean(busy)} onClick={() => void run('registration-card')}>জেপিইজি ডাউনলোড করুন</button>
+      <button className="form-link" type="button" disabled={Boolean(busy)} onClick={() => void run('card-regenerate')}>জেপিইজি আবার তৈরি করুন</button>
+      <button className="form-link" type="button" disabled={Boolean(busy)} onClick={() => void run('confirmation-resend')}>কনফার্মেশন ইমেইল আবার পাঠান</button>
     </div>
     {busy && <p role="status">কাজ চলছে…</p>}
     {status && <p role={status.error ? 'alert' : 'status'} className={status.error ? 'form-error' : undefined}>{status.message}</p>}

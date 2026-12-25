@@ -38,14 +38,14 @@ function RegistrationDetails({ entry }: { entry: Detail }) {
   const payment = Array.isArray(entry.payments) ? entry.payments[0] : entry.payments
   const fields = [
     ['নাম', entry.full_name], ['মোবাইল', entry.mobile_e164], ['ইমেইল', entry.email], ['ঠিকানা', entry.mailing_address],
-    ['নিবন্ধনের ধরন', categories[entry.category]], ['ব্যাচ', entry.batches ? bn.format(entry.batches.passing_year) : undefined],
+    ['রেজিস্ট্রেশনের ধরন', categories[entry.category]], ['ব্যাচ', entry.batches ? bn.format(entry.batches.passing_year) : undefined],
     ['শ্রেণি', entry.class_name], ['পেশা', entry.occupation], ['টি-শার্ট', entry.shirt_size],
     ['প্রকাশ্য তালিকায় সম্মতি', entry.public_listing_consent ? 'দিয়েছেন' : 'দেননি'],
-    ['নিবন্ধনের তারিখ', date.format(new Date(entry.created_at))],
-    ['পেমেন্ট মাধ্যম', payment?.payment_methods?.label_bn], ['পেমেন্টের অবস্থা', payment ? states[payment.status] : undefined],
+    ['রেজিস্ট্রেশনের তারিখ', date.format(new Date(entry.created_at))],
+    ['পেমেন্ট মাধ্যম', payment?.payment_methods?.label_bn], ['পেমেন্ট স্ট্যাটাস', payment ? states[payment.status] : undefined],
   ]
   const fees = [
-    ['নিবন্ধন', entry.registration_fee_minor], ['অতিথি', entry.guest_fee_minor], ['টি-শার্ট', entry.shirt_fee_minor],
+    ['রেজিস্ট্রেশন', entry.registration_fee_minor], ['অতিথি', entry.guest_fee_minor], ['টি-শার্ট', entry.shirt_fee_minor],
     ['অবদান', entry.contributions_minor], ['সর্বমোট', entry.total_minor],
   ] as const
   return <>
@@ -102,7 +102,7 @@ function RegistrationEdit({ entry, token, onSave, onCancel }: {
     finally { setSaving(false) }
   }
   return <form className="admin-panel" onSubmit={save}>
-    <h3>নিবন্ধনের তথ্য সম্পাদনা</h3>
+    <h3>রেজিস্ট্রেশন এডিট</h3>
     <p>নাম, ঠিকানা, শ্রেণি ও পেশা সম্পাদনা করা যাবে।</p>
     <fieldset className="form-grid" disabled={saving}>
       <label className="form-field">সম্পূর্ণ নাম<input name="fullName" required maxLength={160} defaultValue={entry.full_name} /></label>
@@ -151,11 +151,11 @@ export function AdminRegistrations({ session, initialBatch }: { session: AdminSe
     }).then(async response => {
       const data = await response.json() as { registrations?: Row[]; batches?: Batch[]; hasMore?: boolean; message?: string }
       if (controller.signal.aborted) return
-      if (!response.ok) { setError(data.message ?? 'নিবন্ধন তালিকা পাওয়া যায়নি।'); return }
+      if (!response.ok) { setError(data.message ?? 'রেজিস্ট্রেশন লিস্ট পাওয়া যায়নি।'); return }
       setRows(data.registrations ?? [])
       setBatches(data.batches ?? [])
       setHasMore(Boolean(data.hasMore))
-    }).catch(() => { if (!controller.signal.aborted) setError('নিবন্ধন তালিকা পাওয়া যায়নি।') })
+    }).catch(() => { if (!controller.signal.aborted) setError('রেজিস্ট্রেশন লিস্ট পাওয়া যায়নি।') })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [session.token, filters, offset, refresh])
@@ -169,9 +169,9 @@ export function AdminRegistrations({ session, initialBatch }: { session: AdminSe
     }).then(async response => {
       const data = await response.json() as { registration?: Detail; message?: string }
       if (controller.signal.aborted) return
-      if (!response.ok || !data.registration) { setDetailError(data.message ?? 'বিস্তারিত পাওয়া যায়নি।'); return }
+      if (!response.ok || !data.registration) { setDetailError(data.message ?? 'ডিটেইলস পাওয়া যায়নি।'); return }
       setDetail(data.registration)
-    }).catch(() => { if (!controller.signal.aborted) setDetailError('বিস্তারিত পাওয়া যায়নি।') })
+    }).catch(() => { if (!controller.signal.aborted) setDetailError('ডিটেইলস পাওয়া যায়নি।') })
     return () => controller.abort()
   }, [selected, session.token, detailRefresh])
 
@@ -193,9 +193,9 @@ export function AdminRegistrations({ session, initialBatch }: { session: AdminSe
           records.push(row)
         }
         if (!result.hasMore) break
-        if (records.length >= 5000) throw new Error('একবারে সর্বোচ্চ ৫,০০০ নিবন্ধন ডাউনলোড করা যাবে। তারিখ বা ব্যাচ দিয়ে তালিকা ছোট করুন।')
+        if (records.length >= 5000) throw new Error('একবারে সর্বোচ্চ ৫,০০০ রেজিস্ট্রেশন ডাউনলোড করা যাবে। তারিখ বা ব্যাচ দিয়ে তালিকা ছোট করুন।')
       }
-      if (!records.length) throw new Error('ডাউনলোড করার মতো কোনো নিবন্ধন নেই।')
+      if (!records.length) throw new Error('ডাউনলোড করার মতো কোনো রেজিস্ট্রেশন নেই।')
       await exportRegistrationRows(format, records.map(row => [
         row.registration_code, row.full_name, row.mobile_e164, row.passing_year ?? '',
         date.format(new Date(row.created_at)), row.guest_count, row.total_minor / 100, states[row.payment_status] ?? '',
@@ -218,12 +218,12 @@ export function AdminRegistrations({ session, initialBatch }: { session: AdminSe
     <h2 id="admin-section-title">রেজিস্ট্রেশন লিস্ট</h2>
     <form className="admin-panel" onSubmit={search}>
       <div className="admin-filters">
-        <label className="form-field">নিবন্ধন খুঁজুন<input type="search" value={draft.q} maxLength={160}
-          placeholder="নাম, মোবাইল বা নিবন্ধন আইডি" onChange={event => setDraft({ ...draft, q: event.target.value })} /></label>
+        <label className="form-field">রেজিস্ট্রেশন সার্চ<input type="search" value={draft.q} maxLength={160}
+          placeholder="নাম, মোবাইল বা রেজিস্ট্রেশন আইডি" onChange={event => setDraft({ ...draft, q: event.target.value })} /></label>
         <label className="form-field">ব্যাচ<select value={draft.batch} onChange={event => setDraft({ ...draft, batch: event.target.value })}>
           <option value="">সব ব্যাচ</option>{batches.map(batch => <option key={batch.id} value={batch.id}>{bn.format(batch.passing_year)}</option>)}
         </select></label>
-        <label className="form-field">পেমেন্টের অবস্থা<select value={draft.status} onChange={event => setDraft({ ...draft, status: event.target.value })}>
+        <label className="form-field">পেমেন্ট স্ট্যাটাস<select value={draft.status} onChange={event => setDraft({ ...draft, status: event.target.value })}>
           <option value="">সব অবস্থা</option>{Object.entries(states).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select></label>
         <label className="form-field">শুরুর তারিখ<input type="date" value={draft.from} max={draft.through || undefined}
@@ -232,21 +232,21 @@ export function AdminRegistrations({ session, initialBatch }: { session: AdminSe
           onChange={event => setDraft({ ...draft, through: event.target.value })} /></label>
       </div>
       <div className="flex flex-wrap gap-3">
-        <button className="button" type="submit">অনুসন্ধান করুন</button>
+        <button className="button" type="submit">সার্চ করুন</button>
         <button className="form-link" type="button" onClick={() => {
           setDraft(emptyFilters); setFilters({ ...emptyFilters }); setOffset(0); setSelected(undefined); setEditing(false)
         }}>ফিল্টার মুছুন</button>
       </div>
     </form>
     <div className="form-inline-actions">
-      <button className="form-link" type="button" disabled={exporting || loading || !rows.length} onClick={() => void download('csv')}>CSV ডাউনলোড</button>
-      <button className="form-link" type="button" disabled={exporting || loading || !rows.length} onClick={() => void download('xlsx')}>Excel ডাউনলোড</button>
+      <button className="form-link" type="button" disabled={exporting || loading || !rows.length} onClick={() => void download('csv')}>সিএসভি এক্সপোর্ট</button>
+      <button className="form-link" type="button" disabled={exporting || loading || !rows.length} onClick={() => void download('xlsx')}>এক্সেল এক্সপোর্ট</button>
       {exportMessage && <span role="status">{exportMessage}</span>}
     </div>
-    {loading ? <p role="status">নিবন্ধন তালিকা লোড হচ্ছে…</p> : error ? <p role="alert" className="form-error">{error}</p> :
+    {loading ? <p role="status">রেজিস্ট্রেশন লিস্ট লোড হচ্ছে…</p> : error ? <p role="alert" className="form-error">{error}</p> :
       <div className="admin-table-scroll"><table className="admin-table">
-        <caption className="sr-only">নিবন্ধন অনুসন্ধানের ফলাফল</caption>
-        <thead><tr>{['নিবন্ধন আইডি', 'নাম ও মোবাইল', 'ব্যাচ', 'তারিখ', 'অতিথি', 'সর্বমোট', 'পেমেন্ট'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+        <caption className="sr-only">রেজিস্ট্রেশন অনুসন্ধানের ফলাফল</caption>
+        <thead><tr>{['রেজিস্ট্রেশন আইডি', 'নাম ও মোবাইল', 'ব্যাচ', 'তারিখ', 'অতিথি', 'সর্বমোট', 'পেমেন্ট'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
         <tbody>{rows.length ? rows.map(row => <tr key={row.id}>
           <td><button type="button" className="form-link" aria-controls={selected === row.id ? 'registration-detail' : undefined}
             onClick={event => {
@@ -258,28 +258,28 @@ export function AdminRegistrations({ session, initialBatch }: { session: AdminSe
           <td>{row.passing_year ? bn.format(row.passing_year) : '—'}</td>
           <td>{date.format(new Date(row.created_at))}</td>
           <td>{bn.format(row.guest_count)}</td><td>{formatAmount(row.total_minor)}</td><td>{states[row.payment_status]}</td>
-        </tr>) : <tr><td colSpan={7}>কোনো নিবন্ধন পাওয়া যায়নি।</td></tr>}</tbody>
+        </tr>) : <tr><td colSpan={7}>কোনো রেজিস্ট্রেশন পাওয়া যায়নি।</td></tr>}</tbody>
       </table></div>}
     <div className="flex flex-wrap gap-4">
-      {offset > 0 && <button type="button" className="form-link" disabled={loading} onClick={() => { setOffset(offset - 50); setSelected(undefined) }}>আগের পৃষ্ঠা</button>}
-      {hasMore && <button type="button" className="form-link" disabled={loading} onClick={() => { setOffset(offset + 50); setSelected(undefined) }}>পরের পৃষ্ঠা</button>}
-      <button type="button" className="form-link" disabled={loading} onClick={() => { setSelected(undefined); setRefresh(value => value + 1) }}>তালিকা পুনরায় লোড করুন</button>
+      {offset > 0 && <button type="button" className="form-link" disabled={loading} onClick={() => { setOffset(offset - 50); setSelected(undefined) }}>আগের পেজ</button>}
+      {hasMore && <button type="button" className="form-link" disabled={loading} onClick={() => { setOffset(offset + 50); setSelected(undefined) }}>পরের পেজ</button>}
+      <button type="button" className="form-link" disabled={loading} onClick={() => { setSelected(undefined); setRefresh(value => value + 1) }}>লিস্ট রিফ্রেশ করুন</button>
     </div>
     {selected !== undefined && <section id="registration-detail" className="admin-review">
       <div className="flex flex-wrap justify-between gap-4">
-        <h3 ref={detailHeading} tabIndex={-1}>নিবন্ধনের বিস্তারিত</h3>
-        <button type="button" className="form-link" onClick={() => { setSelected(undefined); setEditing(false); selectedButton.current?.focus() }}>বিস্তারিত বন্ধ করুন</button>
+        <h3 ref={detailHeading} tabIndex={-1}>রেজিস্ট্রেশনের ডিটেইলস</h3>
+        <button type="button" className="form-link" onClick={() => { setSelected(undefined); setEditing(false); selectedButton.current?.focus() }}>ডিটেইলস বন্ধ করুন</button>
       </div>
       {detail ? <RegistrationDetails entry={detail} /> : detailError
-        ? <p role="alert" className="form-error">{detailError}</p> : <p role="status">বিস্তারিত লোড হচ্ছে…</p>}
+        ? <p role="alert" className="form-error">{detailError}</p> : <p role="status">ডিটেইলস লোড হচ্ছে…</p>}
       {detail && (editing ? <RegistrationEdit key={detail.id} entry={detail} token={session.token}
         onCancel={() => setEditing(false)} onSave={saved => {
           setDetail(saved); setEditing(false); setEditMessage('পরিবর্তন সংরক্ষণ করা হয়েছে।'); setRefresh(value => value + 1)
         }} /> : <div className="form-inline-actions">
-          <button type="button" className="form-link" onClick={() => { setEditMessage(''); setEditing(true) }}>নিবন্ধন সম্পাদনা করুন</button>
+          <button type="button" className="form-link" onClick={() => { setEditMessage(''); setEditing(true) }}>রেজিস্ট্রেশন এডিট করুন</button>
           <button type="button" className="form-link" onClick={() => {
             setDetail(undefined); setDetailError(''); setEditMessage(''); setDetailRefresh(value => value + 1)
-          }}>বিস্তারিত পুনরায় লোড করুন</button>
+          }}>ডিটেইলস রিফ্রেশ করুন</button>
         </div>)}
       {editMessage && <p role="status">{editMessage}</p>}
       {detail && <AdminCardActions key={detail.id} id={detail.id} code={detail.registration_code} token={session.token}

@@ -25,10 +25,10 @@ export function AdminBatches({ session, openBatch }: { session: AdminSession; op
       .then(async response => {
         const data = await response.json() as { message?: string; batches?: Batch[] }
         if (controller.signal.aborted) return
-        if (!response.ok || !data.batches) setLoadError(data.message ?? 'ব্যাচের তালিকা পাওয়া যায়নি।')
+        if (!response.ok || !data.batches) setLoadError(data.message ?? 'ব্যাচ লিস্ট পাওয়া যায়নি।')
         else setBatches(data.batches)
       })
-      .catch(() => { if (!controller.signal.aborted) setLoadError('ব্যাচের তালিকা পাওয়া যায়নি।') })
+      .catch(() => { if (!controller.signal.aborted) setLoadError('ব্যাচ লিস্ট পাওয়া যায়নি।') })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [session.token, refresh])
@@ -74,7 +74,7 @@ export function AdminBatches({ session, openBatch }: { session: AdminSession; op
       return
     }
     if (edit && edit.registration_count > 0 && year !== edit.passing_year
-      && !window.confirm('এই ব্যাচে আগের নিবন্ধন রয়েছে। পাসের সাল বদলালে তাদের ব্যাচের সালও বদলাবে। চালিয়ে যাবেন?')) return
+      && !window.confirm('এই ব্যাচে আগের রেজিস্ট্রেশন রয়েছে। পাসের সাল বদলালে তাদের ব্যাচের সালও বদলাবে। চালিয়ে যাবেন?')) return
     void mutate(edit ? 'update' : 'create', edit, year)
   }
 
@@ -83,10 +83,10 @@ export function AdminBatches({ session, openBatch }: { session: AdminSession; op
       <h2 id="admin-section-title">ব্যাচ ম্যানেজমেন্ট</h2>
       <form className="admin-panel" onSubmit={save}>
         <fieldset disabled={saving} className="admin-panel">
-          <legend>{edit ? `${number.format(edit.passing_year)} ব্যাচ সম্পাদনা` : 'নতুন ব্যাচ তৈরি'}</legend>
+          <legend>{edit ? `${number.format(edit.passing_year)} ব্যাচ এডিট` : 'নতুন ব্যাচ তৈরি'}</legend>
           <label className="form-field">পাসের সাল<input name="passingYear" required inputMode="numeric"
             maxLength={4} placeholder="যেমন ২০১০" value={form.year} onChange={event => setForm({ ...form, year: event.target.value })} /></label>
-          <label><input type="checkbox" checked={form.active} onChange={event => setForm({ ...form, active: event.target.checked })} /> নিবন্ধনের জন্য ব্যাচ চালু রাখুন</label>
+          <label><input type="checkbox" checked={form.active} onChange={event => setForm({ ...form, active: event.target.checked })} /> রেজিস্ট্রেশনের জন্য ব্যাচ চালু রাখুন</label>
           <div className="flex flex-wrap gap-3">
             <button className="button" type="submit">{saving ? 'অপেক্ষা করুন…' : edit ? 'পরিবর্তন সংরক্ষণ করুন' : 'ব্যাচ তৈরি করুন'}</button>
             {edit && <button className="form-link" type="button" onClick={() => { clear(); setFeedback(undefined) }}>বাতিল</button>}
@@ -96,21 +96,21 @@ export function AdminBatches({ session, openBatch }: { session: AdminSession; op
       {feedback && <p role={feedback.error ? 'alert' : 'status'} className={feedback.error ? 'form-error' : undefined}>{feedback.text}</p>}
     </section>
     <section className="notice admin-panel">
-      <h3>ব্যাচের তালিকা</h3>
-      <p>বন্ধ ব্যাচ নতুন নিবন্ধনের জন্য দেখানো হয় না। নিবন্ধন করা হয়েছে এমন ব্যাচ মুছে ফেলা যায় না।</p>
-      {loading ? <p role="status">ব্যাচের তালিকা লোড হচ্ছে…</p> : loadError ? <p role="alert" className="form-error">{loadError}</p> :
+      <h3>ব্যাচ লিস্ট</h3>
+      <p>বন্ধ ব্যাচ নতুন রেজিস্ট্রেশনের জন্য দেখানো হয় না। রেজিস্ট্রেশন করা হয়েছে এমন ব্যাচ মুছে ফেলা যায় না।</p>
+      {loading ? <p role="status">ব্যাচ লিস্ট লোড হচ্ছে…</p> : loadError ? <p role="alert" className="form-error">{loadError}</p> :
         <div className="admin-table-scroll"><table className="admin-table">
-          <thead><tr>{['পাসের সাল', 'অবস্থা', 'নিবন্ধন', 'ব্যবস্থাপনা'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+          <thead><tr>{['পাসের সাল', 'অবস্থা', 'রেজিস্ট্রেশন', 'ব্যবস্থাপনা'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
           <tbody>{batches.length ? batches.map(batch => <tr key={batch.id}>
             <th scope="row">{number.format(batch.passing_year)}</th>
             <td>{batch.active ? 'চালু' : 'বন্ধ'}</td>
             <td><button type="button" className="form-link" disabled={saving} onClick={() => openBatch(batch.id)}>
-              {number.format(batch.registration_count)}টি নিবন্ধন দেখুন
+              {number.format(batch.registration_count)}টি রেজিস্ট্রেশন দেখুন
             </button></td>
             <td><div className="flex flex-wrap gap-3">
               <button type="button" className="form-link" disabled={saving} onClick={() => {
                 setEdit(batch); setForm({ year: number.format(batch.passing_year), active: batch.active }); setFeedback(undefined)
-              }}>সম্পাদনা</button>
+              }}>এডিট</button>
               {batch.registration_count === 0 && <button type="button" className="form-link" disabled={saving} onClick={() => {
                 if (window.confirm(`${number.format(batch.passing_year)} সালের অব্যবহৃত ব্যাচটি মুছে ফেলবেন?`)) void mutate('delete', batch)
               }}>মুছে ফেলুন</button>}
@@ -119,7 +119,7 @@ export function AdminBatches({ session, openBatch }: { session: AdminSession; op
         </table></div>}
       <button className="form-link" type="button" disabled={loading || saving} onClick={() => {
         clear(); setRefresh(value => value + 1)
-      }}>তালিকা পুনরায় লোড করুন</button>
+      }}>লিস্ট রিফ্রেশ করুন</button>
     </section>
   </div>
 }

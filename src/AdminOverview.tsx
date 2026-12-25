@@ -69,7 +69,7 @@ export function AdminOverview() {
   return <main id="main" className="workspace-admin">
     <aside className="workspace-rail">
       <WorkspaceBrand />
-      <nav aria-label="ব্যবস্থাপনার বিভাগ" className="workspace-nav">
+      <nav aria-label="অ্যাডমিন নেভিগেশন" className="workspace-nav">
         {allowed.map(area => <button type="button" key={area.key} aria-pressed={current.key === area.key}
           onClick={() => { if (current.key !== area.key) setInitialBatch(undefined); setActive(area.key) }}>
           {area.name}

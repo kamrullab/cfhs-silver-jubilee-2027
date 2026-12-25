@@ -61,13 +61,13 @@ export async function onRequest({ request, env }: Context) {
           gotrue_meta_security: { captcha_token: typeof data.captchaToken === 'string' ? data.captchaToken : undefined } }),
       })
       if (login.status === 429) return json({ message: 'কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।' }, 429)
-      if (!login.ok) return json({ message: 'প্রবেশ করা যায়নি। তথ্য ও নিরাপত্তা যাচাই দেখে আবার চেষ্টা করুন।' }, 401)
+      if (!login.ok) return json({ message: 'লগইন করা যায়নি। তথ্য ও নিরাপত্তা যাচাই দেখে আবার চেষ্টা করুন।' }, 401)
       const session = await login.json() as { access_token: string }
       authorization = `Bearer ${session.access_token}`
     }
-    if (!authorization?.startsWith('Bearer ')) return json({ message: 'আগে অ্যাডমিন হিসেবে প্রবেশ করুন।' }, 401)
+    if (!authorization?.startsWith('Bearer ')) return json({ message: 'আগে অ্যাডমিন হিসেবে লগইন করুন।' }, 401)
     const authenticated = await fetch(endpoint('/auth/v1/user'), { headers: { ...authHeaders, Authorization: authorization } })
-    if (!authenticated.ok) return json({ message: 'সেশন শেষ হয়েছে। আবার প্রবেশ করুন।' }, 401)
+    if (!authenticated.ok) return json({ message: 'সেশন শেষ হয়েছে। আবার লগইন করুন।' }, 401)
     const user = await authenticated.json() as { id: string }
     if (!/^[0-9a-f-]{36}$/i.test(user.id)) throw new Error()
     const access = await fetch(endpoint(`/rest/v1/admin_users?select=role&active=eq.true&user_id=eq.${user.id}`), { headers: serverHeaders })
@@ -87,7 +87,7 @@ export async function onRequest({ request, env }: Context) {
         const data = await body()
         const reference = data?.reference
         if (typeof reference !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)) {
-          return json({ message: 'নিবন্ধন কার্ডের সঠিক QR রেফারেন্স দিন।' }, 400)
+          return json({ message: 'রেজিস্ট্রেশন কার্ডের সঠিক QR রেফারেন্স দিন।' }, 400)
         }
         args = { ...args, p_reference: reference }
         if (action === 'attendance-check-in') {
@@ -105,8 +105,8 @@ export async function onRequest({ request, env }: Context) {
       if (!response.ok) {
         const { message } = await response.json() as { message?: string }
         if (message === 'attendance_forbidden') return json({ message: 'উপস্থিতি পরিচালনার অনুমতি নেই।' }, 403)
-        if (message === 'attendance_not_found') return json({ message: 'এই QR কোডে কোনো নিবন্ধন পাওয়া যায়নি।' }, 404)
-        if (message === 'attendance_guest_not_found') return json({ message: 'এই অতিথি ওই নিবন্ধনের অন্তর্ভুক্ত নন।' }, 404)
+        if (message === 'attendance_not_found') return json({ message: 'এই QR কোডে কোনো রেজিস্ট্রেশন পাওয়া যায়নি।' }, 404)
+        if (message === 'attendance_guest_not_found') return json({ message: 'এই অতিথি ওই রেজিস্ট্রেশনের অন্তর্ভুক্ত নন।' }, 404)
         throw new Error('Attendance request failed')
       }
       return json(await response.json())
@@ -114,7 +114,7 @@ export async function onRequest({ request, env }: Context) {
 
     if (action === 'event-settings') {
       if (!['super_admin','event_manager','finance_admin'].includes(admin.role)) {
-        return json({ message: 'অনুষ্ঠান সেটিংস দেখার অনুমতি নেই।' }, 403)
+        return json({ message: 'ইভেন্ট সেটিংস দেখার অনুমতি নেই।' }, 403)
       }
       const change = write ? validateEventConfig(await body()) : null
       if (write && !change) return json({ message: 'সেটিংসের তথ্য আবার যাচাই করুন।' }, 400)
@@ -134,7 +134,7 @@ export async function onRequest({ request, env }: Context) {
         if (message === 'settings_forbidden') return json({ message: 'এই সেটিংস পরিবর্তনের অনুমতি নেই।' }, 403)
         if (message === 'settings_conflict') return json({ message: 'সেটিংস অন্য কেউ বদলেছেন। আবার লোড করে চেষ্টা করুন।' }, 409)
         if (message === 'settings_not_ready') return json({
-          message: 'নিবন্ধন খোলা রাখতে সক্রিয় ফি ও পেমেন্ট গন্তব্য প্রয়োজন। প্রাক্তন শিক্ষার্থীর নিবন্ধন চালু থাকলে অন্তত একটি চালু ব্যাচ রাখুন। সক্রিয় অবদান খাত ৫০টির মধ্যে রাখুন।',
+          message: 'রেজিস্ট্রেশন খোলা রাখতে সক্রিয় ফি ও পেমেন্ট গন্তব্য প্রয়োজন। প্রাক্তন শিক্ষার্থীর রেজিস্ট্রেশন চালু থাকলে অন্তত একটি চালু ব্যাচ রাখুন। সক্রিয় অবদান খাত ৫০টির মধ্যে রাখুন।',
         }, 409)
         if (message === 'settings_payment_details_required') return json({ message: 'চালু পেমেন্ট মাধ্যমের প্রাপকের নম্বর বা ব্যাংক তথ্য দিন।' }, 400)
         if (message === 'settings_not_found') return json({ message: 'অবদানের খাতটি পাওয়া যায়নি।' }, 404)
@@ -174,7 +174,7 @@ export async function onRequest({ request, env }: Context) {
         const { message } = await result.json() as { message?: string }
         if (message === 'batch_forbidden') return json({ message: 'ব্যাচ ব্যবস্থাপনার অনুমতি নেই।' }, 403)
         if (message === 'batch_duplicate') return json({ message: 'এই সালের ব্যাচ আগে থেকেই আছে।' }, 409)
-        if (message === 'batch_in_use') return json({ message: 'এই ব্যাচে নিবন্ধন আছে। মুছে ফেলার বদলে ব্যাচটি বন্ধ করতে পারেন।' }, 409)
+        if (message === 'batch_in_use') return json({ message: 'এই ব্যাচে রেজিস্ট্রেশন আছে। মুছে ফেলার বদলে ব্যাচটি বন্ধ করতে পারেন।' }, 409)
         if (message === 'batch_conflict') return json({ message: 'ব্যাচটি অন্য কেউ বদলেছেন। তালিকা আবার লোড করুন।' }, 409)
         if (message === 'batch_missing') return json({ message: 'ব্যাচ পাওয়া যায়নি।' }, 404)
         if (message === 'batch_invalid') return json({ message: 'ব্যাচের তথ্য সঠিক নয়।' }, 400)
@@ -198,11 +198,11 @@ export async function onRequest({ request, env }: Context) {
 
     if (!write && (action === 'registrations' || action === 'registration-detail')) {
       if (!['super_admin', 'registration_admin'].includes(admin.role)) {
-        return json({ message: 'নিবন্ধনের বিস্তারিত দেখার অনুমতি নেই।' }, 403)
+        return json({ message: 'রেজিস্ট্রেশনের বিস্তারিত দেখার অনুমতি নেই।' }, 403)
       }
       if (action === 'registration-detail') {
         const id = url.searchParams.get('id')
-        if (!id || !/^[1-9]\d{0,15}$/.test(id)) return json({ message: 'নিবন্ধনটি সঠিক নয়।' }, 400)
+        if (!id || !/^[1-9]\d{0,15}$/.test(id)) return json({ message: 'রেজিস্ট্রেশনটি সঠিক নয়।' }, 400)
         const query = new URLSearchParams({
           id: `eq.${id}`,
           select: 'id,admin_edit_version,registration_code,full_name,mobile_e164,email,mailing_address,category,class_name,occupation,shirt_size,public_listing_consent,registration_fee_minor,guest_fee_minor,shirt_fee_minor,contributions_minor,total_minor,created_at,batches(passing_year),registration_guests(full_name,relationship,age,shirt_size),registration_contributions(amount_minor,contribution_options(label_bn)),payments(status,payment_methods(label_bn)),registration_cards(generated_at),confirmation_emails(status,last_attempt_at,submitted_at)',
@@ -210,7 +210,7 @@ export async function onRequest({ request, env }: Context) {
         const result = await fetch(endpoint(`/rest/v1/registrations?${query}`), { headers: serverHeaders })
         if (!result.ok) throw new Error('Registration details unavailable')
         const [registration] = await result.json() as unknown[]
-        return registration ? json({ registration }) : json({ message: 'নিবন্ধন পাওয়া যায়নি।' }, 404)
+        return registration ? json({ registration }) : json({ message: 'রেজিস্ট্রেশন পাওয়া যায়নি।' }, 404)
       }
 
       const q = (url.searchParams.get('q') ?? '').trim().replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 2534))
@@ -239,7 +239,7 @@ export async function onRequest({ request, env }: Context) {
 
     if (write && action === 'registration-edit') {
       if (!['super_admin', 'registration_admin'].includes(admin.role)) {
-        return json({ message: 'নিবন্ধন সম্পাদনার অনুমতি নেই।' }, 403)
+        return json({ message: 'রেজিস্ট্রেশন সম্পাদনার অনুমতি নেই।' }, 403)
       }
       const data = await body()
       const validText = (value: unknown, max: number, required = false) =>
@@ -259,7 +259,7 @@ export async function onRequest({ request, env }: Context) {
         const error = await result.json() as { message?: string }
         if (error.message === 'edit_conflict') return json({ message: 'অন্য একজন রেকর্ডটি বদলেছেন। নতুন তথ্য লোড করে আবার সম্পাদনা করুন।' }, 409)
         if (error.message === 'edit_forbidden') return json({ message: 'সম্পাদনার অনুমতি নেই।' }, 403)
-        if (error.message === 'registration_missing') return json({ message: 'নিবন্ধন পাওয়া যায়নি।' }, 404)
+        if (error.message === 'registration_missing') return json({ message: 'রেজিস্ট্রেশন পাওয়া যায়নি।' }, 404)
         if (error.message === 'invalid_edit') return json({ message: 'সম্পাদনার তথ্য সঠিক নয়।' }, 400)
         throw new Error('Registration edit failed')
       }
@@ -271,12 +271,12 @@ export async function onRequest({ request, env }: Context) {
       const adminEnv = { ...env, SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: service }
       if (!write && action === 'registration-card') {
         const id = url.searchParams.get('id')
-        if (!id || !/^[1-9]\d{0,15}$/.test(id)) return json({ message: 'নিবন্ধনটি সঠিক নয়।' }, 400)
+        if (!id || !/^[1-9]\d{0,15}$/.test(id)) return json({ message: 'রেজিস্ট্রেশনটি সঠিক নয়।' }, 400)
         const query = new URLSearchParams({ id: `eq.${id}`, select: 'registration_code' })
         const found = await fetch(endpoint(`/rest/v1/registrations?${query}`), { headers: serverHeaders })
         if (!found.ok) throw new Error('Registration lookup failed')
         const [entry] = await found.json() as { registration_code: string }[]
-        if (!entry) return json({ message: 'নিবন্ধন পাওয়া যায়নি।' }, 404)
+        if (!entry) return json({ message: 'রেজিস্ট্রেশন পাওয়া যায়নি।' }, 404)
         const file = await fetchStoredRegistrationCard(adminEnv, entry.registration_code)
         if (file.status === 404 || file.status === 400) return json({ message: 'সংরক্ষিত JPEG পাওয়া যায়নি। কার্ড পুনরায় তৈরি করুন।' }, 404)
         if (!file.ok || !file.body || file.headers.get('Content-Type')?.split(';')[0] !== 'image/jpeg') throw new Error('Card unavailable')
@@ -297,7 +297,7 @@ export async function onRequest({ request, env }: Context) {
       return json({ message: 'অনুরোধটি সঠিক নয়।' }, 405)
     }
 
-    if (!['super_admin', 'finance_admin'].includes(admin.role)) return json({ message: 'পেমেন্ট পর্যালোচনার অনুমতি নেই।' }, 403)
+    if (!['super_admin', 'finance_admin'].includes(admin.role)) return json({ message: 'পেমেন্ট রিভিউর অনুমতি নেই।' }, 403)
 
     if (!write && action === 'payments') {
       const query = new URLSearchParams({
@@ -319,7 +319,7 @@ export async function onRequest({ request, env }: Context) {
 
     if (!write && (action === 'evidence' || action === 'history')) {
       const id = url.searchParams.get('id')
-      if (!id || !/^\d{1,16}$/.test(id)) return json({ message: 'নিবন্ধনটি সঠিক নয়।' }, 400)
+      if (!id || !/^\d{1,16}$/.test(id)) return json({ message: 'রেজিস্ট্রেশনটি সঠিক নয়।' }, 400)
       if (action === 'history') {
         const response = await fetch(endpoint(`/rest/v1/payment_review_log?registration_id=eq.${id}&select=previous_status,new_status,note,created_at&order=created_at.desc&limit=100`), { headers: serverHeaders })
         if (!response.ok) throw new Error()
@@ -353,7 +353,7 @@ export async function onRequest({ request, env }: Context) {
       if (!result.ok) {
         const error = await result.json() as { message?: string }
         if (error.message === 'review_conflict') return json({ message: 'রেকর্ড বদলেছে। তালিকা পুনরায় লোড করুন।' }, 409)
-        if (error.message === 'review_forbidden') return json({ message: 'পর্যালোচনার অনুমতি নেই।' }, 403)
+        if (error.message === 'review_forbidden') return json({ message: 'রিভিউর অনুমতি নেই।' }, 403)
         throw new Error()
       }
       return json({ status: await result.json() })

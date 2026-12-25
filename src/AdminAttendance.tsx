@@ -59,7 +59,7 @@ function Camera({ onScan, onError }: { onScan: (value: string) => void; onError:
       if (stream instanceof MediaStream) stream.getTracks().forEach(track => track.stop())
     }
   }, [])
-  return <video className="attendance-camera" ref={video} aria-label="নিবন্ধন QR স্ক্যানের ক্যামেরা" muted playsInline />
+  return <video className="attendance-camera" ref={video} aria-label="রেজিস্ট্রেশন কিউআর স্ক্যানের ক্যামেরা" muted playsInline />
 }
 
 export function AdminAttendance({ session }: { session: AdminSession }) {
@@ -105,7 +105,7 @@ export function AdminAttendance({ session }: { session: AdminSession }) {
     setEntry(undefined)
     setReference('')
     const ref = attendanceReference(value)
-    if (!ref) { setStatus({ text: 'কার্ডের QR লিংক বা যাচাই রেফারেন্স সঠিক নয়।', error: true }); return }
+    if (!ref) { setStatus({ text: 'কার্ডের কিউআর লিংক বা যাচাই রেফারেন্স সঠিক নয়।', error: true }); return }
     locked.current = true
     setBusy(true)
     setStatus(undefined)
@@ -115,11 +115,11 @@ export function AdminAttendance({ session }: { session: AdminSession }) {
         body: JSON.stringify({ reference: ref }),
       })
       const result = await response.json() as Entry & { message?: string }
-      if (!response.ok) { setStatus({ text: result.message ?? 'নিবন্ধন খুঁজে পাওয়া যায়নি।', error: true }); return }
+      if (!response.ok) { setStatus({ text: result.message ?? 'রেজিস্ট্রেশন খুঁজে পাওয়া যায়নি।', error: true }); return }
       setReference(ref)
       setEntry(result)
       setInput(value)
-    } catch { setStatus({ text: 'নিবন্ধন খোঁজা যায়নি। আবার চেষ্টা করুন।', error: true }) }
+    } catch { setStatus({ text: 'রেজিস্ট্রেশন খোঁজা যায়নি। আবার চেষ্টা করুন।', error: true }) }
     finally { locked.current = false; setBusy(false) }
   }
 
@@ -155,27 +155,27 @@ export function AdminAttendance({ session }: { session: AdminSession }) {
     <section className="notice admin-panel">
       <h2 id="admin-section-title">কিউআর চেক-ইন ও অ্যাটেনড্যান্স</h2>
       {summary && <dl className="admin-report-stats">
-        <div><dt>উপস্থিত নিবন্ধনকারী</dt><dd>{number.format(summary.participants)}</dd></div>
+        <div><dt>উপস্থিত পার্টিসিপ্যান্ট</dt><dd>{number.format(summary.participants)}</dd></div>
         <div><dt>উপস্থিত অতিথি</dt><dd>{number.format(summary.guests)}</dd></div>
-        <div><dt>মোট উপস্থিতি</dt><dd>{number.format(summary.participants + summary.guests)}</dd></div>
+        <div><dt>মোট অ্যাটেনড্যান্স</dt><dd>{number.format(summary.participants + summary.guests)}</dd></div>
       </dl>}
       {summaryError ? <p className="form-error" role="status">সর্বশেষ কাউন্টার পাওয়া যায়নি। আবার লোড করুন।</p>
-        : !summary && <p role="status">উপস্থিতির কাউন্টার লোড হচ্ছে…</p>}
-      <button type="button" className="form-link" onClick={() => setRefresh(value => value + 1)}>কাউন্টার হালনাগাদ করুন</button>
+        : !summary && <p role="status">অ্যাটেনড্যান্স কাউন্টার লোড হচ্ছে…</p>}
+      <button type="button" className="form-link" onClick={() => setRefresh(value => value + 1)}>কাউন্টার রিফ্রেশ করুন</button>
     </section>
     <section className="notice admin-panel">
-      <h3>নিবন্ধন কার্ড যাচাই</h3>
-      <p>কার্ড স্ক্যান করে নিবন্ধন খুলুন। তারপর উপস্থিত ব্যক্তি ও অতিথিদের আলাদা করে চেক-ইন করুন।</p>
+      <h3>রেজিস্ট্রেশন কার্ড যাচাই</h3>
+      <p>কার্ড স্ক্যান করে রেজিস্ট্রেশন খুলুন। তারপর উপস্থিত ব্যক্তি ও অতিথিদের আলাদা করে চেক-ইন করুন।</p>
       <div><button type="button" className="form-link" disabled={busy}
-        onClick={() => { setStatus(undefined); setCamera(value => !value) }}>{camera ? 'ক্যামেরা বন্ধ করুন' : 'ক্যামেরা দিয়ে QR স্ক্যান করুন'}</button></div>
+        onClick={() => { setStatus(undefined); setCamera(value => !value) }}>{camera ? 'ক্যামেরা বন্ধ করুন' : 'ক্যামেরা দিয়ে কিউআর স্ক্যান করুন'}</button></div>
       {camera && <Camera onScan={value => void lookup(value)} onError={() => {
         setCamera(false)
-        setStatus({ text: 'ক্যামেরা চালু করা যায়নি। অনুমতি যাচাই করুন অথবা QR লিংক ব্যবহার করুন।', error: true })
+        setStatus({ text: 'ক্যামেরা চালু করা যায়নি। অনুমতি যাচাই করুন অথবা কিউআর লিংক ব্যবহার করুন।', error: true })
       }} />}
       <form className="admin-panel" onSubmit={submit}>
-        <label className="form-field">QR লিংক বা রেফারেন্স<input value={input} onChange={event => setInput(event.target.value)}
+        <label className="form-field">কিউআর লিংক বা রেফারেন্স<input value={input} onChange={event => setInput(event.target.value)}
           maxLength={2048} autoComplete="off" required disabled={busy} /></label>
-        <div><button className="button" type="submit" disabled={busy}>{busy ? 'অপেক্ষা করুন…' : 'নিবন্ধন দেখুন'}</button></div>
+        <div><button className="button" type="submit" disabled={busy}>{busy ? 'অপেক্ষা করুন…' : 'রেজিস্ট্রেশন দেখুন'}</button></div>
       </form>
       {status && <p role={status.error ? 'alert' : 'status'} className={status.error ? 'form-error' : undefined}>{status.text}</p>}
     </section>
@@ -186,8 +186,8 @@ export function AdminAttendance({ session }: { session: AdminSession }) {
       <div className="admin-table-scroll"><table className="admin-table">
         <thead><tr><th scope="col">উপস্থিত ব্যক্তি</th><th scope="col">ধরন</th><th scope="col">চেক-ইন</th></tr></thead>
         <tbody>
-          <tr><th scope="row">{entry.name}</th><td>নিবন্ধনকারী</td><td>{entry.checkedInAt ? date.format(new Date(entry.checkedInAt)) :
-            <button className="form-link" type="button" disabled={busy} onClick={() => void checkIn(null)}>নিবন্ধনকারী চেক-ইন</button>}</td></tr>
+          <tr><th scope="row">{entry.name}</th><td>পার্টিসিপ্যান্ট</td><td>{entry.checkedInAt ? date.format(new Date(entry.checkedInAt)) :
+            <button className="form-link" type="button" disabled={busy} onClick={() => void checkIn(null)}>পার্টিসিপ্যান্ট চেক-ইন</button>}</td></tr>
           {entry.guests.map(guest => <tr key={guest.id}><th scope="row">{guest.name}</th><td>অতিথি · {guest.relationship}</td>
             <td>{guest.checkedInAt ? date.format(new Date(guest.checkedInAt)) :
               <button className="form-link" type="button" disabled={busy} aria-label={`${guest.name} চেক-ইন`} onClick={() => void checkIn(guest.id)}>অতিথি চেক-ইন</button>}</td>
@@ -198,9 +198,9 @@ export function AdminAttendance({ session }: { session: AdminSession }) {
     {summary && <section className="notice admin-panel">
       <h3>সাম্প্রতিক চেক-ইন</h3>
       {summary.recent.length ? <div className="admin-table-scroll"><table className="admin-table">
-        <thead><tr>{['নাম','নিবন্ধন আইডি','ধরন','সময়'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+        <thead><tr>{['নাম','রেজিস্ট্রেশন আইডি','ধরন','সময়'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
         <tbody>{summary.recent.map(item => <tr key={item.id}><th scope="row">{item.name}</th>
-          <td>{item.registrationCode}</td><td>{item.isGuest ? 'অতিথি' : 'নিবন্ধনকারী'}</td>
+          <td>{item.registrationCode}</td><td>{item.isGuest ? 'অতিথি' : 'পার্টিসিপ্যান্ট'}</td>
           <td>{date.format(new Date(item.checkedInAt))}</td></tr>)}</tbody>
       </table></div> : <p>এখনো কোনো চেক-ইন হয়নি।</p>}
     </section>}
