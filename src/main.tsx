@@ -38,16 +38,16 @@ function HomeUpdates() {
       <h2 id="event-info">অনুষ্ঠানের তথ্য</h2>
       <img src="/jubilee-logo.png" alt="" width={400} height={400} />
     </div>
+    <EventClock eventAt={eventAt ?? firstEventDayStart}
+      countdownLabel={eventAt ? 'অনুষ্ঠান শুরু হতে বাকি' : 'অনুষ্ঠানের দিন আসতে বাকি'} />
     <dl className="event-overview">
+      <div><dt>অনুষ্ঠান</dt><dd>{eventDays}</dd></div>
+      <div><dt>ভেন্যু</dt><dd>{eventVenue}</dd></div>
       <div><dt>অনলাইন রেজিস্ট্রেশন</dt><dd className="online-registration-status" role="status">
         {onlineStatus && <span className={registration ? 'event-live-tag' : undefined}>{onlineStatus}</span>}
       </dd></div>
       <div><dt>রেজিস্ট্রেশনের শেষ তারিখ</dt><dd><time dateTime="2027-01-15">{registrationDeadline}</time></dd></div>
-      <div><dt>অনুষ্ঠান</dt><dd>{eventDays}</dd></div>
-      <div><dt>ভেন্যু</dt><dd>{eventVenue}</dd></div>
     </dl>
-    <EventClock eventAt={eventAt ?? firstEventDayStart}
-      countdownLabel={eventAt ? 'অনুষ্ঠান শুরু হতে বাকি' : 'অনুষ্ঠানের দিন আসতে বাকি'} />
     <a className="event-schedule-link" href="/schedule">সময়সূচি দেখুন <span aria-hidden="true">→</span></a>
     <JubileeWelcome eventAt={eventAt} />
   </section>
