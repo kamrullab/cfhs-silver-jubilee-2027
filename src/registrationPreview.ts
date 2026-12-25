@@ -8,10 +8,13 @@ export const registrationPreview = {
     shirt_fee_minor: 15_000, available_sizes: sizes,
   })),
   paymentMethods: [
-    ['bkash', 'বিকাশ'], ['nagad', 'নগদ'], ['rocket', 'রকেট'], ['bank', 'ব্যাংক ট্রান্সফার'],
-  ].map(([code, label_bn]) => ({
-    code, label_bn, public_payment_destination: '',
-    instructions_bn: 'এটি পরীক্ষামূলক ফর্ম। এখানে কোনো টাকা পাঠানোর প্রয়োজন নেই।',
+    ['bkash', 'বিকাশ', 'নমুনা বিকাশ নম্বর: 01000000001'],
+    ['nagad', 'নগদ', 'নমুনা নগদ নম্বর: 01000000002'],
+    ['rocket', 'রকেট', 'নমুনা রকেট নম্বর: 01000000003'],
+    ['bank', 'ব্যাংক ট্রান্সফার', 'নমুনা ব্যাংক\nঅ্যাকাউন্টের নাম: CFHS Jubilee Demo\nঅ্যাকাউন্ট নম্বর: 0000000000'],
+  ].map(([code, label_bn, public_payment_destination]) => ({
+    code, label_bn, public_payment_destination,
+    instructions_bn: 'এগুলো পরীক্ষার জন্য নমুনা তথ্য। কোনো টাকা পাঠাবেন না।',
   })),
   contributions: [{ id: 1, label_bn: 'অনুদান', fixed_amount_minor: null }],
 }
