@@ -28,6 +28,7 @@ const directory = [
 function HomeUpdates() {
   const { data, unavailable } = usePortal('announcements')
   const registration = data?.settings?.registration_open
+  const eventAt = data?.settings?.event_at
   const onlineStatus = publicPreview ? 'পরীক্ষার জন্য খোলা'
     : registration === true ? 'খোলা আছে'
     : registration === false ? 'বন্ধ আছে'
@@ -42,11 +43,13 @@ function HomeUpdates() {
         {onlineStatus && <span className={registration ? 'event-live-tag' : undefined}>{onlineStatus}</span>}
       </dd></div>
       <div><dt>রেজিস্ট্রেশনের শেষ তারিখ</dt><dd><time dateTime="2027-01-15">{registrationDeadline}</time></dd></div>
-      <div><dt>অনুষ্ঠান</dt><dd>{eventDays}{data?.settings?.event_at && <EventClock eventAt={data.settings.event_at} />}</dd></div>
+      <div><dt>অনুষ্ঠান</dt><dd>{eventDays}</dd></div>
       <div><dt>ভেন্যু</dt><dd>{eventVenue}</dd></div>
     </dl>
+    <EventClock eventAt={eventAt ?? firstEventDayStart}
+      countdownLabel={eventAt ? 'অনুষ্ঠান শুরু হতে বাকি' : 'অনুষ্ঠানের দিন আসতে বাকি'} />
     <a className="event-schedule-link" href="/schedule">সময়সূচি দেখুন <span aria-hidden="true">→</span></a>
-    <JubileeWelcome eventAt={data?.settings?.event_at} />
+    <JubileeWelcome eventAt={eventAt} />
   </section>
 }
 

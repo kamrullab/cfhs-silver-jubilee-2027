@@ -112,8 +112,11 @@
 .event-overview dd { margin: .15rem 0 0; font-size: 1rem; overflow-wrap: anywhere; }
 .online-registration-status { min-block-size: 1lh; }
 .event-live-tag { display: inline-block; padding: .05rem .54rem; border-radius: 100rem; background: #e2f0c9; color: #173f32; font-size: .9rem; font-weight: 700; }
-.event-overview .event-clock { margin: 0; }
-.event-overview .event-clock strong { font-weight: 500; }
+.home-update > .event-clock { margin: 0 0 .65rem; font-size: .86rem; }
+.home-update > .event-clock strong { color: #eed6ec; font-weight: 600; }
+.home-update > .event-clock .clock-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: .25rem; gap: .3rem; }
+.home-update > .event-clock .clock-grid div { padding: .22rem .15rem; background: #ffffff19; color: #fff; font-variant-numeric: tabular-nums; }
+.home-update > .event-clock .clock-grid b { color: #fff; font-size: 1.1rem; line-height: 1.25; }
 .event-schedule-link { display: flex; justify-content: space-between; gap: .5rem; padding: .42rem .72rem; border-radius: .4rem; background: var(--school-lilac); color: var(--school-plum); font-weight: 700; }
 .event-schedule-link:hover { background: #fff; }
 
@@ -300,7 +303,7 @@
   .event-overview { text-align: center; column-gap: .55rem; }
   .directory-grid, .jubilee-fact-grid, .registration-layout:has(.registration-guide) { grid-template-columns: minmax(0, 1fr); }
   .event-overview dd { font-size: .95rem; }
-  .event-overview .clock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-update > .event-clock { text-align: center; }
   .event-schedule-link { justify-content: center; }
   .service-strip a, .directory-link { position: relative; grid-template-columns: minmax(0, 1fr); padding-inline: 1.35rem; text-align: center; }
   .service-strip b, .directory-link b { position: absolute; inset-inline-end: .5rem; inset-block-start: 50%; translate: 0 -50%; grid-column: auto; grid-row: auto; }
