@@ -237,7 +237,7 @@ export function Registration() {
 
   const hasForm = Boolean(options?.pricing.length && options?.paymentMethods.length)
   return <PublicPageFrame centered title={id ? 'রেজিস্ট্রেশন কনফার্মেশন' : 'রজতজয়ন্তী রেজিস্ট্রেশন'}
-    intro={id ? 'আপনার রেজিস্ট্রেশন আইডি ও কার্ড নিচে পাওয়া যাবে।' : `রেজিস্ট্রেশনের ঘোষিত শেষ তারিখ ${registrationDeadline}।`}>
+    intro={id ? 'আপনার রেজিস্ট্রেশন আইডি ও কার্ড নিচে পাওয়া যাবে।' : `রেজিস্ট্রেশন চলছে। শেষ হবে ${registrationDeadline}।`}>
     <div className={hasForm && !id && !previewDone ? 'registration-layout' : 'registration-layout registration-layout-stacked'}>
     <div className="registration-main">
     {preview && <p className="notice preview-notice" role="status">পরীক্ষামূলক ফর্ম। ব্যাচ ও ফি শুধু উদাহরণ। কোনো তথ্য সার্ভারে জমা হবে না।</p>}
