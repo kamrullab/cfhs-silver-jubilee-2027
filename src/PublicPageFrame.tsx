@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 
-export function PublicPageFrame({ title, intro, children, actions }: {
-  title: string; intro: string; children: ReactNode; actions?: ReactNode
+export function PublicPageFrame({ title, intro, children, actions, centered = false }: {
+  title: string; intro: string; children: ReactNode; actions?: ReactNode; centered?: boolean
 }) {
-  return <main id="main" className="portal-page public-page">
+  return <main id="main" className={centered ? 'portal-page public-page registration-page' : 'portal-page public-page'}>
     <header className="page-banner">
       <div className="shell page-banner-inner">
+        {centered && <div className="registration-emblem" aria-hidden="true"><span>২৫</span></div>}
         <h1>{title}</h1>
         <p>{intro}</p>
         {actions && <div className="page-banner-actions">{actions}</div>}
