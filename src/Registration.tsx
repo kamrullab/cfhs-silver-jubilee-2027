@@ -6,13 +6,12 @@ import { PublicPageFrame } from './PublicPageFrame'
 import { publicPreview } from './publicPreview'
 import { JubileeFees, registrationDeadline } from './JubileeDetails'
 import { asciiDigits } from './formInput'
+import { PaymentMethods } from './PaymentMethods'
+import type { PaymentMethod } from './PaymentMethods'
 
 const categories: Record<string, string> = {
   alumni: 'প্রাক্তন শিক্ষার্থী', student: 'বর্তমান শিক্ষার্থী', teacher: 'শিক্ষক',
   former_teacher: 'প্রাক্তন শিক্ষক', guest: 'অতিথি', other: 'অন্যান্য',
-}
-const paymentOptions: Record<string, string> = {
-  bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', bank: 'Bank transfer',
 }
 const steps = ['ব্যক্তিগত তথ্য', 'অতিথি ও টি-শার্ট', 'অনুদান ও ফি', 'পেমেন্ট']
 const taka = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT' })
@@ -28,7 +27,7 @@ type Options = {
   open: true
   batches: { id: number; passing_year: number }[]
   pricing: Price[]
-  paymentMethods: { code: string; label_bn: string; public_payment_destination: string; instructions_bn: string }[]
+  paymentMethods: PaymentMethod[]
   contributions: { id: number; label_bn: string; fixed_amount_minor: number | null }[]
 }
 type Guest = { key: string; full_name: string; relationship: string; age: string; shirt_size: string }
@@ -62,13 +61,11 @@ export function Registration() {
   const [token, setToken] = useState('')
   const [challenge, setChallenge] = useState(0)
   const [error, setError] = useState('')
-  const [copyStatus, setCopyStatus] = useState('')
   const [busy, setBusy] = useState(false)
   const [id, setId] = useState('')
   const [card, setCard] = useState<CardSnapshot>()
   const [submissionKey] = useState(() => crypto.randomUUID())
   const price = options?.pricing.find(item => item.category === person.category)
-  const method = options?.paymentMethods.find(item => item.code === methodCode)
   const dirty = Boolean(person.full_name || person.mobile_e164 || person.email || step > 0)
 
   useEffect(() => {
@@ -315,23 +312,7 @@ export function Registration() {
               : <Field key={option.id} label={`${option.label_bn} (টাকা)`}><input type="number" min="0" max="21474836.47" step="0.01" placeholder="0.00" value={amounts[option.id] ?? ''} onChange={e => setAmounts({ ...amounts, [option.id]: e.target.value })} /></Field>)}
           </div>}
           {step === 3 && <>
-            <Field label="পেমেন্ট মেথড"><select required value={methodCode} onChange={e => { setMethodCode(e.target.value); setCopyStatus('') }}><option value="">Select payment method</option>
-              {options.paymentMethods.map(item => <option key={item.code} value={item.code}>{paymentOptions[item.code]}</option>)}
-            </select></Field>
-            {method && <div className="notice whitespace-pre-wrap">
-              <p>{method.public_payment_destination}</p><p>{method.instructions_bn}</p>
-              {method.public_payment_destination && <div className="form-inline-actions">
-                <button className="form-link" type="button" onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(method.public_payment_destination)
-                    setCopyStatus('পেমেন্টের তথ্য কপি হয়েছে।')
-                  } catch {
-                    setCopyStatus('কপি করা যায়নি। উপরের তথ্যটি নির্বাচন করে কপি করুন।')
-                  }
-                }}>পেমেন্টের তথ্য কপি করুন</button>
-                <span role="status">{copyStatus}</span>
-              </div>}
-            </div>}
+            <PaymentMethods methods={options.paymentMethods} selected={methodCode} onSelect={setMethodCode} />
             {!preview && <><Field label="যে নম্বর বা অ্যাকাউন্ট থেকে টাকা পাঠিয়েছেন"><input required maxLength={160} placeholder="Sender phone or account number" value={sender} onChange={e => setSender(asciiDigits(e.target.value))} /></Field>
             <p>লেনদেন আইডি অথবা পেমেন্টের ছবি দিন।</p>
             <Field label="লেনদেন আইডি"><input maxLength={128} placeholder="Transaction ID" value={transaction} onChange={e => setTransaction(asciiDigits(e.target.value))} /></Field>
