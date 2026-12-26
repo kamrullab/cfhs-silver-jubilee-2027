@@ -14,7 +14,6 @@
 .site-header { padding-top: 1rem; }
 .site-nav { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; padding-block: .8rem; margin-top: .6rem; }
 .site-nav a[aria-current="page"] { font-weight: 700; }
-.header-action { background: #10362a; color: #fff9e9; border-radius: .35rem; padding: .42rem .85rem; font-weight: 700; }
 .page-banner { background: #10362a; color: #fff9e9; padding-block: clamp(2rem, 6vw, 4.5rem); }
 .page-banner h1, .portal-page.shell h1 { font-size: clamp(2.4rem, 6vw, 4.65rem); }
 .page-banner p { font-size: 1.2rem; max-width: 42rem; }

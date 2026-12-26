@@ -15,7 +15,6 @@ export function SiteHeader({ path, school }: { path: string; school: string }) {
         {headerLinks.map(([href, label]) =>
           <a key={href} href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
       </nav>
-      <a className="header-action" href="/registration" aria-current={path === '/registration' ? 'page' : undefined}>রেজিস্ট্রেশন করুন</a>
     </div>
   </header>
 }
