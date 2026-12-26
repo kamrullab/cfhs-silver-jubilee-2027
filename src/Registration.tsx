@@ -72,12 +72,13 @@ function RegistrationFeeDialog({ entries }: { entries: [string, string][] }) {
 function ShirtChoices({ label, name, sizes, value, onChange }: {
   label: string; name: string; sizes: string[]; value: string; onChange: (size: string) => void
 }) {
+  if (!sizes.length) return null
   return <fieldset className="registration-shirt">
     <legend>{label}</legend>
     <div className="registration-shirt-options">
-      {['', ...sizes].map(size => <label key={size}>
-        <input type="radio" name={name} value={size} checked={value === size} onChange={() => onChange(size)} />
-        <span>{size || 'টি-শার্ট নেব না'}</span>
+      {sizes.map(size => <label key={size}>
+        <input type="radio" name={name} value={size} required checked={value === size} onChange={() => onChange(size)} />
+        <span>{size}</span>
       </label>)}
     </div>
   </fieldset>
@@ -107,7 +108,9 @@ export function Registration() {
     full_name: '', mobile_e164: '', email: '', mailing_address: '', category: '',
     passing_year: '', class_name: '', occupation: '', shirt_size: '',
   })
-  const [guests, setGuests] = useState<Guest[]>([])
+  const [guestCount, setGuestCount] = useState('')
+  const [guestDrafts, setGuestDrafts] = useState<Guest[]>([])
+  const guests = guestDrafts.slice(0, Math.max(0, Number(guestCount)))
   const [amounts, setAmounts] = useState<Partial<Record<number, string>>>({})
   const [methodCode, setMethodCode] = useState('')
   const [sender, setSender] = useState('')
@@ -201,7 +204,19 @@ export function Registration() {
   }
 
   function updateGuest(key: string, name: keyof Omit<Guest, 'key'>, value: string) {
-    setGuests(previous => previous.map(guest => guest.key === key ? { ...guest, [name]: value } : guest))
+    setGuestDrafts(previous => previous.map(guest => guest.key === key ? { ...guest, [name]: value } : guest))
+  }
+
+  function updateGuestCount(value: string) {
+    setGuestCount(value)
+    const count = Math.min(25, Math.max(0, Math.floor(Number(value))))
+    setGuestDrafts(previous => {
+      const missing = count - previous.length
+      if (missing <= 0 || !Number.isFinite(missing)) return previous
+      return [...previous, ...Array.from({ length: missing }, () => ({
+        key: crypto.randomUUID(), full_name: '', relationship: '', age: '', shirt_size: '',
+      }))]
+    })
   }
 
   const contributions = options?.contributions.flatMap(option => {
@@ -346,7 +361,7 @@ export function Registration() {
             <Field label="ঠিকানা"><input id="registration-address" name="street-address" autoComplete="street-address" placeholder="Street address" maxLength={500} required value={person.mailing_address} onChange={e => update('mailing_address', e.target.value)} /></Field>
             <Field label="রেজিস্ট্রেশনের ধরন"><select required value={person.category} onChange={e => {
               setPerson(previous => ({ ...previous, category: e.target.value, passing_year: '', class_name: '', shirt_size: '' }))
-              setGuests(previous => previous.map(guest => ({ ...guest, shirt_size: '' })))
+              setGuestDrafts(previous => previous.map(guest => ({ ...guest, shirt_size: '' })))
             }}><option value="">রেজিস্ট্রেশনের ধরন নির্বাচন করুন</option>
               {options.pricing.map(item => <option key={item.category} value={item.category}>{categories[item.category]}</option>)}
             </select></Field>
@@ -360,6 +375,11 @@ export function Registration() {
           {step === 1 && <>
             <ShirtChoices label="আপনার টি-শার্টের মাপ বেছে নিন" name="participant-shirt" sizes={price?.available_sizes ?? []}
               value={person.shirt_size} onChange={size => update('shirt_size', size)} />
+            <Field label="অতিথির সংখ্যা">
+              <input className="registration-guest-count" type="number" inputMode="numeric" min="0" max="25" step="1"
+                placeholder="0" value={guestCount} onChange={e => updateGuestCount(e.target.value)} />
+              <small>অতিথি থাকলে সংখ্যা লিখুন। সর্বোচ্চ ২৫ জন।</small>
+            </Field>
             {guests.map((guest, index) => <fieldset key={guest.key} className="notice form-grid">
               <legend>অতিথি {new Intl.NumberFormat('bn-BD').format(index + 1)}</legend>
               <Field label="অতিথির নাম"><input required maxLength={160} placeholder="Guest name" value={guest.full_name} onChange={e => updateGuest(guest.key, 'full_name', e.target.value)} /></Field>
@@ -367,11 +387,7 @@ export function Registration() {
               <Field label="বয়স (ঐচ্ছিক)"><input type="number" min={0} max={130} placeholder="Age" value={guest.age} onChange={e => updateGuest(guest.key, 'age', e.target.value)} /></Field>
               <ShirtChoices label="অতিথির টি-শার্টের মাপ" name={`guest-shirt-${guest.key}`} sizes={price?.available_sizes ?? []}
                 value={guest.shirt_size} onChange={size => updateGuest(guest.key, 'shirt_size', size)} />
-              <button type="button" className="form-link" onClick={() => setGuests(guests.filter(item => item.key !== guest.key))}>অতিথি সরান</button>
             </fieldset>)}
-            <button type="button" className="form-link" disabled={guests.length >= 25} onClick={() => setGuests([
-              ...guests, { key: crypto.randomUUID(), full_name: '', relationship: '', age: '', shirt_size: '' },
-            ])}>অতিরিক্ত অতিথি যুক্ত করুন</button>
           </>}
           {step === 2 && <div className="registration-donations">
             {!options.contributions.length && <p>ঐচ্ছিক অনুদানের কোনো খাত এখন চালু নেই।</p>}
@@ -404,7 +420,7 @@ export function Registration() {
           {price && <dl className="registration-fee-summary form-total" aria-live="polite">
             {step > 0 && <>
               <div><dt>নিজের রেজিস্ট্রেশন</dt><dd>{taka.format(ownFee / 100)}</dd></div>
-              {guestFee > 0 && <div><dt>অতিথির ফি</dt><dd>{taka.format(guestFee / 100)}</dd></div>}
+              {guests.length > 0 && <div><dt>অতিথির ফি ({guests.length.toLocaleString('bn-BD')} জন)</dt><dd>{taka.format(guestFee / 100)}</dd></div>}
               {shirtFee > 0 && <div><dt>টি-শার্ট</dt><dd>{taka.format(shirtFee / 100)}</dd></div>}
               {extraFee > 0 && <div><dt>অতিরিক্ত অবদান</dt><dd>{taka.format(extraFee / 100)}</dd></div>}
             </>}
