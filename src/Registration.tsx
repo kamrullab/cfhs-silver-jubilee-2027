@@ -4,15 +4,11 @@ import { RegistrationSuccess } from './RegistrationSuccess'
 import type { CardSnapshot } from './CardPreview'
 import { PublicPageFrame } from './PublicPageFrame'
 import { publicPreview } from './publicPreview'
-import { JubileeFees, registrationDeadline } from './JubileeDetails'
+import { JubileeFees, registrationDeadline, registrationCategories as categories } from './JubileeDetails'
 import { asciiDigits } from './formInput'
 import { PaymentMethods } from './PaymentMethods'
 import type { PaymentMethod } from './PaymentMethods'
 
-const categories: Record<string, string> = {
-  alumni: 'প্রাক্তন শিক্ষার্থী', student: 'বর্তমান শিক্ষার্থী', teacher: 'শিক্ষক',
-  former_teacher: 'প্রাক্তন শিক্ষক', guest: 'অতিথি', other: 'অন্যান্য',
-}
 const steps = ['ব্যক্তিগত তথ্য', 'অতিথি ও টি-শার্ট', 'অনুদান ও ফি', 'পেমেন্ট']
 const stepHints = [
   'নিজের তথ্য, রেজিস্ট্রেশনের ধরন ও অতিথির সংখ্যা দিন।',
@@ -124,6 +120,7 @@ export function Registration() {
   const [busy, setBusy] = useState(false)
   const [id, setId] = useState('')
   const [card, setCard] = useState<CardSnapshot>()
+  const [accessLink, setAccessLink] = useState<string>()
   const [submissionKey] = useState(() => crypto.randomUUID())
   const price = options?.pricing.find(item => item.category === person.category)
   const dirty = Boolean(person.full_name || person.mobile_e164 || person.email || step > 0)
@@ -301,11 +298,12 @@ export function Registration() {
     }))
     try {
       const response = await fetch('/api/registration/submit', { method: 'POST', body: form })
-      const result = await response.json() as { registrationId?: string; message?: string; card?: CardSnapshot }
+      const result = await response.json() as { registrationId?: string; message?: string; card?: CardSnapshot; accessLink?: string }
       if (!response.ok || !result.registrationId) {
         setError(result.message ?? 'রেজিস্ট্রেশন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।')
       } else {
         setCard(result.card ? { ...result.card, category: categories[result.card.category] ?? 'অন্যান্য' } : undefined)
+        setAccessLink(result.accessLink)
         setId(result.registrationId)
         window.history.replaceState(null, '', '/registration/success')
         window.scrollTo(0, 0)
@@ -319,7 +317,7 @@ export function Registration() {
     }
   }
 
-  if (id) return <RegistrationSuccess id={id} card={card} />
+  if (id) return <RegistrationSuccess id={id} card={card} accessLink={accessLink} />
   const hasForm = Boolean(options?.pricing.length && options?.paymentMethods.length)
   return <PublicPageFrame registration title="রজতজয়ন্তী রেজিস্ট্রেশন"
     intro={`রেজিস্ট্রেশন চলছে। শেষ হবে ${registrationDeadline}।`}>

@@ -27,11 +27,11 @@ async function readPhone(request: Request) {
   finally { reader.releaseLock() }
 }
 
-async function limitBucket(request: Request, secret: string) {
+export async function limitBucket(request: Request, secret: string, scope = 'phone-search') {
   const encoder = new TextEncoder()
   const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
   const ip = request.headers.get('CF-Connecting-IP') ?? 'default'
-  const digest = await crypto.subtle.sign('HMAC', key, encoder.encode(`phone-search:${ip}`))
+  const digest = await crypto.subtle.sign('HMAC', key, encoder.encode(`${scope}:${ip}`))
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
 }
 

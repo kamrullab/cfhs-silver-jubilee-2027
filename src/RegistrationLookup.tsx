@@ -68,7 +68,12 @@ export function RegistrationLookup() {
         {results && <div className="lookup-outcome" data-empty={results.length === 0} role="status">
           <h2>{results.length ? `${bn.format(results.length)}টি রেজিস্ট্রেশন পাওয়া গেছে` : 'এই নম্বরে কোনো রেজিস্ট্রেশন পাওয়া যায়নি'}</h2>
           {results.length > 0 ? <ol className="lookup-summary-list">{results.map((match, index) =>
-            <li key={index}><span>রেজিস্ট্রেশন {bn.format(index + 1)}</span><strong><bdi>{match.reference}</bdi></strong></li>)}</ol>
+            <li key={index}>
+              <a href={`/my-registration/details?serial=${encodeURIComponent(match.reference.slice(-3))}`}
+                onClick={() => { try { sessionStorage.setItem('cfhs-lookup-phone', phone) } catch { /* Manual entry remains available. */ } }}>
+                <span>বিস্তারিত দেখুন</span><strong><bdi>{match.reference}</bdi> <span aria-hidden="true">→</span></strong>
+              </a>
+            </li>)}</ol>
             : <p>রেজিস্ট্রেশনের সময় দেওয়া নম্বরটি মিলিয়ে আবার চেষ্টা করুন।</p>}
         </div>}
       </section>

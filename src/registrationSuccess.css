@@ -11,6 +11,7 @@
 .success-id bdi { color: var(--jubilee-forest); font-size: 1.07rem; font-variant-numeric: tabular-nums; }
 .success-payment-note { margin-top: .35rem; color: #695767; font-size: .85rem; }
 .success-details dt { color: #694b64; font-size: .9rem; }
+.private-registration-details { margin-top: .55rem; }
 .success-details dd { font-weight: 700; color: var(--school-plum); }
 .success-details dd[data-status="verified"] { color: var(--jubilee-forest); }
 .success-details dd[data-status="rejected"] { color: #952c38; }

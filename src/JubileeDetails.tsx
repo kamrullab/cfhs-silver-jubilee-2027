@@ -3,6 +3,11 @@ export const eventDays = '৩০ ও ৩১ জানুয়ারি ২০২�
 export const firstEventDayStart = '2027-01-30T00:00:00+06:00'
 export const eventVenue = 'চর ফকিরা উচ্চ বিদ্যালয় মাঠ'
 
+export const registrationCategories: Record<string, string> = {
+  alumni: 'প্রাক্তন শিক্ষার্থী', student: 'বর্তমান শিক্ষার্থী', teacher: 'শিক্ষক',
+  former_teacher: 'প্রাক্তন শিক্ষক', guest: 'অতিথি', other: 'অন্যান্য',
+}
+
 const fees: [string, string][] = [
   ['প্রাক্তন ছাত্রছাত্রী', '১,০০০ টাকা'],
   ['মেহমান', '১,০০০ টাকা'],

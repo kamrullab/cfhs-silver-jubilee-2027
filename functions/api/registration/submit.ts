@@ -184,9 +184,14 @@ export async function onRequestPost({ request, env, waitUntil }: {
     waitUntil(processConfirmationJob(env, submissionKey, card ?? undefined).catch(() => {
       console.error('Registration confirmation queue could not be processed')
     }))
-    return json({ registrationId, card }, 200)
+    const accessLink = env.CARD_DOWNLOAD_SECRET && env.CARD_DOWNLOAD_SECRET.length >= 32
+      ? await createCardDownloadUrl(new URL(request.url), registrationId, env.CARD_DOWNLOAD_SECRET, 'details')
+        .then(url => url.pathname + url.hash).catch(() => undefined)
+      : undefined
+    return json({ registrationId, card, accessLink }, 200)
   } catch (error) {
     if (error instanceof SubmissionError) return json({ message: error.message }, error.status)
     return json({ message: 'রেজিস্ট্রেশন জমা দেওয়া যায়নি। একই ফর্ম থেকে আবার চেষ্টা করুন।' }, 503)
   }
 }
+import { createCardDownloadUrl } from '../../_lib/cardDownloadToken'

@@ -4,6 +4,7 @@ import type { PublicPageTone } from './PublicPageFrame'
 import { SchedulePage } from './SchedulePage'
 import { AboutPage } from './AboutPage'
 import { RegistrationSuccess } from './RegistrationSuccess'
+import { RegistrationDetails } from './RegistrationDetails'
 import './contact.css'
 
 type PublicPage = { title: string; intro: string; empty?: string; links?: [string, string][]; tone?: PublicPageTone }
@@ -55,6 +56,7 @@ export function publicPageTitle(path: string) {
   const serviceTitles: Record<string, string> = {
     '/registration': 'রজতজয়ন্তী রেজিস্ট্রেশন',
     '/my-registration': 'আমার রেজিস্ট্রেশন',
+    '/my-registration/details': 'রেজিস্ট্রেশনের বিস্তারিত',
     '/admin': 'অ্যাডমিন প্যানেল',
     '/qr-enty': 'QR চেক-ইন',
     '/schedule': 'অনুষ্ঠানের সময়সূচি',
@@ -68,6 +70,7 @@ export function PortalPage({ path }: { path: string }) {
   if (path === '/schedule') return <SchedulePage />
   if (path === '/about') return <AboutPage />
   if (path === '/registration/success') return <RegistrationSuccess />
+  if (path === '/my-registration/details') return <RegistrationDetails />
   const page = pages[path]
   const section = path.slice(1)
   if (!page) return <PublicPageFrame title="পৃষ্ঠাটি পাওয়া যায়নি" intro="মেনু থেকে অন্য পৃষ্ঠা বেছে নিন।">
