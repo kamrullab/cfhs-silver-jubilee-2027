@@ -19,6 +19,8 @@
 }
 .contact-card:nth-child(2) { background: linear-gradient(155deg, #fff, #edf6ef); }
 .contact-number { color: var(--school-plum); font-size: clamp(1.3rem, 4vw, 1.7rem); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.contact-number { display: inline-flex; align-items: center; gap: .45rem; }
+.contact-number span { display: grid; place-items: center; flex: none; width: 1.55rem; aspect-ratio: 1; border-radius: 50%; background: var(--school-lilac); font-size: .85rem; }
 .contact-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
 .contact-actions a { padding: .4rem .65rem; border: 1px solid #b8d4bf; border-radius: .45rem; background: #fff; color: var(--jubilee-forest); font-weight: 700; }
 .contact-actions a:first-child { border-color: var(--jubilee-forest); background: var(--jubilee-forest); color: #fff; }

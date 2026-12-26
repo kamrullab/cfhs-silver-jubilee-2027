@@ -81,7 +81,9 @@ export function PortalPage({ path }: { path: string }) {
           {['01816236936', '01830869064'].map((phone, index) => {
             const international = `880${phone.slice(1)}`
             return <article className="contact-card" key={phone} aria-label={phone}>
-              <a className="contact-number" href={`tel:+${international}`}><bdi dir="ltr">{phone}</bdi></a>
+              <a className="contact-number" href={`tel:+${international}`}>
+                <span aria-hidden="true">☎</span><bdi dir="ltr">{phone}</bdi>
+              </a>
               <div className="contact-actions">
                 <a href={`tel:+${international}`}>ফোন করুন</a>
                 {index === 1 && <a href={`https://wa.me/${international}`}>WhatsApp</a>}
