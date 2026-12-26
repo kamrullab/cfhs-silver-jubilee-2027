@@ -21,7 +21,7 @@ export async function onRequestGet({ request, env }: Context) {
       return response.json()
     }
     const [settings, items, pricing] = await Promise.all([
-      select('/rest/v1/event_settings?select=event_at,registration_open&id=eq.1'),
+      select('/rest/v1/event_settings?select=event_at,registration_open,registration_closes_at&id=eq.1'),
       section === 'batches'
         ? select('/rest/v1/rpc/portal_batch_summary')
         : select(`/rest/v1/portal_content?section=eq.${section}&published=eq.true&select=id,title,description,image_url,starts_at,content_key,phone,whatsapp&order=sort_order.asc,id.asc&limit=100`),
@@ -29,7 +29,9 @@ export async function onRequestGet({ request, env }: Context) {
         ? select('/rest/v1/pricing_settings?select=category,registration_fee_minor&active=eq.true&order=category.asc')
         : [],
     ])
-    return Response.json({ settings: settings[0] ?? null, items, pricing }, {
+    const event = settings[0] ?? null
+    if (event?.registration_closes_at && Date.now() >= Date.parse(event.registration_closes_at)) event.registration_open = false
+    return Response.json({ settings: event, items, pricing }, {
       headers: { 'Cache-Control': 'no-store' },
     })
   } catch {

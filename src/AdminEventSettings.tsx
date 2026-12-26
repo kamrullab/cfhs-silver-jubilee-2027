@@ -1,21 +1,22 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
+import { useDeadlinePassed } from './registrationDeadline'
 import type { AdminSession } from './AdminPayments'
 
 type Pricing = { category: string; active: boolean; registration_fee_minor: number; guest_fee_minor: number; shirt_fee_minor: number; available_sizes: string[] }
 type Method = { code: string; active: boolean; instructions_bn: string; destination: Record<string, string> | null }
 type Contribution = { id: number; label_bn: string; fixed_amount_minor: number | null; active: boolean }
 type Config = {
-  event: { event_at: string | null; registration_open: boolean; config_version: number }
+  event: { event_at: string | null; registration_open: boolean; registration_closes_at: string | null; config_version: number }
   pricing: Pricing[]; methods: Method[]; contributions: Contribution[]
 }
-type Section = 'event' | 'pricing' | 'method' | 'contribution'
+export type EventSection = 'event' | 'pricing' | 'method' | 'contribution'
 const categories = {
   alumni: 'প্রাক্তন শিক্ষার্থী', student: 'বর্তমান শিক্ষার্থী', teacher: 'শিক্ষক',
   former_teacher: 'প্রাক্তন শিক্ষক', guest: 'অতিথি', other: 'অন্যান্য',
 }
 const methods = { bkash: 'বিকাশ', nagad: 'নগদ', rocket: 'রকেট', bank: 'ব্যাংক ট্রান্সফার' }
-const sections: [Section, string][] = [
+export const eventSections: [EventSection, string][] = [
   ['event','তারিখ ও রেজিস্ট্রেশন'], ['pricing','রেজিস্ট্রেশন ফি ও টি-শার্ট'],
   ['method','পেমেন্ট মাধ্যম'], ['contribution','অনুদান ও অবদান'],
 ]
@@ -41,9 +42,10 @@ function Fee({ name, title, amount, optional }: { name: string; title: string; a
   </Field>
 }
 
-export function AdminEventSettings({ session }: { session: AdminSession }) {
+export function AdminEventSettings({ session, initialSection }: { session: AdminSession; initialSection?: EventSection }) {
   const [config, setConfig] = useState<Config>()
-  const [section, setSection] = useState<Section>(() => session.role === 'finance_admin' ? 'pricing' : 'event')
+  const [section, setSection] = useState<EventSection>(() => initialSection ?? (session.role === 'finance_admin' ? 'pricing' : 'event'))
+  const deadlinePassed = useDeadlinePassed(config?.event.registration_closes_at)
   const [category, setCategory] = useState('alumni')
   const [methodCode, setMethodCode] = useState('bkash')
   const [contributionId, setContributionId] = useState('')
@@ -54,7 +56,7 @@ export function AdminEventSettings({ session }: { session: AdminSession }) {
   const [feedback, setFeedback] = useState<{ text: string; error: boolean }>()
   const canEditEvent = session.role === 'super_admin' || session.role === 'event_manager'
   const canEditFinance = session.role === 'super_admin' || session.role === 'finance_admin'
-  const allowed = sections.filter(([key]) => key === 'event' ? canEditEvent : canEditFinance)
+  const allowed = eventSections.filter(([key]) => key === 'event' ? canEditEvent : canEditFinance)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -84,10 +86,15 @@ export function AdminEventSettings({ session }: { session: AdminSession }) {
         && !window.confirm(active ? 'জনসাধারণের জন্য রেজিস্ট্রেশন খুলবেন?' : 'নতুন রেজিস্ট্রেশন বন্ধ করবেন?')) return
       const input = text(form, 'event_at')
       const parsed = input ? new Date(`${input}:00+06:00`) : null
-      if (parsed && !Number.isFinite(parsed.valueOf())) {
+      const deadlineInput = text(form, 'registration_closes_at')
+      const previous = config.event.registration_closes_at
+      const previousInput = previous ? dhaka.format(new Date(previous)).replace(' ', 'T') : ''
+      const deadline = deadlineInput ? new Date(deadlineInput + ':00+06:00') : null
+      if ((parsed && !Number.isFinite(parsed.valueOf())) || (deadline && !Number.isFinite(deadline.valueOf()))) {
         setFeedback({ text: 'তারিখ ও সময় সঠিকভাবে দিন।', error: true }); return
       }
-      values = { active, event_at: parsed?.toISOString() ?? null }
+      values = { active, event_at: parsed?.toISOString() ?? null,
+        registration_closes_at: deadlineInput === previousInput ? undefined : deadline?.toISOString() ?? null }
     } else if (section === 'pricing') {
       const fees = ['registration_fee_minor','guest_fee_minor','shirt_fee_minor']
       values = { active, category, available_sizes: form.getAll('size'),
@@ -133,7 +140,7 @@ export function AdminEventSettings({ session }: { session: AdminSession }) {
     {loading ? <p role="status">সেটিংস লোড হচ্ছে…</p> : loadError || !config
       ? <p className="form-error" role="alert">{loadError || 'সেটিংস পাওয়া যায়নি।'}</p>
       : <>
-        <p>রেজিস্ট্রেশন এখন <strong>{config.event.registration_open ? 'খোলা' : 'বন্ধ'}</strong>।</p>
+        <p>রেজিস্ট্রেশন এখন <strong>{config.event.registration_open && !deadlinePassed ? 'খোলা' : 'বন্ধ'}</strong>।</p>
         {section === 'pricing' && <Field title="রেজিস্ট্রেশনের ধরন">
           <select value={category} disabled={busy} onChange={event => { setCategory(event.target.value); setFeedback(undefined) }}>
             {Object.entries(categories).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
@@ -160,6 +167,11 @@ export function AdminEventSettings({ session }: { session: AdminSession }) {
                   defaultValue={config.event.event_at ? dhaka.format(new Date(config.event.event_at)).replace(' ', 'T') : ''} />
               </Field>
               <p>তারিখ ঠিক না হলে খালি রাখুন। তারিখ প্রকাশিত হলে হোমপেজে কাউন্টডাউন দেখা যাবে।</p>
+              <Field title="রেজিস্ট্রেশনের শেষ তারিখ ও সময় (বাংলাদেশ সময়)">
+                <input type="datetime-local" name="registration_closes_at" min="1900-01-01T00:00" max="2200-12-31T23:59"
+                  defaultValue={config.event.registration_closes_at ? dhaka.format(new Date(config.event.registration_closes_at)).replace(' ', 'T') : ''} />
+              </Field>
+              <p>সেট করা সময়ে রেজিস্ট্রেশন স্বয়ংক্রিয়ভাবে বন্ধ হবে। সময়সীমা তুলে দিতে ঘরটি খালি করুন।</p>
               <label><input name="active" type="checkbox" defaultChecked={config.event.registration_open} /> জনসাধারণের জন্য রেজিস্ট্রেশন খোলা রাখুন</label>
             </>}
             {section === 'pricing' && <>

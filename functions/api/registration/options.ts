@@ -29,10 +29,11 @@ export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
   }
 
   try {
-    const [settings] = await select<Array<{ registration_open: boolean }>>(
-      config, 'event_settings', 'select=registration_open&id=eq.1',
+    const [settings] = await select<Array<{ registration_open: boolean; registration_closes_at: string | null }>>(
+      config, 'event_settings', 'select=registration_open,registration_closes_at&id=eq.1',
     )
-    if (!settings?.registration_open) return json({ open: false })
+    const deadline = settings?.registration_closes_at ?? null
+    if (!settings?.registration_open || (deadline && Date.now() >= Date.parse(deadline))) return json({ open: false, deadline })
 
     const [batches, pricing, paymentMethods, contributions] = await Promise.all([
       select(config, 'batches', 'select=id,passing_year&active=eq.true&order=passing_year.desc'),
@@ -41,7 +42,8 @@ export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
       select(config, 'contribution_options', 'select=id,label_bn,fixed_amount_minor&active=eq.true&order=id.asc'),
     ])
 
-    return json({ open: true, batches, pricing, paymentMethods, contributions })
+    if (deadline && Date.now() >= Date.parse(deadline)) return json({ open: false, deadline })
+    return json({ open: true, deadline, batches, pricing, paymentMethods, contributions })
   } catch {
     return json({ message: 'রেজিস্ট্রেশনের তথ্য এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।' }, 503)
   }

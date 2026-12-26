@@ -10,6 +10,11 @@ function minor(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 10_000_000
 }
 
+function validTime(value: unknown): value is string | null {
+  return value === null || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)
+    && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value && value >= '1900' && value < '2201')
+}
+
 export function validateEventConfig(data: unknown) {
   if (!record(data) || typeof data.version !== 'number' || !Number.isInteger(data.version)
     || data.version < 0 || data.version > 2147483647
@@ -18,9 +23,9 @@ export function validateEventConfig(data: unknown) {
   const { active } = values
   if (section === 'event') {
     const time = values.event_at
-    if (time !== null && (typeof time !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(time)
-      || !Number.isFinite(Date.parse(time)) || new Date(time).toISOString() !== time || time < '1900' || time >= '2201')) return null
-    return { section, version, values: { active, event_at: time } }
+    const deadline = values.registration_closes_at
+    if (!validTime(time) || (deadline !== undefined && !validTime(deadline))) return null
+    return { section, version, values: { active, event_at: time, registration_closes_at: deadline } }
   }
   if (section === 'pricing') {
     const { category, registration_fee_minor, guest_fee_minor, shirt_fee_minor, available_sizes } = values

@@ -4,6 +4,7 @@ import { RegistrationSuccess } from './RegistrationSuccess'
 import type { CardSnapshot } from './CardPreview'
 import { PublicPageFrame } from './PublicPageFrame'
 import { publicPreview } from './publicPreview'
+import { formatRegistrationDeadline } from './registrationDeadline'
 import { useHomeContent } from './PortalContent'
 import { JubileeFees, registrationCategories as categories } from './JubileeDetails'
 import { asciiDigits } from './formInput'
@@ -86,7 +87,7 @@ function Field({ label, children, required = false }: { label: string; children:
 }
 
 export function Registration() {
-  const { fields } = useHomeContent()
+  const { open, deadline, deadlinePassed } = useHomeContent()
   const [options, setOptions] = useState<Options>()
   const [availability, setAvailability] = useState<'loading' | 'closed' | 'unavailable' | 'setup_pending'>('loading')
   const [previewDone, setPreviewDone] = useState(false)
@@ -135,25 +136,35 @@ export function Registration() {
       }).catch(() => { if (!controller.signal.aborted) setAvailability('unavailable') })
       return () => controller.abort()
     }
-    fetch('/api/registration/options', { signal: controller.signal })
-      .then(async response => {
-        if (!response.ok) {
-          const issue = await response.json().catch(() => null) as { code?: string } | null
-          if (issue?.code === 'setup_pending') return { setupPending: true } as const
-          throw new Error()
-        }
-        return await response.json() as Options | { open: false }
-      })
-      .then(data => {
+    let pending = false
+    const refresh = async () => {
+      if (pending || document.hidden) return
+      pending = true
+      try {
+        const response = await fetch('/api/registration/options', { signal: controller.signal, cache: 'no-store' })
+        const data = await response.json()
         if (controller.signal.aborted) return
-        if ('setupPending' in data) setAvailability('setup_pending')
-        else if (data.open) setOptions(data)
-        else setAvailability('closed')
-      })
-      .catch(() => {
+        if (data.code === 'setup_pending') setAvailability('setup_pending')
+        else if (!response.ok) throw new Error()
+        else if (data.open) {
+          setOptions(data as Options)
+          setAvailability('loading')
+        } else {
+          setOptions(undefined)
+          setAvailability('closed')
+        }
+      } catch {
         if (!controller.signal.aborted) setAvailability('unavailable')
-      })
-    return () => controller.abort()
+      } finally { pending = false }
+    }
+    void refresh()
+    const timer = window.setInterval(refresh, 15_000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      controller.abort()
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
   }, [optionsAttempt, previewMode])
 
   useEffect(() => {
@@ -318,13 +329,16 @@ export function Registration() {
   }
 
   if (id) return <RegistrationSuccess id={id} card={card} />
-  const hasForm = Boolean(options?.pricing.length && options?.paymentMethods.length)
+  const closed = !preview && (open === false || availability === 'closed')
+  const hasForm = !closed && Boolean(options?.pricing.length && options?.paymentMethods.length)
   return <PublicPageFrame registration title="রজতজয়ন্তী রেজিস্ট্রেশন"
-    intro={fields.deadline ? `রেজিস্ট্রেশন চলছে। শেষ হবে ${fields.deadline.title}।` : 'রেজিস্ট্রেশন চলছে।'}>
+    intro={closed ? 'অনলাইন রেজিস্ট্রেশন বন্ধ।' : deadline && (options || open)
+      ? 'রেজিস্ট্রেশন চলছে। শেষ হবে ' + formatRegistrationDeadline(deadline) + ' (বাংলাদেশ সময়)।'
+      : options ? 'রেজিস্ট্রেশন চলছে।' : ''}>
     {hasForm && options && <RegistrationFeeDialog entries={options.pricing.map(price => [
       categories[price.category], taka.format(price.registration_fee_minor / 100),
     ])} />}
-    {!options && availability === 'loading' ? <p className="sr-only" role="status">রেজিস্ট্রেশনের তথ্য আনা হচ্ছে…</p> :
+    {!closed && !options && availability === 'loading' ? <p className="sr-only" role="status">রেজিস্ট্রেশনের তথ্য আনা হচ্ছে…</p> :
     <div className={hasForm && !previewDone ? 'registration-layout' : 'registration-layout registration-layout-stacked'}>
     <div className="registration-main">
     {preview && <p className="notice preview-notice" role="status">পরীক্ষামূলক ফর্ম। ব্যাচ ও ফি শুধু উদাহরণ। কোনো তথ্য সার্ভারে জমা হবে না।</p>}
@@ -332,11 +346,11 @@ export function Registration() {
       <h2>ফর্মের পরীক্ষামূলক ধাপ শেষ</h2>
       <p>লাইভ রেজিস্ট্রেশন জমা হয়নি।</p>
       <button className="button" type="button" onClick={() => { setPreviewDone(false); setStep(0) }}>প্রথম ধাপে ফিরুন</button>
-    </section> : !options ? <section className="notice registration-state" role="status">
+    </section> : closed || !options ? <section className="notice registration-state" role="status">
       <h2>{availability === 'closed'
         ? 'অনলাইন ফর্ম এখনো চালু হয়নি' : availability === 'setup_pending' ? 'অনলাইন রেজিস্ট্রেশন এখনো চালু হয়নি' : 'রেজিস্ট্রেশনের তথ্য পাওয়া যাচ্ছে না'}</h2>
         <p>{availability === 'setup_pending' ? 'আয়োজকেরা রেজিস্ট্রেশন খুললে ফি, ব্যাচ ও পেমেন্টের নির্দেশনা এখানে দেখা যাবে। আপাতত কোনো টাকা পাঠাবেন না।'
-          : availability === 'closed' ? 'রেজিস্ট্রেশন চলছে। অনলাইনে ফর্ম জমা দেওয়ার সুবিধা এখনো চালু হয়নি। রেজিস্ট্রেশনের জন্য আয়োজকদের সঙ্গে যোগাযোগ করুন।'
+          : closed ? (deadlinePassed ? 'রেজিস্ট্রেশনের নির্ধারিত সময় শেষ হয়েছে।' : 'রেজিস্ট্রেশনের বিষয়ে আয়োজকদের সঙ্গে যোগাযোগ করুন।')
           : 'রেজিস্ট্রেশন সেবায় সাময়িক সমস্যা হচ্ছে। পরে আবার চেষ্টা করুন।'}</p>
         {availability === 'unavailable' && <button className="button" type="button" onClick={() => {
           setAvailability('loading')

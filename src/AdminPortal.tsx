@@ -11,8 +11,8 @@ const dhaka = new Intl.DateTimeFormat('sv-SE', {
 })
 const publicPath: Partial<Record<PortalSection, string>> = { home: '/', inclusions: '/', announcements: '/' }
 
-export function AdminPortal({ session }: { session: AdminSession }) {
-  const [section, setSection] = useState<PortalSection>('home')
+export function AdminPortal({ session, initialSection = 'home' }: { session: AdminSession; initialSection?: PortalSection }) {
+  const [section, setSection] = useState<PortalSection>(initialSection)
   const [editing, setEditing] = useState<EditablePortalItem | 'new'>()
   const [result, setResult] = useState<{ items: EditablePortalItem[]; hasMore: boolean }>()
   const [page, setPage] = useState(0)
@@ -36,7 +36,7 @@ export function AdminPortal({ session }: { session: AdminSession }) {
     }).then(response => {
       if (!response.ok) throw new Error()
       return response.json()
-    }).then(data => { if (!controller.signal.aborted) setResult(data) }).catch(() => {
+    }).then(data => { if (!controller.signal.aborted) setResult({ ...data, items: data.items.filter((item: EditablePortalItem) => item.content_key !== 'deadline') }) }).catch(() => {
       if (!controller.signal.aborted) setFeedback({ text: 'তালিকা এখন পাওয়া যাচ্ছে না।', error: true })
     })
     return () => controller.abort()
@@ -98,7 +98,7 @@ export function AdminPortal({ session }: { session: AdminSession }) {
       <fieldset className="admin-panel" disabled={busy}>
         {section === 'home' && <label className="form-field">হোমপেজের অংশ<select name="key" required value={homeKey} onChange={event => setHomeKey(event.target.value)}>
           <option value="">অংশ বাছুন</option>
-          {Object.entries(homeFields).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          {Object.entries(homeFields).filter(([key]) => key !== 'deadline').map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select></label>}
         <label className="form-field">শিরোনাম<input name="title" required maxLength={180} defaultValue={draft?.title} /></label>
         <label className="form-field">বিস্তারিত<textarea name="description" rows={4} maxLength={5000} defaultValue={draft?.description} /></label>

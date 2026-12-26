@@ -5,6 +5,7 @@ import { PortalPage, publicPageTitle } from './PortalPages'
 import { SiteHeader } from './SiteHeader'
 import { RegistrationLookup } from './RegistrationLookup'
 import { BatchSummary, ContentFeed, EventClock, PortalContacts, useHomeContent, useInclusions } from './PortalContent'
+import { formatRegistrationDeadline } from './registrationDeadline'
 import { publicPreview } from './publicPreview'
 import { JubileeFees, JubileeInclusions } from './JubileeDetails'
 import './styles.css'
@@ -25,7 +26,7 @@ const directory = [
   ] },
 ]
 
-function HomeUpdates({ fields, open: registration, eventAt, unavailable }: ReturnType<typeof useHomeContent>) {
+function HomeUpdates({ fields, open: registration, eventAt, deadline, unavailable }: ReturnType<typeof useHomeContent>) {
   const onlineStatus = publicPreview ? 'পরীক্ষার জন্য খোলা'
     : registration === true ? 'খোলা আছে'
     : registration === false ? 'বন্ধ আছে'
@@ -42,7 +43,7 @@ function HomeUpdates({ fields, open: registration, eventAt, unavailable }: Retur
       <div><dt>অনলাইন রেজিস্ট্রেশন</dt><dd className="online-registration-status" role="status">
         {onlineStatus && <span className={registration ? 'event-live-tag' : undefined}>{onlineStatus}</span>}
       </dd></div>
-      {fields.deadline && <div><dt>রেজিস্ট্রেশনের শেষ তারিখ</dt><dd>{fields.deadline.title}</dd></div>}
+      {deadline && <div><dt>রেজিস্ট্রেশনের শেষ তারিখ</dt><dd><time dateTime={deadline}>{formatRegistrationDeadline(deadline)}</time></dd></div>}
     </dl>
     <a className="event-schedule-link" href="/schedule">সময়সূচি দেখুন <span aria-hidden="true">→</span></a>
     {fields.welcome && <JubileeWelcome eventAt={eventAt} title={fields.welcome.title} dates={fields.dates?.title} venue={fields.venue?.title} />}

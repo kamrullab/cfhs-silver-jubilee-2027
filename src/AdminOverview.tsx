@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AdminLogin, AdminPayments } from './AdminPayments'
 import { useAdminSession } from './adminSession'
 import { AdminRegistrations } from './AdminRegistrations'
 import { AdminReports } from './AdminReports'
 import { AdminBatches } from './AdminBatches'
-import { AdminEventSettings } from './AdminEventSettings'
+import { AdminEventSettings, eventSections } from './AdminEventSettings'
+import { isPortalSection, portalSections } from './portalSections'
 import { AdminPortal } from './AdminPortal'
 import { AdminAttendance } from './AdminAttendance'
 import { GateCheckIn } from './GateCheckIn'
@@ -41,9 +42,27 @@ function WorkspaceBrand() {
 }
 
 export function AdminOverview({ gate = false }: { gate?: boolean }) {
-  const [active, setActive] = useState<Area>('reports')
+  const [route, setRoute] = useState(() => window.location.hash.slice(1))
+  const [areaKey, subpage] = route.split('/')
+  useEffect(() => {
+    const sync = () => setRoute(window.location.hash.slice(1))
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+  const navigate = (target: string) => {
+    window.history.pushState(null, '', '#' + target)
+    setRoute(target)
+  }
   const { session, setSession, error, signingOut, logout, retrySession } = useAdminSession()
   const [initialBatch, setInitialBatch] = useState<number>()
+
+  if (session === undefined) return <main id="main" className="workspace-signin">
+    <section className="workspace-session" aria-label="অ্যাডমিন সেশন">
+      <img src="/jubilee-logo.png" alt="" width="42" height="42" />
+      {error ? <><p role="alert">{error}</p><button className="button" onClick={retrySession}>আবার চেষ্টা করুন</button></>
+        : <p role="status">অ্যাডমিন প্যানেল খুলছে…</p>}
+    </section>
+  </main>
 
   if (!session) return <main id="main" className="workspace-signin">
     <div className="signin-layout">
@@ -54,20 +73,16 @@ export function AdminOverview({ gate = false }: { gate?: boolean }) {
       </div>
       <section className="signin-form-panel" aria-labelledby="signin-title">
         <h2 id="signin-title">অ্যাডমিন লগইন</h2>
-        {session === undefined
-          ? error
-            ? <><p role="alert">{error}</p><button className="button" onClick={retrySession}>আবার চেষ্টা করুন</button></>
-            : <p role="status">সেশন যাচাই হচ্ছে…</p>
-          : <AdminLogin onLogin={value => { setSession(value); setActive('reports') }} />}
+        <AdminLogin onLogin={setSession} />
       </section>
     </div>
   </main>
 
   const allowed = areas.filter(area => !area.roles || session.role === 'super_admin' || area.roles.includes(session.role))
-  const current = allowed.find(area => area.key === active) ?? allowed[0]
-  const openBatch = (id: number) => { setInitialBatch(id); setActive('registrations') }
+  const current = allowed.find(area => area.key === areaKey) ?? allowed[0]
+  const openBatch = (id: number) => { setInitialBatch(id); navigate('registrations') }
   const signOut = async () => {
-    if (await logout()) { setActive('reports'); setInitialBatch(undefined) }
+    if (await logout()) { navigate('reports'); setInitialBatch(undefined) }
   }
   if (gate) return <main id="main" className="workspace-admin gate-workspace">
     <div className="shell gate-shell">
@@ -80,13 +95,17 @@ export function AdminOverview({ gate = false }: { gate?: boolean }) {
         : <p role="alert">এই অ্যাকাউন্ট দিয়ে চেক-ইন করা যাবে না।</p>}
     </div>
   </main>
+  const eventLinks = eventSections.filter(([key]) => session.role === 'super_admin' ||
+    (key === 'event' ? session.role === 'event_manager' : session.role === 'finance_admin'))
+  const eventSection = eventLinks.find(([key]) => key === subpage)?.[0]
+  const portalSection = isPortalSection(subpage) ? subpage : undefined
   let content
   switch (current.key) {
     case 'registrations': content = <AdminRegistrations session={session} initialBatch={initialBatch} />; break
     case 'payments': content = <AdminPayments session={session} />; break
     case 'batches': content = <AdminBatches session={session} openBatch={openBatch} />; break
-    case 'event': content = <AdminEventSettings session={session} />; break
-    case 'portal': content = <AdminPortal session={session} />; break
+    case 'event': content = <AdminEventSettings key={eventSection} session={session} initialSection={eventSection} />; break
+    case 'portal': content = <AdminPortal key={portalSection} session={session} initialSection={portalSection} />; break
     case 'attendance': content = <AdminAttendance session={session} />; break
     default: content = <AdminReports session={session} openBatch={openBatch} />
   }
@@ -95,17 +114,28 @@ export function AdminOverview({ gate = false }: { gate?: boolean }) {
     <aside className="workspace-rail">
       <WorkspaceBrand />
       <nav aria-label="অ্যাডমিন নেভিগেশন" className="workspace-nav">
-        {allowed.map(area => <button type="button" key={area.key} aria-pressed={current.key === area.key}
-          onClick={() => { if (current.key !== area.key) setInitialBatch(undefined); setActive(area.key) }}>
-          <span className="workspace-nav-icon" aria-hidden="true">{sectionIcons[area.key]}</span>{area.name}
-        </button>)}
+        {allowed.map(area => <div className="workspace-nav-group" key={area.key}>
+          <button type="button" aria-pressed={current.key === area.key}
+            onClick={() => { if (current.key !== area.key) setInitialBatch(undefined); navigate(area.key) }}>
+            <span className="workspace-nav-icon" aria-hidden="true">{sectionIcons[area.key]}</span>{area.name}
+          </button>
+          {current.key === area.key && area.key === 'event' && <div className="workspace-subnav">
+            {eventLinks.map(([key, label]) => <a key={key} href={'#event/' + key} aria-current={(eventSection ?? eventLinks[0]?.[0]) === key ? 'page' : undefined}>{label}</a>)}
+          </div>}
+          {current.key === area.key && area.key === 'portal' && <div className="workspace-subnav">
+            {Object.entries(portalSections).map(([key, label]) => <a key={key} href={'#portal/' + key} aria-current={(portalSection ?? 'home') === key ? 'page' : undefined}>{label}</a>)}
+          </div>}
+        </div>)}
+        <div className="workspace-shortcuts">
+          {allowed.some(area => area.key === 'attendance') && <a href="/qr-enty">↗ প্রবেশ ডেস্ক</a>}
+          <a href="/" target="_blank" rel="noreferrer">↗ ওয়েবসাইট দেখুন</a>
+        </div>
       </nav>
     </aside>
     <div className="workspace-main">
       <header className="workspace-toolbar">
         <h1>{current.name}</h1>
         <div className="workspace-toolbar-actions">
-          {allowed.some(area => area.key === 'attendance') && <a href="/qr-enty">প্রবেশ ডেস্ক</a>}
           <span>{roleLabels[session.role] ?? 'অ্যাডমিন'}</span>
           <button type="button" onClick={signOut} disabled={signingOut}>লগআউট</button></div>
       </header>

@@ -4,9 +4,10 @@ import { publicPreview, publicPreviewData } from './publicPreview'
 import { asciiDigits } from './formInput'
 
 import type { PortalItem as Item } from './portalSections'
+import { useDeadlinePassed } from './registrationDeadline'
 import { registrationCategories } from './JubileeDetails'
 type Batch = { year: number; registrations: number; guests: number }
-type Settings = { event_at: string | null; registration_open: boolean }
+type Settings = { event_at: string | null; registration_open: boolean; registration_closes_at?: string | null }
 const bn = new Intl.NumberFormat('bn-BD', { useGrouping: false })
 const clock = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Dhaka' })
 
@@ -61,7 +62,9 @@ export function useHomeContent() {
   const fees = data?.pricing?.map(({ category, registration_fee_minor }): [string, string] => [
     registrationCategories[category] ?? category, taka.format(registration_fee_minor / 100) + ' টাকা',
   ])
-  return { fields, fees, eventAt: data?.settings?.event_at, open: data?.settings?.registration_open, unavailable, retry }
+  const deadline = data?.settings?.registration_closes_at
+  const deadlinePassed = useDeadlinePassed(deadline)
+  return { fields, fees, eventAt: data?.settings?.event_at, open: deadlinePassed ? false : data?.settings?.registration_open, deadline, deadlinePassed, unavailable, retry }
 }
 
 export function useInclusions() {

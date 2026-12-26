@@ -183,3 +183,32 @@
 .admin-portal-status { border-radius: 1rem; padding: .15rem .6rem; background: #f3e7f3; }
 .admin-portal-status[data-published="true"] { background: #e5f3e9; color: #125336; }
 .admin-portal-delete { color: #952440; }
+
+.workspace-session {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: .65rem;
+}
+.workspace-session p { margin: 0; }
+.workspace-subnav, .workspace-shortcuts {
+  display: grid;
+  gap: .2rem;
+  padding: .3rem .35rem .5rem .75rem;
+  color: #f3e8f4;
+}
+.workspace-subnav a, .workspace-shortcuts a {
+  display: block;
+  padding: .38rem .55rem;
+  border-radius: .45rem;
+}
+.workspace-subnav a:hover, .workspace-subnav a[aria-current="page"],
+.workspace-shortcuts a:hover { background: #ffffff20; }
+.workspace-shortcuts { border-top: 1px solid #ffffff30; margin-top: .35rem; }
+@media (min-width: 48rem) {
+  .workspace-rail { max-height: 100dvh; overflow-y: auto; }
+}
+@media (max-width: 47.99rem) {
+  .workspace-nav-group:has(.workspace-subnav), .workspace-shortcuts { grid-column: 1 / -1; }
+  .workspace-subnav, .workspace-shortcuts { display: flex; flex-wrap: wrap; justify-content: center; }
+}
