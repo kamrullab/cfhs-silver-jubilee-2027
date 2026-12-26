@@ -5,6 +5,7 @@ import { asciiDigits } from './formInput'
 import './registrationLookup.css'
 
 type Match = { reference: string }
+type SavedAccess = { phone: string; id: string; link: string }
 const bn = new Intl.NumberFormat('bn-BD')
 
 export function RegistrationLookup() {
@@ -12,6 +13,15 @@ export function RegistrationLookup() {
   const [results, setResults] = useState<Match[]>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [searchedPhone, setSearchedPhone] = useState('')
+  const [savedAccess] = useState<SavedAccess | undefined>(() => {
+    try {
+      const saved: Partial<SavedAccess> | null = JSON.parse(sessionStorage.getItem('cfhs-recent-registration') ?? 'null')
+      if (typeof saved?.phone === 'string' && typeof saved.id === 'string'
+        && typeof saved.link === 'string' && saved.link.startsWith('/my-registration/details#')) return saved as SavedAccess
+    } catch { /* The regular lookup does not need browser storage. */ }
+    return undefined
+  })
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -24,6 +34,7 @@ export function RegistrationLookup() {
       setError('সঠিক বাংলাদেশি মোবাইল নম্বর দিন।')
       return
     }
+    setSearchedPhone(normalized)
     if (publicPreview) {
       setResults(normalized === '+8801700000000'
         ? [{ reference: 'CFHS-SJ27-•••125' }, { reference: 'CFHS-SJ27-•••124' }] : [])
@@ -65,15 +76,25 @@ export function RegistrationLookup() {
           <p id="lookup-hint" className="lookup-hint">{publicPreview ? 'নমুনা ফল দেখতে 01700000000 লিখুন।' : 'বাংলা বা ইংরেজি অঙ্কে নম্বর লিখতে পারেন।'}</p>
           {error && <p className="lookup-error form-error" role="alert">{error}</p>}
         </form>
-        {results && <div className="lookup-outcome" data-empty={results.length === 0} role="status">
-          <h2>{results.length ? `${bn.format(results.length)}টি রেজিস্ট্রেশন পাওয়া গেছে` : 'এই নম্বরে কোনো রেজিস্ট্রেশন পাওয়া যায়নি'}</h2>
-          {results.length > 0 ? <ol className="lookup-summary-list">{results.map((match, index) =>
-            <li key={index}>
-              <a href={`/my-registration/details?serial=${encodeURIComponent(match.reference.slice(-3))}`}
-                onClick={() => { try { sessionStorage.setItem('cfhs-lookup-phone', phone) } catch { /* Manual entry remains available. */ } }}>
-                <span>বিস্তারিত দেখুন</span><strong><bdi>{match.reference}</bdi> <span aria-hidden="true">→</span></strong>
-              </a>
-            </li>)}</ol>
+        {results && <div className="lookup-outcome" data-empty={results.length === 0}>
+          <h2 role="status">{results.length ? `${bn.format(results.length)}টি রেজিস্ট্রেশন পাওয়া গেছে` : 'এই নম্বরে কোনো রেজিস্ট্রেশন পাওয়া যায়নি'}</h2>
+          {results.length > 0 ? <ol className="lookup-summary-list">{results.map((match, index) => {
+            const suffix = match.reference.slice(-3)
+            const privateLink = savedAccess?.phone === searchedPhone && savedAccess.id.endsWith(suffix)
+              && results.filter(item => item.reference === match.reference).length === 1 ? savedAccess.link : undefined
+            return <li key={index}>
+              <details>
+                <summary><span>বিস্তারিত দেখুন</span><strong><bdi>{privateLink ? savedAccess?.id : match.reference}</bdi> <span aria-hidden="true">⌄</span></strong></summary>
+                <div className="lookup-result-body">
+                  <p>মোবাইল নম্বর <strong><bdi dir="ltr">{searchedPhone.replace(/^\+88/, '')}</bdi></strong></p>
+                  <a className="form-link" href={privateLink ?? `/my-registration/details?serial=${encodeURIComponent(suffix)}`}
+                    onClick={() => { try { sessionStorage.setItem('cfhs-lookup-phone', searchedPhone) } catch { /* Manual entry remains available. */ } }}>
+                    রেজিস্ট্রেশন কার্ড খুলুন <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </details>
+            </li>
+          })}</ol>
             : <p>রেজিস্ট্রেশনের সময় দেওয়া নম্বরটি মিলিয়ে আবার চেষ্টা করুন।</p>}
         </div>}
       </section>

@@ -304,6 +304,13 @@ export function Registration() {
       } else {
         setCard(result.card ? { ...result.card, category: categories[result.card.category] ?? 'অন্যান্য' } : undefined)
         setAccessLink(result.accessLink)
+        if (result.accessLink?.startsWith('/my-registration/details#')) {
+          try {
+            sessionStorage.setItem('cfhs-recent-registration', JSON.stringify({
+              id: result.registrationId, phone: phone.startsWith('01') ? `+88${phone}` : phone, link: result.accessLink,
+            }))
+          } catch { /* The confirmation page still provides the private link. */ }
+        }
         setId(result.registrationId)
         window.history.replaceState(null, '', '/registration/success')
         window.scrollTo(0, 0)

@@ -29,8 +29,11 @@
 .lookup-outcome[data-empty="true"] { border-color: var(--jubilee-border); background: #f8f3f8; }
 .lookup-outcome h2 { margin-bottom: .4rem; color: var(--school-plum); font-size: 1.1rem; }
 .lookup-summary-list { display: grid; gap: .35rem; }
-.lookup-summary-list a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .7rem; padding: .45rem .6rem; border: 1px solid #dce8df; border-radius: .4rem; background: #fff; overflow-wrap: anywhere; }
-.lookup-summary-list a:hover { border-color: #78a489; }
+.lookup-summary-list details { border: 1px solid #dce8df; border-radius: .4rem; background: #fff; overflow-wrap: anywhere; }
+.lookup-summary-list details:hover { border-color: #78a489; }
+.lookup-summary-list summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .7rem; padding: .45rem .6rem; list-style: none; cursor: pointer; }
+.lookup-summary-list summary::-webkit-details-marker { display: none; }
+.lookup-result-body { display: grid; gap: .35rem; padding: .45rem .6rem; border-top: 1px solid #dce8df; }
 .lookup-panel .private-access-form { gap: .75rem; }
 .private-access-form .lookup-submit { justify-self: start; }
 .private-access { width: min(100%, 36rem); margin-inline: auto; }
