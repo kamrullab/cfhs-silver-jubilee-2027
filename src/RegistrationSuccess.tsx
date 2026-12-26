@@ -8,7 +8,7 @@ export function RegistrationSuccess({ id, card }: { id?: string; card?: CardSnap
     <header className="success-hero">
       <div className="shell">
         <img src="/jubilee-logo.png" alt="" width={400} height={400} />
-        <h1>{id ? 'রেজিস্ট্রেশন জমা হয়েছে' : 'রেজিস্ট্রেশন কনফার্মেশন'}</h1>
+        <h1>{id ? 'রেজিস্ট্রেশন সম্পন্ন হয়েছে' : 'রেজিস্ট্রেশন কনফার্মেশন'}</h1>
         <p>{id ? 'আপনার রেজিস্ট্রেশন আইডি সংরক্ষণ করুন।' : 'রজতজয়ন্তী ২০২৭'}</p>
       </div>
     </header>
@@ -16,7 +16,7 @@ export function RegistrationSuccess({ id, card }: { id?: string; card?: CardSnap
       <section className="success-panel" aria-label="রেজিস্ট্রেশনের তথ্য">
         {id ? <>
           <dl className="success-details">
-            <div><dt>রেজিস্ট্রেশন আইডি</dt><dd><bdi dir="ltr">{id}</bdi></dd></div>
+            <div className="success-id"><dt>রেজিস্ট্রেশন আইডি</dt><dd><bdi dir="ltr">{id}</bdi></dd></div>
             <div><dt>পেমেন্টের অবস্থা</dt><dd data-status={paymentStatus ?? 'submitted'}>
               {paymentStatus === 'verified' ? 'যাচাই হয়েছে' : paymentStatus === 'rejected' ? 'পেমেন্টে সমস্যা পাওয়া গেছে' : 'লেনদেন যাচাই বাকি'}
             </dd></div>

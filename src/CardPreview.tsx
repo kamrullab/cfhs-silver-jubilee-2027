@@ -49,10 +49,14 @@ export function CardPreview({ snapshot }: { snapshot: CardSnapshot }) {
   </div>
   if (!card) return <p role="status">রেজিস্ট্রেশন কার্ড তৈরি হচ্ছে…</p>
   return <div className="card-preview">
-    <img src={card.url} alt={`রেজিস্ট্রেশন কার্ড ${snapshot.id}`} />
-    <button type="button" className="button" onClick={() => downloadRegistrationCard(card.jpeg, snapshot.id)}>
-      রেজিস্ট্রেশন কার্ড ডাউনলোড করুন
-    </button>
-    <button type="button" className="form-link print-action" onClick={() => window.print()}>কার্ড প্রিন্ট করুন</button>
+    <div className="success-card-tools">
+      <button type="button" className="button" onClick={() => downloadRegistrationCard(card.jpeg, snapshot.id)}>
+        কার্ড ডাউনলোড করুন
+      </button>
+      <button type="button" className="form-link print-action" onClick={() => window.print()}>কার্ড প্রিন্ট করুন</button>
+    </div>
+    <a className="success-card-image" href={card.url} target="_blank" rel="noreferrer" aria-label="রেজিস্ট্রেশন কার্ড পূর্ণ আকারে দেখুন">
+      <img src={card.url} alt={`রেজিস্ট্রেশন কার্ড ${snapshot.id}`} />
+    </a>
   </div>
 }
