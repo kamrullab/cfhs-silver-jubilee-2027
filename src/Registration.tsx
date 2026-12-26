@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { CardPreview } from './CardPreview'
+import { RegistrationSuccess } from './RegistrationSuccess'
 import type { CardSnapshot } from './CardPreview'
 import { PublicPageFrame } from './PublicPageFrame'
 import { publicPreview } from './publicPreview'
@@ -243,24 +243,18 @@ export function Registration() {
     }
   }
 
+  if (id) return <RegistrationSuccess id={id} card={card} />
   const hasForm = Boolean(options?.pricing.length && options?.paymentMethods.length)
-  return <PublicPageFrame registration title={id ? 'রেজিস্ট্রেশন কনফার্মেশন' : 'রজতজয়ন্তী রেজিস্ট্রেশন'}
-    intro={id ? 'আপনার রেজিস্ট্রেশন আইডি ও কার্ড নিচে পাওয়া যাবে।' : `রেজিস্ট্রেশন চলছে। শেষ হবে ${registrationDeadline}।`}>
+  return <PublicPageFrame registration title="রজতজয়ন্তী রেজিস্ট্রেশন"
+    intro={`রেজিস্ট্রেশন চলছে। শেষ হবে ${registrationDeadline}।`}>
     {!options && availability === 'loading' ? <p className="sr-only" role="status">রেজিস্ট্রেশনের তথ্য আনা হচ্ছে…</p> :
-    <div className={hasForm && !id && !previewDone ? 'registration-layout' : 'registration-layout registration-layout-stacked'}>
+    <div className={hasForm && !previewDone ? 'registration-layout' : 'registration-layout registration-layout-stacked'}>
     <div className="registration-main">
     {preview && <p className="notice preview-notice" role="status">পরীক্ষামূলক ফর্ম। ব্যাচ ও ফি শুধু উদাহরণ। কোনো তথ্য সার্ভারে জমা হবে না।</p>}
     {previewDone ? <section className="notice" role="status">
       <h2>ফর্মের পরীক্ষামূলক ধাপ শেষ</h2>
       <p>লাইভ রেজিস্ট্রেশন জমা হয়নি।</p>
       <button className="button" type="button" onClick={() => { setPreviewDone(false); setStep(0) }}>প্রথম ধাপে ফিরুন</button>
-    </section> : id ? <section className="notice" role="status">
-      <h2>রেজিস্ট্রেশন জমা হয়েছে</h2>
-      <p>রেজিস্ট্রেশন আইডি: <strong dir="ltr">{id}</strong></p>
-      <p>{card?.paymentStatus === 'verified' ? 'পেমেন্ট যাচাই হয়েছে।' :
-        card?.paymentStatus === 'rejected' ? 'পেমেন্টে সমস্যা পাওয়া গেছে।' :
-        'পেমেন্টের তথ্য জমা হয়েছে। লেনদেন যাচাই বাকি আছে।'}</p>
-      {card ? <CardPreview snapshot={card} /> : <p>রেজিস্ট্রেশন কার্ড এখন লোড করা যায়নি।</p>}
     </section> : !options ? <section className="notice registration-state" role="status">
       <h2>{availability === 'closed'
         ? 'অনলাইন ফর্ম এখনো চালু হয়নি' : availability === 'setup_pending' ? 'অনলাইন রেজিস্ট্রেশন এখনো চালু হয়নি' : 'রেজিস্ট্রেশনের তথ্য পাওয়া যাচ্ছে না'}</h2>
@@ -348,7 +342,7 @@ export function Registration() {
           </div>
         </form>}
     </div>
-    {!id && <aside className="registration-sidebar" aria-label="ফি ও রেজিস্ট্রেশনের প্রস্তুতি">
+    <aside className="registration-sidebar" aria-label="ফি ও রেজিস্ট্রেশনের প্রস্তুতি">
     {!preview && <JubileeFees entries={options?.pricing.length ? options.pricing.map(price => [
       categories[price.category], taka.format(price.registration_fee_minor / 100),
     ]) : undefined} />}
@@ -364,7 +358,7 @@ export function Registration() {
         <a className="form-link" href="/my-registration">আগের রেজিস্ট্রেশন খুঁজুন</a>
       </div>
     </div>
-    </aside>}
+    </aside>
     </div>}
   </PublicPageFrame>
 }

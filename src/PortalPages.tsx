@@ -3,6 +3,7 @@ import { PublicNotice, PublicPageFrame } from './PublicPageFrame'
 import type { PublicPageTone } from './PublicPageFrame'
 import { SchedulePage } from './SchedulePage'
 import { AboutPage } from './AboutPage'
+import { RegistrationSuccess } from './RegistrationSuccess'
 
 type PublicPage = { title: string; intro: string; empty?: string; links?: [string, string][]; tone?: PublicPageTone }
 const pages: Record<string, PublicPage> = {
@@ -47,11 +48,6 @@ const pages: Record<string, PublicPage> = {
     empty: 'কমিটির যোগাযোগের তথ্য এখনো প্রকাশিত হয়নি',
     links: [['/about#faq','আপনার প্রশ্ন দেখুন'], ['/my-registration','নিজের রেজিস্ট্রেশন খুঁজুন']],
   },
-  '/registration/success': {
-    title: 'রেজিস্ট্রেশন কনফার্মেশন',
-    intro: 'রেজিস্ট্রেশন জমা দেওয়ার পর আইডি ও জেপিইজি কার্ড এই ধাপে দেখা যায়।',
-    links: [['/my-registration','আগের রেজিস্ট্রেশন খুঁজুন']],
-  },
 }
 
 export function publicPageTitle(path: string) {
@@ -61,6 +57,7 @@ export function publicPageTitle(path: string) {
     '/admin': 'অ্যাডমিন প্যানেল',
     '/schedule': 'অনুষ্ঠানের সময়সূচি',
     '/about': 'ইভেন্ট সম্পর্কে',
+    '/registration/success': 'রেজিস্ট্রেশন কনফার্মেশন',
   }
   return pages[path]?.title ?? serviceTitles[path] ?? 'পৃষ্ঠাটি পাওয়া যায়নি'
 }
@@ -68,6 +65,7 @@ export function publicPageTitle(path: string) {
 export function PortalPage({ path }: { path: string }) {
   if (path === '/schedule') return <SchedulePage />
   if (path === '/about') return <AboutPage />
+  if (path === '/registration/success') return <RegistrationSuccess />
   const page = pages[path]
   const section = path.slice(1)
   if (!page) return <PublicPageFrame title="পৃষ্ঠাটি পাওয়া যায়নি" intro="মেনু থেকে অন্য পৃষ্ঠা বেছে নিন।">
@@ -79,9 +77,6 @@ export function PortalPage({ path }: { path: string }) {
       {page.empty && <ContentFeed section={section} empty={page.empty} />}
       {path === '/guestbook' && <PublicNotice title="শুভেচ্ছা প্রকাশের নিয়ম">
         <p>আয়োজকেরা পর্যালোচনার পর বার্তা প্রকাশ করেন। অনলাইনে বার্তা জমা চালু হলে এখানেই জানানো হবে।</p>
-      </PublicNotice>}
-      {path === '/registration/success' && <PublicNotice title="আগের কার্ড আবার পেতে চান?">
-        <p>মোবাইল নম্বর দিয়ে রেজিস্ট্রেশন খুঁজুন। জেপিইজি কার্ডের জন্য নিশ্চিতকরণ ইমেইলের লিংক ব্যবহার করুন।</p>
       </PublicNotice>}
       {page.links && <nav className="public-page-actions" aria-label="পরবর্তী পদক্ষেপ">
         {page.links.map(([href, label]) => <a key={href} className="button" href={href}>{label}</a>)}
