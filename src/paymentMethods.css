@@ -82,6 +82,9 @@
 }
 .payment-proof legend { padding-inline: .3rem; color: var(--school-plum); font-weight: 700; }
 .payment-proof-hint { color: #62405b; font-size: .88rem; }
+.payment-sender { padding: .55rem; border: 1px solid #d9c2d5; border-radius: .5rem; background: #fff; }
+.payment-sender .form-field > span { font-weight: 700; color: var(--school-plum); }
+.payment-proof small { overflow-wrap: anywhere; }
 .payment-proof-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; align-items: start; }
 .payment-proof input[type="file"] { border-style: dashed; border-color: #ab86a5; }
 .payment-proof input[type="file"]::file-selector-button { margin-inline-end: .45rem; padding-inline: .35rem; border-radius: .25rem; background: var(--school-lilac); color: var(--school-plum); cursor: pointer; }

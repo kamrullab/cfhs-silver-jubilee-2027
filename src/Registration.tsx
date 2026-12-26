@@ -74,7 +74,7 @@ function ShirtChoices({ label, name, sizes, value, onChange }: {
 }) {
   if (!sizes.length) return null
   return <fieldset className="registration-shirt">
-    <legend>{label}</legend>
+    <legend>{label} <span className="required-mark" aria-hidden="true">*</span></legend>
     <div className="registration-shirt-options">
       {sizes.map(size => <label key={size}>
         <input type="radio" name={name} value={size} required checked={value === size} onChange={() => onChange(size)} />
@@ -84,8 +84,8 @@ function ShirtChoices({ label, name, sizes, value, onChange }: {
   </fieldset>
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return <label className="form-field"><span>{label}</span>{children}</label>
+function Field({ label, children, required = false }: { label: string; children: ReactNode; required?: boolean }) {
+  return <label className="form-field"><span>{label}{required && <> <span className="required-mark" aria-hidden="true">*</span></>}</span>{children}</label>
 }
 
 export function Registration() {
@@ -114,6 +114,7 @@ export function Registration() {
   const guests = allowsGuests ? guestDrafts.slice(0, Math.max(0, Number(guestCount))) : []
   const [amounts, setAmounts] = useState<Partial<Record<number, string>>>({})
   const [methodCode, setMethodCode] = useState('')
+  const hasPaymentMethod = Boolean(methodCode)
   const [sender, setSender] = useState('')
   const [transaction, setTransaction] = useState('')
   const [screenshot, setScreenshot] = useState<File>()
@@ -168,7 +169,7 @@ export function Registration() {
   }, [dirty, id, previewDone])
 
   useEffect(() => {
-    if (step !== 3 || id || preview) return
+    if (step !== 3 || id || preview || !hasPaymentMethod) return
     const siteKey = (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_TURNSTILE_SITE_KEY
     const target = document.getElementById('registration-challenge')
     if (!siteKey || !target) {
@@ -198,7 +199,7 @@ export function Registration() {
       if (widget !== undefined) browser.turnstile?.remove(widget)
       script.remove()
     }
-  }, [step, challenge, id, preview])
+  }, [step, challenge, id, preview, hasPaymentMethod])
 
   function update(name: keyof typeof person, value: string | boolean) {
     setPerson(previous => ({ ...previous, [name]: value }))
@@ -231,6 +232,15 @@ export function Registration() {
   const guestFee = guests.length * (price?.guest_fee_minor ?? 0)
   const shirtFee = shirtCount * (price?.shirt_fee_minor ?? 0)
   const extraFee = contributions.reduce((sum, item) => sum + item.amount_minor, 0)
+  const feeSummary = price && <dl className="registration-fee-summary form-total" aria-live="polite">
+    {guests.length > 0 && <div><dt>অতিথির ফি ({guests.length.toLocaleString('bn-BD')} জন)</dt><dd>{taka.format(guestFee / 100)}</dd></div>}
+    {step > 0 && <>
+      <div><dt>নিজের রেজিস্ট্রেশন</dt><dd>{taka.format(ownFee / 100)}</dd></div>
+      {shirtFee > 0 && <div><dt>টি-শার্ট</dt><dd>{taka.format(shirtFee / 100)}</dd></div>}
+      {extraFee > 0 && <div><dt>অতিরিক্ত অবদান</dt><dd>{taka.format(extraFee / 100)}</dd></div>}
+    </>}
+    <div><dt>{step === 3 ? 'পরিশোধের মোট টাকা' : 'সর্বমোট'}</dt><dd>{taka.format((ownFee + guestFee + shirtFee + extraFee) / 100)}</dd></div>
+  </dl>
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -356,21 +366,21 @@ export function Registration() {
             <p>{stepHints[step]}</p>
           </div>
           {step === 0 && <div className="form-grid">
-            <Field label="সম্পূর্ণ নাম"><input id="registration-name" name="name" autoComplete="name" maxLength={160} placeholder="Full name" required value={person.full_name} onChange={e => update('full_name', e.target.value)} /></Field>
-            <Field label="মোবাইল নম্বর"><input id="registration-tel" name="tel" type="tel" autoComplete="tel" placeholder="01XXXXXXXXX" dir="ltr" required value={person.mobile_e164} onChange={e => update('mobile_e164', asciiDigits(e.target.value))} /></Field>
-            <Field label="ইমেইল"><input id="registration-email" name="email" type="email" autoComplete="email" placeholder="name@example.com" maxLength={254} required value={person.email} onChange={e => update('email', e.target.value)} /></Field>
-            <Field label="ঠিকানা"><input id="registration-address" name="street-address" autoComplete="street-address" placeholder="Street address" maxLength={500} required value={person.mailing_address} onChange={e => update('mailing_address', e.target.value)} /></Field>
-            <Field label="রেজিস্ট্রেশনের ধরন"><select required value={person.category} onChange={e => {
+            <Field label="সম্পূর্ণ নাম" required><input id="registration-name" name="name" autoComplete="name" maxLength={160} placeholder="Full name" required value={person.full_name} onChange={e => update('full_name', e.target.value)} /></Field>
+            <Field label="মোবাইল নম্বর" required><input id="registration-tel" name="tel" type="tel" autoComplete="tel" placeholder="01XXXXXXXXX" dir="ltr" required value={person.mobile_e164} onChange={e => update('mobile_e164', asciiDigits(e.target.value))} /></Field>
+            <Field label="ইমেইল" required><input id="registration-email" name="email" type="email" autoComplete="email" placeholder="name@example.com" maxLength={254} required value={person.email} onChange={e => update('email', e.target.value)} /></Field>
+            <Field label="ঠিকানা" required><input id="registration-address" name="street-address" autoComplete="street-address" placeholder="Street address" maxLength={500} required value={person.mailing_address} onChange={e => update('mailing_address', e.target.value)} /></Field>
+            <Field label="রেজিস্ট্রেশনের ধরন" required><select required value={person.category} onChange={e => {
               setPerson(previous => ({ ...previous, category: e.target.value, passing_year: '', class_name: '', shirt_size: '' }))
               setGuestDrafts(previous => previous.map(guest => ({ ...guest, shirt_size: '' })))
             }}><option value="">রেজিস্ট্রেশনের ধরন নির্বাচন করুন</option>
               {options.pricing.map(item => <option key={item.category} value={item.category}>{categories[item.category]}</option>)}
             </select></Field>
-            {person.category === 'alumni' && <Field label="ব্যাচ / পাসের সাল (আবশ্যক)">
+            {person.category === 'alumni' && <Field label="ব্যাচ / পাসের সাল" required>
               <input required inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="e.g. 2010"
                 value={person.passing_year} onChange={e => update('passing_year', asciiDigits(e.target.value))} />
             </Field>}
-            {person.category === 'student' && <Field label="শ্রেণি"><input required maxLength={80} placeholder="e.g. Class 10" value={person.class_name} onChange={e => update('class_name', e.target.value)} /></Field>}
+            {person.category === 'student' && <Field label="শ্রেণি" required><input required maxLength={80} placeholder="e.g. Class 10" value={person.class_name} onChange={e => update('class_name', e.target.value)} /></Field>}
             <Field label="পেশা (ঐচ্ছিক)"><input maxLength={160} placeholder="Occupation" value={person.occupation} onChange={e => update('occupation', e.target.value)} /></Field>
             {price && allowsGuests && <Field label="অতিথির সংখ্যা">
               <input className="registration-guest-count" type="number" inputMode="numeric" min="0" max="25" step="1"
@@ -383,7 +393,7 @@ export function Registration() {
               value={person.shirt_size} onChange={size => update('shirt_size', size)} />
             {guests.map((guest, index) => <fieldset key={guest.key} className="notice form-grid registration-guest-card" data-tone={index % 2 === 0 ? 'plum' : 'green'}>
               <legend>অতিথি {new Intl.NumberFormat('bn-BD').format(index + 1)}</legend>
-              <Field label="অতিথির নাম"><input required maxLength={160} placeholder="Guest name" value={guest.full_name} onChange={e => updateGuest(guest.key, 'full_name', e.target.value)} /></Field>
+              <Field label="অতিথির নাম" required><input required maxLength={160} placeholder="Guest name" value={guest.full_name} onChange={e => updateGuest(guest.key, 'full_name', e.target.value)} /></Field>
               <Field label="সম্পর্ক (ঐচ্ছিক)"><input maxLength={80} placeholder="Relationship" value={guest.relationship} onChange={e => updateGuest(guest.key, 'relationship', e.target.value)} /></Field>
               <ShirtChoices label="অতিথির টি-শার্টের মাপ" name={`guest-shirt-${guest.key}`} sizes={price?.available_sizes ?? []}
                 value={guest.shirt_size} onChange={size => updateGuest(guest.key, 'shirt_size', size)} />
@@ -404,34 +414,52 @@ export function Registration() {
                   {option.fixed_amount_minor !== null && ` · ${taka.format(option.fixed_amount_minor / 100)}`}
                 </label>
                 {custom && enabled && <div id={amountId}>
-                  <Field label={`${option.label_bn} (টাকা)`}><input type="number" inputMode="decimal" min="0.01" max="21474836.47" step="0.01" required placeholder="Amount" value={amount} onChange={e => setAmounts({ ...amounts, [option.id]: e.target.value })} /></Field>
+                  <Field label={`${option.label_bn} (টাকা)`} required><input type="number" inputMode="decimal" min="0.01" max="21474836.47" step="0.01" required placeholder="Amount" value={amount} onChange={e => setAmounts({ ...amounts, [option.id]: e.target.value })} /></Field>
                 </div>}
               </div>
             })}
           </div>}
           {step === 3 && <>
-            <PaymentMethods methods={options.paymentMethods} selected={methodCode} onSelect={setMethodCode} />
-            {!preview && <>
-            <fieldset className="payment-proof">
+            {feeSummary}
+            <PaymentMethods methods={options.paymentMethods} selected={methodCode} onSelect={code => {
+              setMethodCode(code)
+              setSender('')
+              setTransaction('')
+              setScreenshot(undefined)
+              setError('')
+            }} />
+            {!preview && hasPaymentMethod && <>
+            <fieldset className="payment-proof" key={methodCode}>
               <legend>লেনদেনের তথ্য</legend>
-              <Field label="যে নম্বর বা অ্যাকাউন্ট থেকে টাকা পাঠিয়েছেন"><input required maxLength={160} placeholder="Sender phone or account number" value={sender} onChange={e => setSender(asciiDigits(e.target.value))} /></Field>
-              <p className="payment-proof-hint">লেনদেন আইডি বা পেমেন্টের ছবি, যেকোনো একটি দিন।</p>
+              <div className="payment-sender">
+                <Field label={methodCode === 'bank' ? 'প্রেরকের ব্যাংক অ্যাকাউন্ট নম্বর' : 'যে নম্বর থেকে টাকা পাঠিয়েছেন'} required>
+                  <input name="payment-sender" type={methodCode === 'bank' ? 'text' : 'tel'} autoComplete="off" dir="ltr"
+                    required maxLength={160} placeholder={methodCode === 'bank' ? 'Sender account number' : '01XXXXXXXXX'}
+                    value={sender} onChange={e => setSender(asciiDigits(e.target.value))} />
+                </Field>
+              </div>
+              <p className="payment-proof-hint">লেনদেন আইডি বা পেমেন্টের ছবি, যেকোনো একটি দিন। <span className="required-mark" aria-hidden="true">*</span></p>
               <div className="payment-proof-fields">
                 <Field label="লেনদেন আইডি"><input maxLength={128} placeholder="Transaction ID" value={transaction} onChange={e => setTransaction(asciiDigits(e.target.value))} /></Field>
-                <Field label="পেমেন্টের ছবি"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setScreenshot(e.target.files?.[0])} /><small>সর্বোচ্চ ৫ এমবি</small></Field>
+                <Field label="পেমেন্টের ছবি">
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => {
+                    const file = e.target.files?.[0]
+                    if (file && file.size > 5 * 1024 * 1024) {
+                      e.target.value = ''
+                      setScreenshot(undefined)
+                      setError('৫ এমবি বা তার চেয়ে ছোট পেমেন্টের ছবি দিন।')
+                      return
+                    }
+                    setScreenshot(file)
+                    setError('')
+                  }} />
+                  <small>{screenshot ? screenshot.name : 'সর্বোচ্চ ৫ এমবি'}</small>
+                </Field>
               </div>
             </fieldset>
             <div id="registration-challenge" /></>}
           </>}
-          {price && <dl className="registration-fee-summary form-total" aria-live="polite">
-            {guests.length > 0 && <div><dt>অতিথির ফি ({guests.length.toLocaleString('bn-BD')} জন)</dt><dd>{taka.format(guestFee / 100)}</dd></div>}
-            {step > 0 && <>
-              <div><dt>নিজের রেজিস্ট্রেশন</dt><dd>{taka.format(ownFee / 100)}</dd></div>
-              {shirtFee > 0 && <div><dt>টি-শার্ট</dt><dd>{taka.format(shirtFee / 100)}</dd></div>}
-              {extraFee > 0 && <div><dt>অতিরিক্ত অবদান</dt><dd>{taka.format(extraFee / 100)}</dd></div>}
-            </>}
-            <div><dt>সর্বমোট</dt><dd>{taka.format((ownFee + guestFee + shirtFee + extraFee) / 100)}</dd></div>
-          </dl>}
+          {step !== 3 && feeSummary}
           {error && <p className="form-error" role="alert">{error}</p>}
           <div className="registration-form-actions">
             {step > 0 && <button type="button" className="registration-back" disabled={busy} onClick={() => { setError(''); setToken(''); setStep(step - 1) }}>আগের ধাপ</button>}

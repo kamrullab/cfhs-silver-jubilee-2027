@@ -62,7 +62,7 @@ export function PaymentMethods({ methods, selected, onSelect }: {
   const method = methods.find(item => item.code === selected)
   return <>
     <fieldset className="payment-methods">
-      <legend>পেমেন্ট মাধ্যম বেছে নিন</legend>
+      <legend>পেমেন্ট মাধ্যম বেছে নিন <span className="required-mark" aria-hidden="true">*</span></legend>
       <div className="payment-method-grid">
         {methods.map(item => <label className="payment-method" data-method={item.code} key={item.code}>
           <input type="radio" name="payment-method" value={item.code} required

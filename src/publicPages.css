@@ -207,6 +207,7 @@
 .registration-fee-summary div:only-child { border-top: 0; }
 .registration-form .form-grid { gap: .65rem .85rem; }
 .registration-form fieldset, .registration-form .form-field { min-width: 0; }
+.required-mark { color: #a51f2e; font-weight: 700; }
 .registration-shirt { grid-column: 1 / -1; }
 .registration-shirt legend { margin-bottom: .35rem; color: var(--school-plum); font-weight: 700; }
 .registration-shirt-options { display: flex; flex-wrap: wrap; gap: .35rem; }
