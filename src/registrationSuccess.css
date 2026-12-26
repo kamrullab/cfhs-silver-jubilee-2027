@@ -24,6 +24,11 @@
 .success-card-image { display: inline-block; width: min(100%, 29rem); padding: .4rem; border: 1px solid var(--jubilee-border); border-radius: .7rem; background: #faf5fa; box-shadow: 0 .45rem 1.4rem #46143f14; }
 .success-card .card-preview img { display: block; width: 100%; height: auto; margin: 0; border-radius: .35rem; }
 .success-download-time { color: #695767; font-size: .85rem; }
+.success-qr-zoom { color: var(--school-plum); cursor: pointer; }
+.success-qr-dialog { position: fixed; inset: 0; margin: auto; width: min(calc(100% - 1.5rem), 22rem); padding: .75rem; border: 1px solid var(--jubilee-border); border-radius: .65rem; background: #fff; color: var(--school-plum); text-align: center; }
+.success-qr-dialog::backdrop { background: #29152b78; }
+.success-card .success-qr-dialog img { width: min(100%, 19rem); max-height: 65svh; object-fit: contain; image-rendering: pixelated; border-radius: 0; margin: 0 auto; }
+.success-qr-dialog button { margin-top: .35rem; padding: .45rem .7rem; background: var(--school-lilac); border-radius: .4rem; cursor: pointer; }
 .success-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; margin-top: .85rem; }
 .success-actions a { padding: .48rem .7rem; border: 1px solid var(--jubilee-border); border-radius: .45rem; color: var(--school-plum); font-weight: 700; }
 .success-actions a:first-child { border-color: var(--jubilee-forest); background: var(--jubilee-forest); color: #fff; }
@@ -38,4 +43,5 @@
 }
 @media print {
   .success-card .card-preview img { width: 100%; max-height: none; border-radius: 0; }
+  .success-qr-dialog { display: none; }
 }
