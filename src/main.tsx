@@ -132,11 +132,15 @@ function App() {
           </nav>
         </div>
         <section id="about" className="shell home-story">
-          <h2>২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।</h2>
-          <p>প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক এবং শুভানুধ্যায়ীদের নিয়ে আমাদের রজতজয়ন্তীর আয়োজন। পুরোনো সহপাঠীদের সঙ্গে আবার দেখা হবে, ভাগ করে নেওয়া হবে বিদ্যালয়ের স্মৃতি।</p>
+          <div>
+            <h2>২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।</h2>
+            <p>প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক এবং শুভানুধ্যায়ীদের নিয়ে আমাদের রজতজয়ন্তীর আয়োজন। পুরোনো সহপাঠীদের সঙ্গে আবার দেখা হবে, ভাগ করে নেওয়া হবে বিদ্যালয়ের স্মৃতি।</p>
+            <a className="form-link home-story-link" href="/about">আয়োজন সম্পর্কে জানুন <span aria-hidden="true">→</span></a>
+          </div>
+          <img src="/jubilee-logo.png" alt="" width={400} height={400} loading="lazy" />
         </section>
         <ContentFeed section="announcements" heading="সর্বশেষ ঘোষণা" empty="এখনো কোনো ঘোষণা প্রকাশিত হয়নি।" limit={3} hideWhenEmpty />
-        <div className="shell home-links jubilee-fact-grid"><JubileeFees /><JubileeInclusions /></div>
+        <div className="shell home-facts jubilee-fact-grid"><JubileeFees /><JubileeInclusions /></div>
         <section className="shell home-links home-directory" aria-labelledby="explore">
           <h2 id="explore">আয়োজনের তথ্য ও স্মৃতি</h2>
           <div className="directory-grid">
