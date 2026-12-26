@@ -347,12 +347,12 @@ export function Registration() {
       <p>লাইভ রেজিস্ট্রেশন জমা হয়নি।</p>
       <button className="button" type="button" onClick={() => { setPreviewDone(false); setStep(0) }}>প্রথম ধাপে ফিরুন</button>
     </section> : closed || !options ? <section className="notice registration-state" role="status">
-      <h2>{availability === 'closed'
-        ? 'অনলাইন ফর্ম এখনো চালু হয়নি' : availability === 'setup_pending' ? 'অনলাইন রেজিস্ট্রেশন এখনো চালু হয়নি' : 'রেজিস্ট্রেশনের তথ্য পাওয়া যাচ্ছে না'}</h2>
+      <h2>{closed
+        ? 'অনলাইন রেজিস্ট্রেশন বন্ধ' : availability === 'setup_pending' ? 'অনলাইন রেজিস্ট্রেশন এখনো চালু হয়নি' : 'রেজিস্ট্রেশনের তথ্য পাওয়া যাচ্ছে না'}</h2>
         <p>{availability === 'setup_pending' ? 'আয়োজকেরা রেজিস্ট্রেশন খুললে ফি, ব্যাচ ও পেমেন্টের নির্দেশনা এখানে দেখা যাবে। আপাতত কোনো টাকা পাঠাবেন না।'
           : closed ? (deadlinePassed ? 'রেজিস্ট্রেশনের নির্ধারিত সময় শেষ হয়েছে।' : 'রেজিস্ট্রেশনের বিষয়ে আয়োজকদের সঙ্গে যোগাযোগ করুন।')
           : 'রেজিস্ট্রেশন সেবায় সাময়িক সমস্যা হচ্ছে। পরে আবার চেষ্টা করুন।'}</p>
-        {availability === 'unavailable' && <button className="button" type="button" onClick={() => {
+        {!closed && availability === 'unavailable' && <button className="button" type="button" onClick={() => {
           setAvailability('loading')
           setOptionsAttempt(previous => previous + 1)
         }}>আবার চেষ্টা করুন</button>}
