@@ -371,11 +371,11 @@ export function Registration() {
             </Field>}
             {person.category === 'student' && <Field label="শ্রেণি"><input required maxLength={80} placeholder="e.g. Class 10" value={person.class_name} onChange={e => update('class_name', e.target.value)} /></Field>}
             <Field label="পেশা (ঐচ্ছিক)"><input maxLength={160} placeholder="Occupation" value={person.occupation} onChange={e => update('occupation', e.target.value)} /></Field>
-            <Field label="অতিথির সংখ্যা">
+            {price && <Field label="অতিথির সংখ্যা">
               <input className="registration-guest-count" type="number" inputMode="numeric" min="0" max="25" step="1"
                 placeholder="0" value={guestCount} onChange={e => updateGuestCount(e.target.value)} />
               <small>অতিথি থাকলে সংখ্যা লিখুন। সর্বোচ্চ ২৫ জন।</small>
-            </Field>
+            </Field>}
           </div>}
           {step === 1 && <>
             <ShirtChoices label="আপনার টি-শার্টের মাপ বেছে নিন" name="participant-shirt" sizes={price?.available_sizes ?? []}
