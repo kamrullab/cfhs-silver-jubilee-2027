@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { RegistrationSuccess } from './RegistrationSuccess'
 import type { CardSnapshot } from './CardPreview'
@@ -34,6 +34,24 @@ type Guest = { key: string; full_name: string; relationship: string; age: string
 type Turnstile = {
   render: (element: HTMLElement, options: Record<string, unknown>) => string
   remove: (id: string) => void
+}
+
+function RegistrationFeeDialog({ entries }: { entries: [string, string][] }) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    dialog.showModal()
+    const timer = window.setTimeout(() => dialog.close(), 5000)
+    return () => { window.clearTimeout(timer); dialog.close() }
+  }, [])
+  return <dialog ref={dialogRef} className="registration-fee-dialog" aria-label="রেজিস্ট্রেশন ফি"
+    aria-describedby="registration-fee-hint" onCancel={event => event.preventDefault()}>
+    <img src="/jubilee-logo.png" alt="" width={400} height={400} />
+    <JubileeFees entries={entries} />
+    <p id="registration-fee-hint">৫ সেকেন্ড পর ফর্ম খুলবে</p>
+    <div className="registration-fee-progress" aria-hidden="true" />
+  </dialog>
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -247,6 +265,9 @@ export function Registration() {
   const hasForm = Boolean(options?.pricing.length && options?.paymentMethods.length)
   return <PublicPageFrame registration title="রজতজয়ন্তী রেজিস্ট্রেশন"
     intro={`রেজিস্ট্রেশন চলছে। শেষ হবে ${registrationDeadline}।`}>
+    {hasForm && options && <RegistrationFeeDialog entries={options.pricing.map(price => [
+      categories[price.category], taka.format(price.registration_fee_minor / 100),
+    ])} />}
     {!options && availability === 'loading' ? <p className="sr-only" role="status">রেজিস্ট্রেশনের তথ্য আনা হচ্ছে…</p> :
     <div className={hasForm && !previewDone ? 'registration-layout' : 'registration-layout registration-layout-stacked'}>
     <div className="registration-main">
@@ -342,23 +363,6 @@ export function Registration() {
           </div>
         </form>}
     </div>
-    <aside className="registration-sidebar" aria-label="ফি ও রেজিস্ট্রেশনের প্রস্তুতি">
-    {!preview && <JubileeFees entries={options?.pricing.length ? options.pricing.map(price => [
-      categories[price.category], taka.format(price.registration_fee_minor / 100),
-    ]) : undefined} />}
-    <div className="registration-guide">
-      <h2>রেজিস্ট্রেশনের আগে যা প্রস্তুত রাখবেন</h2>
-      <ul>
-        <li>নিজের নাম, মোবাইল নম্বর, ইমেইল ও ঠিকানা</li>
-        <li>প্রাক্তন শিক্ষার্থীদের পাসের সাল</li>
-        <li>অতিথি থাকলে তাঁদের নাম, সম্পর্ক ও টি-শার্টের মাপ</li>
-        <li>পেমেন্টের লেনদেন আইডি বা ছবি</li>
-      </ul>
-      <div className="registration-guide-link">
-        <a className="form-link" href="/my-registration">আগের রেজিস্ট্রেশন খুঁজুন</a>
-      </div>
-    </div>
-    </aside>
     </div>}
   </PublicPageFrame>
 }
