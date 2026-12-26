@@ -10,8 +10,16 @@ type Context = { request: Request; env: Env }
 const roles = new Set(['super_admin', 'registration_admin', 'finance_admin', 'event_manager'])
 const states = new Set(['submitted', 'unverified', 'verified', 'rejected'])
 
-function json(data: unknown, status = 200) {
-  return Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } })
+type AuthTokens = { access_token: string; refresh_token: string; expires_in: number }
+
+function adminCookie(token = '') {
+  return `cfhs_admin_refresh=${encodeURIComponent(token)}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${token ? 604800 : 0}`
+}
+
+function json(data: unknown, status = 200, cookie?: string) {
+  const headers = new Headers({ 'Cache-Control': 'private, no-store' })
+  if (cookie) headers.set('Set-Cookie', cookie)
+  return Response.json(data, { status, headers })
 }
 
 function isDate(value: string) {
@@ -51,6 +59,27 @@ export async function onRequest({ request, env }: Context) {
 
   try {
     let authorization = request.headers.get('Authorization')
+    let tokens: AuthTokens | undefined
+    if (write && action === 'logout') {
+      const response = json({ signedOut: true }, 200, adminCookie())
+      if (authorization?.startsWith('Bearer ')) {
+        await fetch(endpoint('/auth/v1/logout?scope=local'), {
+          method: 'POST', headers: { ...authHeaders, Authorization: authorization },
+        }).catch(() => undefined)
+      }
+      return response
+    }
+    if (write && action === 'session') {
+      const cookie = request.headers.get('Cookie')?.match(/(?:^|; *)cfhs_admin_refresh=([^;]+)/)?.[1]
+      if (!cookie) return json({ message: 'আবার লগইন করুন।' }, 401)
+      const refresh = await fetch(endpoint('/auth/v1/token?grant_type=refresh_token'), {
+        method: 'POST', headers: authHeaders,
+        body: JSON.stringify({ refresh_token: decodeURIComponent(cookie) }),
+      })
+      if ([400, 401, 403].includes(refresh.status)) return json({ message: 'আবার লগইন করুন।' }, 401, adminCookie())
+      if (!refresh.ok) throw new Error()
+      tokens = await refresh.json() as AuthTokens
+    }
     if (write && action === 'login') {
       const data = await body()
       if (typeof data?.email !== 'string' || typeof data.password !== 'string'
@@ -64,19 +93,22 @@ export async function onRequest({ request, env }: Context) {
       })
       if (login.status === 429) return json({ message: 'কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।' }, 429)
       if (!login.ok) return json({ message: 'লগইন করা যায়নি। তথ্য ও নিরাপত্তা যাচাই দেখে আবার চেষ্টা করুন।' }, 401)
-      const session = await login.json() as { access_token: string }
-      authorization = `Bearer ${session.access_token}`
+      tokens = await login.json() as AuthTokens
     }
+    if (tokens) authorization = `Bearer ${tokens.access_token}`
     if (!authorization?.startsWith('Bearer ')) return json({ message: 'আগে অ্যাডমিন হিসেবে লগইন করুন।' }, 401)
     const authenticated = await fetch(endpoint('/auth/v1/user'), { headers: { ...authHeaders, Authorization: authorization } })
+    if (authenticated.status === 429 || authenticated.status >= 500) throw new Error()
     if (!authenticated.ok) return json({ message: 'সেশন শেষ হয়েছে। আবার লগইন করুন।' }, 401)
     const user = await authenticated.json() as { id: string }
     if (!/^[0-9a-f-]{36}$/i.test(user.id)) throw new Error()
     const access = await fetch(endpoint(`/rest/v1/admin_users?select=role&active=eq.true&user_id=eq.${user.id}`), { headers: serverHeaders })
     if (!access.ok) throw new Error()
     const [admin] = await access.json() as { role: string }[]
-    if (!admin || !roles.has(admin.role)) return json({ message: 'অ্যাডমিন অনুমতি নেই।' }, 403)
-    if (write && action === 'login') return json({ role: admin.role, token: authorization.slice(7) })
+    if (!admin || !roles.has(admin.role)) return json({ message: 'অ্যাডমিন অনুমতি নেই।' }, 403, tokens ? adminCookie() : undefined)
+    if (tokens) return json({
+      role: admin.role, token: tokens.access_token, expiresAt: Date.now() + tokens.expires_in * 1000,
+    }, 200, adminCookie(tokens.refresh_token))
 
     if (action === 'attendance-gate') {
       if (!['super_admin', 'event_manager'].includes(admin.role)) {

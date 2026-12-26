@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
-export type AdminSession = { role: string; token: string }
+export type AdminSession = { role: string; token: string; expiresAt: number }
 const labels: Record<string, string> = {
   submitted: 'তথ্য জমা হয়েছে', unverified: 'যাচাই বাকি', verified: 'অনুমোদিত', rejected: 'প্রত্যাখ্যাত',
 }
@@ -60,9 +60,9 @@ export function AdminLogin({ onLogin }: { onLogin: (session: AdminSession) => vo
         body: JSON.stringify({ email: fields.get('email'), password: fields.get('password'), captchaToken: token || undefined }),
       })
       const data = await response.json() as Partial<AdminSession> & { message?: string }
-      if (!response.ok || !data.token || !data.role) {
+      if (!response.ok || !data.token || !data.role || !data.expiresAt) {
         setError(data.message ?? 'অ্যাডমিন প্রবেশ করা যায়নি।')
-      } else onLogin({ role: data.role, token: data.token })
+      } else onLogin({ role: data.role, token: data.token, expiresAt: data.expiresAt })
     } catch { setError('অ্যাডমিন সেবা এখন পাওয়া যাচ্ছে না।') }
     finally { password.value = ''; setBusy(false); setToken(''); setAttempt(value => value + 1) }
   }

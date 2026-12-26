@@ -37,7 +37,7 @@
 
 .workspace-brand { display: flex; align-items: center; gap: .65rem; color: #f2f7ed; font-weight: 700; line-height: 1.3; }
 .workspace-brand small { display: block; margin-top: .16rem; color: #c3d9ca; font-size: .79rem; font-weight: 500; }
-.workspace-mark { display: grid; place-items: center; flex: 0 0 2.5rem; height: 2.5rem; border: 1px solid #c7ae64; border-radius: .6rem; color: #f1d98d; background: #f8e2a210; }
+.workspace-mark { flex: 0 0 2.65rem; width: 2.65rem; height: 2.65rem; object-fit: contain; }
 
 .workspace-admin { display: grid; grid-template-columns: 14.5rem minmax(0, 1fr); }
 .workspace-rail { padding: 1.25rem .85rem; background: var(--admin-rail); color: #e6f0e7; }
@@ -52,7 +52,7 @@
   color: #d6e5db;
 }
 .workspace-nav button:hover { background: #ffffff0c; }
-.workspace-nav button[aria-pressed="true"] { background: #214c3d; color: white; border-inline-start-color: #e0c375; font-weight: 700; }
+.workspace-nav button[aria-pressed="true"] { background: #ffffff20; color: white; border-inline-start-color: #efcb90; font-weight: 700; }
 .workspace-main, .workspace-content { min-width: 0; }
 .workspace-toolbar {
   display: flex;
@@ -92,12 +92,77 @@
   .signin-title-break { display: none; }
   .workspace-rail { padding: .8rem; }
   .workspace-nav {
-    display: flex;
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     margin-top: .65rem;
     padding: .25rem;
   }
-  .workspace-nav button { flex: 0 0 auto; min-height: 2.35rem; border-inline-start: 0; padding: .35rem .6rem; }
+  .workspace-nav button { min-height: 2.75rem; border-inline-start: 0; padding: .35rem; text-align: center; }
   .workspace-content .admin-table th, .workspace-content .admin-table td { padding: .53rem; }
+}
+
+.workspace-admin {
+  --admin-muted: #645169;
+  --admin-line: #e5dbe6;
+  background: #f7f4f8;
+}
+.workspace-rail {
+  background: linear-gradient(155deg, #391638, #27122d);
+}
+.workspace-nav button {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  width: 100%;
+  color: #f3e8f4;
+}
+.workspace-nav-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.65rem;
+  min-height: 1.65rem;
+  border-radius: .5rem;
+  background: #ffffff12;
+  color: #ffe0a8;
+}
+.workspace-toolbar { min-height: 4.2rem; }
+.workspace-toolbar h1 { color: #451944; }
+.workspace-toolbar .workspace-toolbar-actions { flex-wrap: wrap; }
+.workspace-toolbar-actions > :is(a, span) {
+  padding: .3rem .65rem;
+  border-radius: .55rem;
+  background: #f1e7f1;
+  color: #51264f;
+}
+.workspace-toolbar-actions > a { font-weight: 700; }
+.workspace-content .notice {
+  border: 1px solid var(--admin-line);
+  border-radius: .95rem;
+  box-shadow: 0 8px 24px #35113308;
+}
+.workspace-content .admin-panel > :is(h2, h3) { color: #451944; }
+.workspace-content .admin-report-stats > div {
+  background: #f5eef6;
+  border-color: #ebdeec;
+  border-radius: .7rem;
+}
+.workspace-content .admin-report-stats dd { color: #451944; }
+.workspace-content .admin-table-scroll { overflow: auto; border: 1px solid var(--admin-line); border-radius: .7rem; }
+.workspace-content .admin-table th { background: #f2eaf3; color: #451944; }
+.workspace-content .admin-table tbody tr:nth-child(even) { background: #faf7fa; }
+.workspace-content .admin-table tbody tr:hover { background: #f3edf5; }
+.workspace-content .form-field :is(input, select, textarea) { width: 100%; min-width: 0; background-color: #fff; }
+.workspace-content .form-field :is(input[type="checkbox"], input[type="radio"]) { width: auto; }
+.workspace-content :is(.form-grid, .admin-fields, .admin-filters, fieldset) { min-width: 0; }
+.workspace-content .admin-sections button { border-color: #dfcfdf; border-radius: .55rem; }
+.workspace-content .admin-sections button[aria-pressed="true"] { background: #451944; }
+.workspace-admin :is(button, a, input, select, textarea):focus-visible,
+.workspace-signin :is(button, a, input):focus-visible { outline: 2px solid #987249; outline-offset: 3px; }
+@media (min-width: 48rem) {
+  .workspace-rail { position: sticky; top: 0; align-self: start; min-height: 100dvh; }
+}
+@media (max-width: 47.99rem) {
+  .workspace-nav button { flex-direction: column; justify-content: center; gap: .16rem; font-size: .85rem; line-height: 1.3; }
+  .workspace-nav-icon { width: 1.5rem; }
+  .workspace-toolbar { min-height: auto; }
+  .workspace-content .form-inline-actions { flex-wrap: wrap; }
 }
