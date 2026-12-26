@@ -191,8 +191,20 @@
 .public-page.registration-page .page-banner-inner p { color: #62405b; }
 .registration-emblem { width: clamp(2.65rem, 6vw, 4.2rem); height: auto; flex: none; }
 .registration-page .page-body { padding-top: clamp(.75rem, 2vw, 1.2rem); }
-.registration-main > .registration-form { gap: .7rem; padding: clamp(.8rem, 2vw, 1.35rem); }
+.registration-main > .registration-form { gap: .8rem; padding: clamp(.8rem, 2vw, 1.35rem); box-shadow: 0 .45rem 1.5rem #46143f12; }
 .registration-form h2 { color: var(--school-plum); margin: 0; }
+.registration-step-heading { padding: .62rem .75rem; border-inline-start: 3px solid #a676a0; border-radius: .4rem; background: #f9f3f8; }
+.registration-step-heading h2 { scroll-margin-top: .75rem; }
+.registration-step-heading p { color: #62405b; font-size: .9rem; }
+.registration-progress { display: block; width: 100%; height: .32rem; accent-color: var(--jubilee-forest); }
+.registration-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; padding-top: .08rem; }
+.registration-form-actions .button, .registration-back { min-height: 2.75rem; padding: .58rem .85rem; }
+.registration-back { border: 1px solid var(--jubilee-border); border-radius: .5rem; color: var(--school-plum); background: #fff; font-weight: 700; cursor: pointer; }
+.registration-back:hover { background: var(--school-lilac); }
+.registration-fee-summary { display: grid; gap: .25rem; padding: .6rem .75rem; border: 1px solid #d7e7da; border-radius: .55rem; background: #f0f7f2; }
+.registration-fee-summary dd { white-space: nowrap; }
+.registration-fee-summary div:last-child { border-color: #c9e0ce; color: var(--jubilee-forest); }
+.registration-fee-summary div:only-child { border-top: 0; }
 .registration-form .form-grid { gap: .65rem .85rem; }
 .registration-form fieldset, .registration-form .form-field { min-width: 0; }
 .registration-layout-stacked .registration-main { width: min(100%, 42rem); margin-inline: auto; }
@@ -236,6 +248,8 @@
 .registration-step-number { display: grid; place-items: center; width: 1.4rem; aspect-ratio: 1; flex: none; border-radius: 50%; background: #e9dde8; color: var(--school-plum); font-weight: 700; }
 .registration-steps li[aria-current="step"] { background: var(--school-lilac); border-color: #cdb1c8; color: var(--school-plum); font-weight: 700; }
 .registration-steps li[aria-current="step"] .registration-step-number { background: var(--school-plum); color: #fff; }
+.registration-steps li[data-complete="true"] { background: #edf6ef; border-color: #d1e5d7; }
+.registration-steps li[data-complete="true"] .registration-step-number { background: var(--jubilee-forest); color: #fff; }
 .site-footer { background: var(--school-plum-dark); border-top: 1px solid #815478; }
 .jubilee-welcome {
   position: fixed;
@@ -311,8 +325,9 @@
   .page-banner-actions, .public-page-actions { justify-content: center; }
   .registration-page .page-banner-inner, .registration-page .page-body { width: min(100% - 1.5rem, 40rem); }
   .registration-page .page-banner-inner { flex-direction: column-reverse; gap: .45rem; }
-  .registration-form h2 { text-align: center; }
-  .registration-form > .flex { justify-content: center; }
+  .registration-step-heading { border-inline-start: 0; text-align: center; }
+  .registration-form-actions { justify-content: stretch; }
+  .registration-form-actions .button { flex: 1; }
   .footer-layout { flex-direction: column; align-items: center; text-align: center; gap: .65rem; }
   .footer-layout nav { justify-content: center; }
 }

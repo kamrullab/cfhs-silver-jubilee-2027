@@ -14,6 +14,12 @@ const categories: Record<string, string> = {
   former_teacher: 'প্রাক্তন শিক্ষক', guest: 'অতিথি', other: 'অন্যান্য',
 }
 const steps = ['ব্যক্তিগত তথ্য', 'অতিথি ও টি-শার্ট', 'অনুদান ও ফি', 'পেমেন্ট']
+const stepHints = [
+  'নিজের তথ্য ও রেজিস্ট্রেশনের ধরন দিন।',
+  'টি-শার্টের মাপ বেছে নিন। সঙ্গে কেউ এলে অতিথি যোগ করুন।',
+  'ফি মিলিয়ে নিন। অনুদান দিতে চাইলে এখানেই যোগ করুন।',
+  'পেমেন্ট মাধ্যম বেছে নিয়ে লেনদেনের তথ্য দিন।',
+]
 const taka = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT' })
 
 type Price = {
@@ -75,6 +81,14 @@ export function Registration() {
   const previewMode = publicPreview || (import.meta.env.DEV && !import.meta.env.VITE_PAGES_API_ORIGIN)
   const preview = previewMode
   const [step, setStep] = useState(0)
+  const stepHeading = useRef<HTMLHeadingElement>(null)
+  const previousStep = useRef(step)
+  useEffect(() => {
+    if (previousStep.current === step) return
+    previousStep.current = step
+    stepHeading.current?.focus({ preventScroll: true })
+    stepHeading.current?.scrollIntoView({ block: 'start' })
+  }, [step])
   const [person, setPerson] = useState({
     full_name: '', mobile_e164: '', email: '', mailing_address: '', category: '',
     passing_year: '', class_name: '', occupation: '', shirt_size: '',
@@ -305,13 +319,17 @@ export function Registration() {
         <section className="notice registration-state" role="status"><h2>ফি ও পেমেন্টের তথ্য প্রকাশিত হয়নি</h2>
           <p>আয়োজকেরা নির্দেশনা প্রকাশ করলে রেজিস্ট্রেশন করতে পারবেন।</p></section> :
         <form className="registration-form notice" onSubmit={submit}>
+          <progress className="registration-progress" value={step + 1} max={steps.length} aria-label="রেজিস্ট্রেশনের অগ্রগতি" />
           <ol className="registration-steps" aria-label="রেজিস্ট্রেশনের ধাপ">
-            {steps.map((title, index) => <li key={title} aria-current={step === index ? 'step' : undefined}>
+            {steps.map((title, index) => <li key={title} aria-current={step === index ? 'step' : undefined} data-complete={index < step}>
               <span className="registration-step-number" aria-hidden="true">{(index + 1).toLocaleString('bn-BD')}</span>
               <span>{title}</span>
             </li>)}
           </ol>
-          <h2>{steps[step]}</h2>
+          <div className="registration-step-heading">
+            <h2 ref={stepHeading} tabIndex={-1}>{steps[step]}</h2>
+            <p>{stepHints[step]}</p>
+          </div>
           {step === 0 && <div className="form-grid">
             <Field label="সম্পূর্ণ নাম"><input id="registration-name" name="name" autoComplete="name" maxLength={160} placeholder="Full name" required value={person.full_name} onChange={e => update('full_name', e.target.value)} /></Field>
             <Field label="মোবাইল নম্বর"><input id="registration-tel" name="tel" type="tel" autoComplete="tel" placeholder="01XXXXXXXXX" dir="ltr" required value={person.mobile_e164} onChange={e => update('mobile_e164', asciiDigits(e.target.value))} /></Field>
@@ -358,16 +376,18 @@ export function Registration() {
             <Field label="পেমেন্টের ছবি (সর্বোচ্চ ৫ এমবি)"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setScreenshot(e.target.files?.[0])} /></Field>
             <div id="registration-challenge" /></>}
           </>}
-          {step > 0 && <dl className="notice form-total" aria-live="polite">
-            <div><dt>নিজের রেজিস্ট্রেশন</dt><dd>{taka.format(ownFee / 100)}</dd></div>
-            <div><dt>অতিথির ফি</dt><dd>{taka.format(guestFee / 100)}</dd></div>
-            <div><dt>টি-শার্ট</dt><dd>{taka.format(shirtFee / 100)}</dd></div>
-            <div><dt>অতিরিক্ত অবদান</dt><dd>{taka.format(extraFee / 100)}</dd></div>
+          {price && <dl className="registration-fee-summary form-total" aria-live="polite">
+            {step > 0 && <>
+              <div><dt>নিজের রেজিস্ট্রেশন</dt><dd>{taka.format(ownFee / 100)}</dd></div>
+              {guestFee > 0 && <div><dt>অতিথির ফি</dt><dd>{taka.format(guestFee / 100)}</dd></div>}
+              {shirtFee > 0 && <div><dt>টি-শার্ট</dt><dd>{taka.format(shirtFee / 100)}</dd></div>}
+              {extraFee > 0 && <div><dt>অতিরিক্ত অবদান</dt><dd>{taka.format(extraFee / 100)}</dd></div>}
+            </>}
             <div><dt>সর্বমোট</dt><dd>{taka.format((ownFee + guestFee + shirtFee + extraFee) / 100)}</dd></div>
           </dl>}
           {error && <p className="form-error" role="alert">{error}</p>}
-          <div className="flex flex-wrap gap-4">
-            {step > 0 && <button type="button" className="form-link" disabled={busy} onClick={() => { setError(''); setToken(''); setStep(step - 1) }}>আগের ধাপ</button>}
+          <div className="registration-form-actions">
+            {step > 0 && <button type="button" className="registration-back" disabled={busy} onClick={() => { setError(''); setToken(''); setStep(step - 1) }}>আগের ধাপ</button>}
             <button className="button" disabled={busy} type="submit">{step < 3 ? 'পরের ধাপ' : preview ? 'পরীক্ষা শেষ করুন' : busy ? 'জমা হচ্ছে…' : 'রেজিস্ট্রেশন জমা দিন'}</button>
           </div>
         </form>}
