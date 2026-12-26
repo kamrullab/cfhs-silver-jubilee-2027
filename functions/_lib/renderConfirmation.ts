@@ -59,7 +59,6 @@ function cardHtml(card: RegistrationCard, url: URL) {
     ['পেমেন্ট মাধ্যম', card.paymentMethod],
     ['পেমেন্টের অবস্থা', card.paymentAutoApproved ? 'স্বয়ংক্রিয়ভাবে অনুমোদিত' : statuses[card.paymentStatus]],
     ['রেজিস্ট্রেশনের সময়', date.format(card.registeredAt)],
-    ['কার্ড তৈরির সময়', date.format(new Date())],
   ]
   return `<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="referrer" content="no-referrer">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap">

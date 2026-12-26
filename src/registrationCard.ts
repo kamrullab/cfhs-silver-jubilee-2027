@@ -25,6 +25,13 @@ const currency = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: '
 const date = new Intl.DateTimeFormat('bn-BD', {
   dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Dhaka',
 })
+const downloadDate = new Intl.DateTimeFormat('bn-BD', {
+  dateStyle: 'long', timeStyle: 'medium', timeZone: 'Asia/Dhaka',
+})
+
+export function formatCardDownloadTime(value: Date) {
+  return downloadDate.format(value)
+}
 const status = {
   submitted: 'পেমেন্টের তথ্য জমা হয়েছে',
   unverified: 'লেনদেন যাচাই বাকি',
@@ -66,7 +73,7 @@ function drawQr(ctx: CanvasRenderingContext2D, matrix: readonly (readonly boolea
   if (modules < 21 || modules > 177 || (modules - 21) % 4 !== 0
     || matrix.some(row => row.length !== modules)) throw new Error('Invalid QR matrix')
   const quiet = 4
-  const scale = Math.floor(352 / (modules + quiet * 2))
+  const scale = Math.floor(500 / (modules + quiet * 2))
   const side = (modules + quiet * 2) * scale
   const x = Math.floor((width - side) / 2)
   ctx.fillStyle = '#ffffff'
@@ -81,6 +88,7 @@ function drawQr(ctx: CanvasRenderingContext2D, matrix: readonly (readonly boolea
 export async function renderRegistrationCard(
   card: RegistrationCard,
   qr: readonly (readonly boolean[])[],
+  downloadedAt?: Date,
 ): Promise<Blob> {
   const sample = 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী রেজিস্ট্রেশন'
   const logo = new Image()
@@ -116,7 +124,7 @@ export async function renderRegistrationCard(
     ['পেমেন্ট মাধ্যম', card.paymentMethod],
     ['পেমেন্ট স্ট্যাটাস', card.paymentAutoApproved ? 'স্বয়ংক্রিয়ভাবে অনুমোদিত' : status[card.paymentStatus]],
     ['রেজিস্ট্রেশনের সময়', date.format(card.registeredAt)],
-    ['কার্ড তৈরির সময়', date.format(new Date())],
+    ...(downloadedAt ? [['ডাউনলোডের সময়', formatCardDownloadTime(downloadedAt)] as [string, string]] : []),
   ]
 
   ctx.font = font(32)
@@ -125,7 +133,7 @@ export async function renderRegistrationCard(
   const rowsHeight = rows.reduce((height, row) => height + row.lines.length * 44 + 22, 0)
   const contact = wrap(ctx, card.committeeContact, width - inset * 2)
   canvas.width = width
-  canvas.height = 846 + rowsHeight + contact.length * 44
+  canvas.height = 994 + rowsHeight + contact.length * 44
   ctx.textBaseline = 'top'
   ctx.fillStyle = '#f8f6f8'
   ctx.fillRect(0, 0, width, canvas.height)

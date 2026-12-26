@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { create } from 'qrcode'
-import { downloadRegistrationCard, renderRegistrationCard } from './registrationCard'
+import { downloadRegistrationCard, formatCardDownloadTime, renderRegistrationCard } from './registrationCard'
 import type { RegistrationCard } from './registrationCard'
 
 export type CardSnapshot = Omit<RegistrationCard, 'registeredAt'> & {
@@ -9,10 +9,13 @@ export type CardSnapshot = Omit<RegistrationCard, 'registeredAt'> & {
 }
 
 export function CardPreview({ snapshot }: { snapshot: CardSnapshot }) {
-  const [card, setCard] = useState<{ jpeg: Blob; url: string }>()
+  const [card, setCard] = useState<{ matrix: boolean[][]; url: string }>()
   const [loadedUrl, setLoadedUrl] = useState<string>()
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [downloading, setDownloading] = useState(false)
+  const [downloadedAt, setDownloadedAt] = useState<Date>()
+  const [downloadFailed, setDownloadFailed] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -30,7 +33,7 @@ export function CardPreview({ snapshot }: { snapshot: CardSnapshot }) {
       }, matrix)
       if (!cancelled) {
         objectUrl = URL.createObjectURL(jpeg)
-        setCard({ jpeg, url: objectUrl })
+        setCard({ matrix, url: objectUrl })
       }
     }
 
@@ -40,6 +43,22 @@ export function CardPreview({ snapshot }: { snapshot: CardSnapshot }) {
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
   }, [snapshot, attempt])
+
+  async function download() {
+    if (!card || downloading) return
+    setDownloading(true)
+    setDownloadFailed(false)
+    const time = new Date()
+    try {
+      const jpeg = await renderRegistrationCard({ ...snapshot, registeredAt: new Date(snapshot.registeredAt) }, card.matrix, time)
+      downloadRegistrationCard(jpeg, snapshot.id)
+      setDownloadedAt(time)
+    } catch {
+      setDownloadFailed(true)
+    } finally {
+      setDownloading(false)
+    }
+  }
 
   if (failed) return <div>
     <p role="alert">রেজিস্ট্রেশন কার্ড তৈরি করা যায়নি।</p>
@@ -54,10 +73,14 @@ export function CardPreview({ snapshot }: { snapshot: CardSnapshot }) {
       <img src={card.url} alt={`রেজিস্ট্রেশন কার্ড ${snapshot.id}`} onLoad={() => setLoadedUrl(card.url)} />
     </a>
     {loadedUrl === card.url && <div className="success-card-tools">
-      <button type="button" className="button" onClick={() => downloadRegistrationCard(card.jpeg, snapshot.id)}>
-        <span aria-hidden="true">↓</span> কার্ড ডাউনলোড করুন
+      <button type="button" className="button" disabled={downloading} onClick={() => void download()}>
+        <span aria-hidden="true">↓</span> {downloading ? 'তৈরি হচ্ছে…' : 'কার্ড ডাউনলোড করুন'}
       </button>
       <button type="button" className="form-link print-action" onClick={() => window.print()}>কার্ড প্রিন্ট করুন</button>
     </div>}
+    {downloadedAt && <p className="success-download-time" role="status">
+      ডাউনলোডের সময় <time dateTime={downloadedAt.toISOString()}>{formatCardDownloadTime(downloadedAt)}</time>
+    </p>}
+    {downloadFailed && <p className="form-error" role="alert">কার্ড ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।</p>}
   </div>
 }
