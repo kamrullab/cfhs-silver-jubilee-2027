@@ -69,6 +69,20 @@ function RegistrationFeeDialog({ entries }: { entries: [string, string][] }) {
   </dialog>
 }
 
+function ShirtChoices({ label, name, sizes, value, onChange }: {
+  label: string; name: string; sizes: string[]; value: string; onChange: (size: string) => void
+}) {
+  return <fieldset className="registration-shirt">
+    <legend>{label}</legend>
+    <div className="registration-shirt-options">
+      {['', ...sizes].map(size => <label key={size}>
+        <input type="radio" name={name} value={size} checked={value === size} onChange={() => onChange(size)} />
+        <span>{size || 'টি-শার্ট নেব না'}</span>
+      </label>)}
+    </div>
+  </fieldset>
+}
+
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="form-field"><span>{label}</span>{children}</label>
 }
@@ -94,7 +108,7 @@ export function Registration() {
     passing_year: '', class_name: '', occupation: '', shirt_size: '',
   })
   const [guests, setGuests] = useState<Guest[]>([])
-  const [amounts, setAmounts] = useState<Record<number, string>>({})
+  const [amounts, setAmounts] = useState<Partial<Record<number, string>>>({})
   const [methodCode, setMethodCode] = useState('')
   const [sender, setSender] = useState('')
   const [transaction, setTransaction] = useState('')
@@ -190,14 +204,9 @@ export function Registration() {
     setGuests(previous => previous.map(guest => guest.key === key ? { ...guest, [name]: value } : guest))
   }
 
-  function shirtOptions() {
-    return <><option value="">No T-shirt</option>
-      {price?.available_sizes.map(size => <option key={size}>{size}</option>)}</>
-  }
-
   const contributions = options?.contributions.flatMap(option => {
     const value = amounts[option.id]
-    if (!value) return []
+    if (value === undefined) return []
     const minor = option.fixed_amount_minor ?? Math.round(Number(value) * 100)
     return Number.isSafeInteger(minor) && minor > 0 ? [{ option_id: option.id, amount_minor: minor }] : []
   }) ?? []
@@ -349,24 +358,40 @@ export function Registration() {
             <Field label="পেশা (ঐচ্ছিক)"><input maxLength={160} placeholder="Occupation" value={person.occupation} onChange={e => update('occupation', e.target.value)} /></Field>
           </div>}
           {step === 1 && <>
-            <Field label="নিজের টি-শার্ট"><select value={person.shirt_size} onChange={e => update('shirt_size', e.target.value)}>{shirtOptions()}</select></Field>
+            <ShirtChoices label="আপনার টি-শার্টের মাপ বেছে নিন" name="participant-shirt" sizes={price?.available_sizes ?? []}
+              value={person.shirt_size} onChange={size => update('shirt_size', size)} />
             {guests.map((guest, index) => <fieldset key={guest.key} className="notice form-grid">
               <legend>অতিথি {new Intl.NumberFormat('bn-BD').format(index + 1)}</legend>
               <Field label="অতিথির নাম"><input required maxLength={160} placeholder="Guest name" value={guest.full_name} onChange={e => updateGuest(guest.key, 'full_name', e.target.value)} /></Field>
               <Field label="সম্পর্ক"><input required maxLength={80} placeholder="Relationship" value={guest.relationship} onChange={e => updateGuest(guest.key, 'relationship', e.target.value)} /></Field>
               <Field label="বয়স (ঐচ্ছিক)"><input type="number" min={0} max={130} placeholder="Age" value={guest.age} onChange={e => updateGuest(guest.key, 'age', e.target.value)} /></Field>
-              <Field label="টি-শার্ট"><select value={guest.shirt_size} onChange={e => updateGuest(guest.key, 'shirt_size', e.target.value)}>{shirtOptions()}</select></Field>
+              <ShirtChoices label="অতিথির টি-শার্টের মাপ" name={`guest-shirt-${guest.key}`} sizes={price?.available_sizes ?? []}
+                value={guest.shirt_size} onChange={size => updateGuest(guest.key, 'shirt_size', size)} />
               <button type="button" className="form-link" onClick={() => setGuests(guests.filter(item => item.key !== guest.key))}>অতিথি সরান</button>
             </fieldset>)}
             <button type="button" className="form-link" disabled={guests.length >= 25} onClick={() => setGuests([
               ...guests, { key: crypto.randomUUID(), full_name: '', relationship: '', age: '', shirt_size: '' },
             ])}>অতিরিক্ত অতিথি যুক্ত করুন</button>
           </>}
-          {step === 2 && <div className="form-grid">
+          {step === 2 && <div className="registration-donations">
             {!options.contributions.length && <p>ঐচ্ছিক অনুদানের কোনো খাত এখন চালু নেই।</p>}
-            {options.contributions.map(option => option.fixed_amount_minor !== null
-              ? <label key={option.id}><input type="checkbox" checked={Boolean(amounts[option.id])} onChange={e => setAmounts({ ...amounts, [option.id]: e.target.checked ? '1' : '' })} /> {option.label_bn} · {taka.format(option.fixed_amount_minor / 100)}</label>
-              : <Field key={option.id} label={`${option.label_bn} (টাকা)`}><input type="number" min="0" max="21474836.47" step="0.01" placeholder="0.00" value={amounts[option.id] ?? ''} onChange={e => setAmounts({ ...amounts, [option.id]: e.target.value })} /></Field>)}
+            {options.contributions.map(option => {
+              const amount = amounts[option.id]
+              const enabled = amount !== undefined
+              const custom = option.fixed_amount_minor === null
+              const amountId = `contribution-amount-${option.id}`
+              return <div className="registration-donation" key={option.id}>
+                <label className="registration-donation-toggle">
+                  <input type="checkbox" checked={enabled} aria-controls={custom && enabled ? amountId : undefined}
+                    onChange={e => setAmounts({ ...amounts, [option.id]: e.target.checked ? '' : undefined })} />
+                  {option.label_bn === 'অনুদান' ? 'আমি অনুদান দিতে চাই' : option.label_bn}
+                  {option.fixed_amount_minor !== null && ` · ${taka.format(option.fixed_amount_minor / 100)}`}
+                </label>
+                {custom && enabled && <div id={amountId}>
+                  <Field label={`${option.label_bn} (টাকা)`}><input type="number" inputMode="decimal" min="0.01" max="21474836.47" step="0.01" required placeholder="Amount" value={amount} onChange={e => setAmounts({ ...amounts, [option.id]: e.target.value })} /></Field>
+                </div>}
+              </div>
+            })}
           </div>}
           {step === 3 && <>
             <PaymentMethods methods={options.paymentMethods} selected={methodCode} onSelect={setMethodCode} />
