@@ -177,6 +177,21 @@ export function Registration() {
       return
     }
     if (step < 3) {
+      if (step === 0) {
+        const fields = new FormData(event.currentTarget)
+        const mobile = asciiDigits(String(fields.get('tel') ?? '')).replace(/[\s().-]/g, '')
+        if (!/^\+?[0-9]{8,15}$/.test(mobile)) {
+          setError('সঠিক মোবাইল নম্বর দিন।')
+          return
+        }
+        setPerson(previous => ({
+          ...previous,
+          full_name: String(fields.get('name') ?? ''),
+          mobile_e164: mobile,
+          email: String(fields.get('email') ?? ''),
+          mailing_address: String(fields.get('street-address') ?? ''),
+        }))
+      }
       setStep(step + 1)
       return
     }
@@ -274,10 +289,10 @@ export function Registration() {
           </ol>
           <h2>{steps[step]}</h2>
           {step === 0 && <div className="form-grid">
-            <Field label="সম্পূর্ণ নাম"><input autoComplete="name" maxLength={160} placeholder="Full name" required value={person.full_name} onChange={e => update('full_name', e.target.value)} /></Field>
-            <Field label="মোবাইল নম্বর"><input type="tel" autoComplete="tel" placeholder="01XXXXXXXXX" dir="ltr" pattern="(?:[+]?[0-9]{8,15})" required value={person.mobile_e164} onChange={e => update('mobile_e164', asciiDigits(e.target.value))} /></Field>
-            <Field label="ইমেইল"><input type="email" autoComplete="email" placeholder="name@example.com" maxLength={254} required value={person.email} onChange={e => update('email', e.target.value)} /></Field>
-            <Field label="ঠিকানা"><input autoComplete="street-address" placeholder="Street address" maxLength={500} required value={person.mailing_address} onChange={e => update('mailing_address', e.target.value)} /></Field>
+            <Field label="সম্পূর্ণ নাম"><input id="registration-name" name="name" autoComplete="name" maxLength={160} placeholder="Full name" required value={person.full_name} onChange={e => update('full_name', e.target.value)} /></Field>
+            <Field label="মোবাইল নম্বর"><input id="registration-tel" name="tel" type="tel" autoComplete="tel" placeholder="01XXXXXXXXX" dir="ltr" required value={person.mobile_e164} onChange={e => update('mobile_e164', asciiDigits(e.target.value))} /></Field>
+            <Field label="ইমেইল"><input id="registration-email" name="email" type="email" autoComplete="email" placeholder="name@example.com" maxLength={254} required value={person.email} onChange={e => update('email', e.target.value)} /></Field>
+            <Field label="ঠিকানা"><input id="registration-address" name="street-address" autoComplete="street-address" placeholder="Street address" maxLength={500} required value={person.mailing_address} onChange={e => update('mailing_address', e.target.value)} /></Field>
             <Field label="রেজিস্ট্রেশনের ধরন"><select required value={person.category} onChange={e => {
               setPerson(previous => ({ ...previous, category: e.target.value, passing_year: '', class_name: '', shirt_size: '' }))
               setGuests(previous => previous.map(guest => ({ ...guest, shirt_size: '' })))
