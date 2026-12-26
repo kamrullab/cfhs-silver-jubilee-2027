@@ -109,13 +109,14 @@ export async function renderRegistrationCard(
       [guest.name, guest.relationship, `টি-শার্ট: ${guest.shirt ?? 'নেই'}`].filter(Boolean).join(' · '),
     ]),
     ['নিজের রেজিস্ট্রেশন ফি', money(card.registrationFee)],
-    ['অতিথি ফি', money(card.guestFee)],
-    ['টি-শার্ট ফি', money(card.shirtFee)],
-    ['অতিরিক্ত অবদান', money(card.contributions)],
+    ...(card.guestFee ? [['অতিথি ফি', money(card.guestFee)] as [string, string]] : []),
+    ...(card.shirtFee ? [['টি-শার্ট ফি', money(card.shirtFee)] as [string, string]] : []),
+    ...(card.contributions ? [['অতিরিক্ত অবদান', money(card.contributions)] as [string, string]] : []),
     ['সর্বমোট', money(card.total)],
     ['পেমেন্ট মাধ্যম', card.paymentMethod],
     ['পেমেন্ট স্ট্যাটাস', card.paymentAutoApproved ? 'স্বয়ংক্রিয়ভাবে অনুমোদিত' : status[card.paymentStatus]],
-    ['রেজিস্ট্রেশনের তারিখ', date.format(card.registeredAt)],
+    ['রেজিস্ট্রেশনের সময়', date.format(card.registeredAt)],
+    ['কার্ড তৈরির সময়', date.format(new Date())],
   ]
 
   ctx.font = font(32)
@@ -124,42 +125,44 @@ export async function renderRegistrationCard(
   const rowsHeight = rows.reduce((height, row) => height + row.lines.length * 44 + 22, 0)
   const contact = wrap(ctx, card.committeeContact, width - inset * 2)
   canvas.width = width
-  canvas.height = 920 + rowsHeight + contact.length * 44
+  canvas.height = 846 + rowsHeight + contact.length * 44
   ctx.textBaseline = 'top'
   ctx.fillStyle = '#f8f6f8'
   ctx.fillRect(0, 0, width, canvas.height)
-  const header = ctx.createLinearGradient(0, 0, width, 346)
+  const header = ctx.createLinearGradient(0, 0, width, 272)
   header.addColorStop(0, '#2e0e2a')
   header.addColorStop(1, '#693060')
   ctx.fillStyle = header
-  ctx.fillRect(0, 0, width, 346)
+  ctx.fillRect(0, 0, width, 272)
   ctx.fillStyle = '#b32635'
-  ctx.fillRect(0, 346, width, 6)
+  ctx.fillRect(0, 272, width, 6)
   ctx.strokeStyle = '#ad84a6'
   ctx.lineWidth = 3
   ctx.strokeRect(27, 27, width - 54, canvas.height - 54)
 
-  const logoWidth = 170
+  const logoWidth = 150
   const logoHeight = logoWidth * logo.naturalHeight / logo.naturalWidth
   const logoX = width - inset - logoWidth
-  const logoY = (346 - logoHeight) / 2
+  const logoY = (272 - logoHeight) / 2
   ctx.drawImage(logo, logoX, logoY, logoWidth, logoHeight)
 
   ctx.fillStyle = '#eed6ec'
   ctx.font = font(36, 700)
-  ctx.fillText('চর ফকিরা উচ্চ বিদ্যালয়', inset, 79)
+  ctx.fillText('চর ফকিরা উচ্চ বিদ্যালয়', inset, 49)
   ctx.fillStyle = '#ffffff'
   ctx.font = font(63, 700)
-  ctx.fillText('রজতজয়ন্তী ২০২৭', inset, 137)
+  ctx.fillText('রজতজয়ন্তী ২০২৭', inset, 100)
   ctx.font = font(34)
-  ctx.fillText('রেজিস্ট্রেশন কার্ড', inset, 245)
+  ctx.fillText('রেজিস্ট্রেশন কার্ড', inset, 192)
 
-  let y = 389
-  for (const { label, lines } of rows) {
+  let y = 315
+  for (const [index, { label, lines }] of rows.entries()) {
     const rowHeight = lines.length * 44 + 22
-    if (label === 'সর্বমোট') {
-      ctx.fillStyle = '#e3f1e7'
-      ctx.fillRect(inset - 15, y - 6, width - 2 * inset + 30, rowHeight)
+    if (label === 'সর্বমোট' || index === 0 || index % 2 === 0) {
+      ctx.fillStyle = label === 'সর্বমোট' ? '#e3f1e7' : index === 0 ? '#eee1ed' : '#ffffff'
+      ctx.beginPath()
+      ctx.roundRect(inset - 15, y - 6, width - 2 * inset + 30, rowHeight, 8)
+      ctx.fill()
     }
     ctx.fillStyle = '#46143f'
     ctx.font = font(30, 700)

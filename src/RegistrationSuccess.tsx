@@ -1,6 +1,22 @@
+import { useEffect, useState } from 'react'
 import { CardPreview } from './CardPreview'
 import type { CardSnapshot } from './CardPreview'
 import './registrationSuccess.css'
+
+const dhakaDate = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'long', timeZone: 'Asia/Dhaka' })
+const dhakaTime = new Intl.DateTimeFormat('bn-BD', { timeStyle: 'medium', timeZone: 'Asia/Dhaka' })
+
+function CardClock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return <div className="success-clock">
+    <span>বাংলাদেশ সময়</span>
+    <time dateTime={now.toISOString()}>{dhakaDate.format(now)} <b>{dhakaTime.format(now)}</b></time>
+  </div>
+}
 
 export function RegistrationSuccess({ id, card, mobile }: {
   id?: string; card?: CardSnapshot; mobile?: string
@@ -32,7 +48,10 @@ export function RegistrationSuccess({ id, card, mobile }: {
           </dl>}
           {card?.paymentAutoApproved && <p className="success-payment-note">প্রয়োজনে পেমেন্ট যাচাই করা হতে পারে।</p>}
           <section className="success-card" aria-labelledby="success-card-heading">
-            <h2 id="success-card-heading">রেজিস্ট্রেশন কার্ড</h2>
+            <div className="success-card-heading">
+              <h2 id="success-card-heading">রেজিস্ট্রেশন কার্ড</h2>
+              <CardClock />
+            </div>
             {card ? <CardPreview snapshot={mobile ? { ...card, maskedMobile: mobile } : card} /> : <p>কার্ডটি এখন পাওয়া যাচ্ছে না। প্রয়োজন হলে আয়োজকদের সঙ্গে যোগাযোগ করুন।</p>}
           </section>
         </> : <>

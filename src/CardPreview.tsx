@@ -55,7 +55,7 @@ export function CardPreview({ snapshot }: { snapshot: CardSnapshot }) {
     </a>
     {loadedUrl === card.url && <div className="success-card-tools">
       <button type="button" className="button" onClick={() => downloadRegistrationCard(card.jpeg, snapshot.id)}>
-        কার্ড ডাউনলোড করুন
+        <span aria-hidden="true">↓</span> কার্ড ডাউনলোড করুন
       </button>
       <button type="button" className="form-link print-action" onClick={() => window.print()}>কার্ড প্রিন্ট করুন</button>
     </div>}

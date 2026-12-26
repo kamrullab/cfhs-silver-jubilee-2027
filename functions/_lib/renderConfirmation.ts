@@ -17,7 +17,7 @@ const statuses = {
   verified: 'পেমেন্ট যাচাই হয়েছে', rejected: 'পেমেন্টে সমস্যা পাওয়া গেছে',
 }
 const taka = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT', minimumFractionDigits: 0 })
-const date = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'long', timeZone: 'Asia/Dhaka' })
+const date = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Dhaka' })
 
 export type Snapshot = Omit<RegistrationCard, 'registeredAt'> & { registeredAt: string; verificationReference: string }
 
@@ -58,7 +58,8 @@ function cardHtml(card: RegistrationCard, url: URL) {
     ['সর্বমোট', taka.format(card.total / 100)],
     ['পেমেন্ট মাধ্যম', card.paymentMethod],
     ['পেমেন্টের অবস্থা', card.paymentAutoApproved ? 'স্বয়ংক্রিয়ভাবে অনুমোদিত' : statuses[card.paymentStatus]],
-    ['নিবন্ধনের তারিখ', date.format(card.registeredAt)],
+    ['রেজিস্ট্রেশনের সময়', date.format(card.registeredAt)],
+    ['কার্ড তৈরির সময়', date.format(new Date())],
   ]
   return `<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="referrer" content="no-referrer">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap">
@@ -66,9 +67,10 @@ function cardHtml(card: RegistrationCard, url: URL) {
     *{box-sizing:border-box}body{margin:0;background:#2e0e2a;color:#291e29;font:32px/1.45 "Hind Siliguri",sans-serif}
     main{margin:28px;border:3px solid #ad84a6;background:#f8f6f8}
     header{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:48px 60px;background:linear-gradient(135deg,#2e0e2a,#693060);color:#eed6ec;border-bottom:6px solid #b32635}
-    header img{width:170px;height:auto;flex:none}
+    header img{width:150px;height:auto;flex:none}
     p,h1,dl,dd{margin:0}h1{font-size:62px;color:white}
     dl{padding:25px 60px}dl div{display:grid;grid-template-columns:32% 1fr;gap:24px;padding:10px 0;border-bottom:1px solid #e5dae4}
+    dl div:nth-child(odd){background:#fff}dl div:first-child{background:#eee1ed;font-weight:700}
     dt{font-weight:700;color:#46143f}dd{overflow-wrap:anywhere}
     dl .total{background:#e3f1e7;color:#0d5835;font-weight:700;padding-inline:12px}
     footer{text-align:center;color:#46143f;padding:16px 60px 48px}svg{display:block;margin:0 auto 18px}
