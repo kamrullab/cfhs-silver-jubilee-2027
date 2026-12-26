@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { PublicPageFrame } from './PublicPageFrame'
 import { publicPreview } from './publicPreview'
 import { asciiDigits } from './formInput'
+import './registrationLookup.css'
 
 type Match = { reference: string }
 const bn = new Intl.NumberFormat('bn-BD')
@@ -42,9 +42,16 @@ export function RegistrationLookup() {
     } finally { setBusy(false) }
   }
 
-  return <PublicPageFrame tone="blue" title="আমার রেজিস্ট্রেশন খুঁজুন" intro="রেজিস্ট্রেশনের সময় দেওয়া মোবাইল নম্বর দিয়ে রেজিস্ট্রেশন খুঁজুন।">
-    <div className="lookup-layout">
-      <section className="notice lookup-panel" aria-label="মোবাইল নম্বর অনুসন্ধান">
+  return <main id="main" className="lookup-page">
+    <header className="lookup-hero">
+      <div className="shell">
+        <img src="/jubilee-logo.png" alt="" width={400} height={400} />
+        <h1>আমার রেজিস্ট্রেশন খুঁজুন</h1>
+        <p>রেজিস্ট্রেশনের সময় দেওয়া মোবাইল নম্বর ব্যবহার করুন।</p>
+      </div>
+    </header>
+    <div className="shell lookup-layout">
+      <section className="lookup-panel" aria-label="মোবাইল নম্বর অনুসন্ধান">
         <form onSubmit={search}>
           <label className="form-field" htmlFor="lookup-phone">মোবাইল নম্বর</label>
           <div className="lookup-controls">
@@ -53,12 +60,12 @@ export function RegistrationLookup() {
                 aria-describedby="lookup-hint" aria-invalid={error ? true : undefined} maxLength={16}
                 value={phone} onChange={event => { setPhone(asciiDigits(event.target.value)); setResults(undefined); setError('') }} disabled={busy} />
             </div>
-            <button className="button" type="submit" disabled={busy}>{busy ? 'খোঁজা হচ্ছে…' : 'রেজিস্ট্রেশন খুঁজুন'}</button>
+            <button className="lookup-submit" type="submit" disabled={busy}>{busy ? 'খোঁজা হচ্ছে…' : 'রেজিস্ট্রেশন খুঁজুন'}</button>
           </div>
-          <p id="lookup-hint" className="lookup-hint">{publicPreview ? 'নমুনা ফল দেখতে 01700000000 লিখুন।' : 'রেজিস্ট্রেশনের সময় দেওয়া মোবাইল নম্বর দিন।'}</p>
+          <p id="lookup-hint" className="lookup-hint">{publicPreview ? 'নমুনা ফল দেখতে 01700000000 লিখুন।' : 'বাংলা বা ইংরেজি অঙ্কে নম্বর লিখতে পারেন।'}</p>
           {error && <p className="lookup-error form-error" role="alert">{error}</p>}
         </form>
-        {results && <div className="lookup-outcome" role="status">
+        {results && <div className="lookup-outcome" data-empty={results.length === 0} role="status">
           <h2>{results.length ? `${bn.format(results.length)}টি রেজিস্ট্রেশন পাওয়া গেছে` : 'এই নম্বরে কোনো রেজিস্ট্রেশন পাওয়া যায়নি'}</h2>
           {results.length > 0 ? <ol className="lookup-summary-list">{results.map((match, index) =>
             <li key={index}><span>রেজিস্ট্রেশন {bn.format(index + 1)}</span><strong><bdi>{match.reference}</bdi></strong></li>)}</ol>
@@ -66,9 +73,9 @@ export function RegistrationLookup() {
         </div>}
       </section>
       <aside className="lookup-help">
-        <h2>একই নম্বরে একাধিক রেজিস্ট্রেশন?</h2>
-        <p>ওই নম্বরে জমা দেওয়া রেজিস্ট্রেশনগুলো ফলাফলে আলাদাভাবে দেখা যাবে।</p>
+        <p>একই নম্বরে একাধিক রেজিস্ট্রেশন থাকলে সেগুলো আলাদা করে দেখাবে।</p>
+        <a className="form-link" href="/registration">নতুন রেজিস্ট্রেশন <span aria-hidden="true">→</span></a>
       </aside>
     </div>
-  </PublicPageFrame>
+  </main>
 }
