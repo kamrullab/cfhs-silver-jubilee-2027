@@ -69,9 +69,9 @@ export function AdminReports({ session, openBatch }: { session: AdminSession; op
   const metrics = [
     ['মোট রেজিস্ট্রেশন', count.format(totals.registrations)], ['ইউনিক মোবাইল নম্বর', count.format(totals.unique_mobiles)],
     ['অতিরিক্ত অতিথি', count.format(totals.guests)], ['পেমেন্ট তথ্য জমা', count.format(totals.submitted)],
-    ['যাচাই বাকি', count.format(totals.unverified)], ['পেমেন্ট যাচাই হয়েছে', count.format(totals.verified)],
+    ['যাচাই বাকি', count.format(totals.unverified)], ['পেমেন্ট অনুমোদিত', count.format(totals.verified)],
     ['পেমেন্ট প্রত্যাখ্যাত', count.format(totals.rejected)],
-    ...(finance ? [['যাচাইকৃত সংগ্রহ', currency.format(totals.verified_minor! / 100)],
+    ...(finance ? [['অনুমোদিত পেমেন্টের পরিমাণ', currency.format(totals.verified_minor! / 100)],
       ['যাচাইয়ের অপেক্ষায়', currency.format(totals.pending_minor! / 100)]] : []),
   ]
 
@@ -80,8 +80,8 @@ export function AdminReports({ session, openBatch }: { session: AdminSession; op
     setWorking(true)
     setExportMessage('')
     try {
-      const headings = ['ব্যাচ', 'রেজিস্ট্রেশন', 'ইউনিক মোবাইল নম্বর', 'অতিথি', 'যাচাইকৃত পেমেন্ট',
-        ...(finance ? ['যাচাইকৃত সংগ্রহ (টাকা)', 'যাচাইয়ের অপেক্ষায় (টাকা)'] : []),
+      const headings = ['ব্যাচ', 'রেজিস্ট্রেশন', 'ইউনিক মোবাইল নম্বর', 'অতিথি', 'অনুমোদিত পেমেন্ট',
+        ...(finance ? ['অনুমোদিত পেমেন্টের পরিমাণ (টাকা)', 'যাচাইয়ের অপেক্ষায় (টাকা)'] : []),
         ...sizes.map(size => `টি-শার্ট ${size}`)]
       const rows = batches.map(batch => [
         batchName(batch), batch.registrations, batch.unique_mobiles, batch.guests, batch.verified,
@@ -112,8 +112,8 @@ export function AdminReports({ session, openBatch }: { session: AdminSession; op
         {report.batches.map(batch => <option key={batchKey(batch)} value={batchKey(batch)}>{batchName(batch)}</option>)}
       </select></label>
       <div className="admin-table-scroll"><table className="admin-table">
-        <thead><tr>{['ব্যাচ', 'রেজিস্ট্রেশন', 'স্বতন্ত্র নম্বর', 'অতিথি', 'যাচাইকৃত পেমেন্ট',
-          ...(finance ? ['যাচাইকৃত সংগ্রহ', 'যাচাইয়ের অপেক্ষায়'] : [])].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+        <thead><tr>{['ব্যাচ', 'রেজিস্ট্রেশন', 'স্বতন্ত্র নম্বর', 'অতিথি', 'অনুমোদিত পেমেন্ট',
+          ...(finance ? ['অনুমোদিত পেমেন্টের পরিমাণ', 'যাচাইয়ের অপেক্ষায়'] : [])].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
         <tbody>{batches.length ? batches.map(batch => <tr key={batchKey(batch)}>
           <th scope="row">{batch.id !== null && canOpenBatch
             ? <button className="form-link" type="button" onClick={() => openBatch(batch.id!)}>{batchName(batch)}</button>

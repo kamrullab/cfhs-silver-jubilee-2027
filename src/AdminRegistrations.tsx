@@ -22,7 +22,7 @@ type Detail = Omit<Row, 'payment_status' | 'guest_count' | 'passing_year'> & {
   registration_contributions: { amount_minor: number; contribution_options: { label_bn: string } | null }[]
 }
 const states: Record<string, string> = {
-  submitted: 'তথ্য জমা হয়েছে', unverified: 'যাচাই বাকি', verified: 'যাচাই হয়েছে', rejected: 'প্রত্যাখ্যাত',
+  submitted: 'তথ্য জমা হয়েছে', unverified: 'যাচাই বাকি', verified: 'অনুমোদিত', rejected: 'প্রত্যাখ্যাত',
 }
 const categories: Record<string, string> = {
   alumni: 'প্রাক্তন শিক্ষার্থী', student: 'বর্তমান শিক্ষার্থী', teacher: 'শিক্ষক',

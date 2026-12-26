@@ -12,7 +12,7 @@ type Summary = {
   recent: { id: number; registrationCode: string; name: string; checkedInAt: string; isGuest: boolean }[]
 }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-const payments: Record<string, string> = { submitted: 'তথ্য জমা হয়েছে', unverified: 'যাচাই বাকি', verified: 'যাচাই হয়েছে', rejected: 'প্রত্যাখ্যাত' }
+const payments: Record<string, string> = { submitted: 'তথ্য জমা হয়েছে', unverified: 'যাচাই বাকি', verified: 'অনুমোদিত', rejected: 'প্রত্যাখ্যাত' }
 const number = new Intl.NumberFormat('bn-BD')
 const date = new Intl.DateTimeFormat('bn-BD', {
   dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Dhaka',

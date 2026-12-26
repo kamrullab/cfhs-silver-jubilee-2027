@@ -45,7 +45,7 @@ function confirmationHtml(card: RegistrationCard, url: URL) {
     <p>নিবন্ধনের ধরন: ${escape(card.category)}${card.batch ? ` · ব্যাচ: ${escape(card.batch)}` : ''}</p>
     ${guestList ? `<h2>অতিথি</h2><ul>${guestList}</ul>` : ''}
     <p>সর্বমোট: ${escape(taka.format(card.total / 100))}</p>
-    <p>পেমেন্ট: ${escape(card.paymentMethod)} · ${escape(statusLabels[card.paymentStatus])}</p>
+    <p>পেমেন্ট: ${escape(card.paymentMethod)} · ${escape(card.paymentAutoApproved ? 'স্বয়ংক্রিয়ভাবে অনুমোদিত' : statusLabels[card.paymentStatus])}</p>
     <p>সংযুক্ত কার্ডে আপনার নিবন্ধনের QR কোড রয়েছে।</p>
     <p><a href="${escape(url.href)}">রেজিস্ট্রেশন কার্ড ডাউনলোড করুন</a></p>
     <p>${escape(card.committeeContact)}</p>

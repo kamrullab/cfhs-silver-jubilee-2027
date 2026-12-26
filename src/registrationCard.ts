@@ -16,6 +16,7 @@ export interface RegistrationCard {
   total: number
   paymentMethod: string
   paymentStatus: 'submitted' | 'unverified' | 'verified' | 'rejected'
+  paymentAutoApproved?: boolean
   registeredAt: Date
   committeeContact: string
 }
@@ -113,7 +114,7 @@ export async function renderRegistrationCard(
     ['অতিরিক্ত অবদান', money(card.contributions)],
     ['সর্বমোট', money(card.total)],
     ['পেমেন্ট মাধ্যম', card.paymentMethod],
-    ['পেমেন্ট স্ট্যাটাস', status[card.paymentStatus]],
+    ['পেমেন্ট স্ট্যাটাস', card.paymentAutoApproved ? 'স্বয়ংক্রিয়ভাবে অনুমোদিত' : status[card.paymentStatus]],
     ['রেজিস্ট্রেশনের তারিখ', date.format(card.registeredAt)],
   ]
 

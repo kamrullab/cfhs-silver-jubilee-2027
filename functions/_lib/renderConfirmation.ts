@@ -57,7 +57,7 @@ function cardHtml(card: RegistrationCard, url: URL) {
     ['অতিরিক্ত অবদান', taka.format(card.contributions / 100)],
     ['সর্বমোট', taka.format(card.total / 100)],
     ['পেমেন্ট মাধ্যম', card.paymentMethod],
-    ['পেমেন্টের অবস্থা', statuses[card.paymentStatus]],
+    ['পেমেন্টের অবস্থা', card.paymentAutoApproved ? 'স্বয়ংক্রিয়ভাবে অনুমোদিত' : statuses[card.paymentStatus]],
     ['নিবন্ধনের তারিখ', date.format(card.registeredAt)],
   ]
   return `<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="referrer" content="no-referrer">

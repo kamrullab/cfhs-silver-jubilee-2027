@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 
 export type AdminSession = { role: string; token: string }
 const labels: Record<string, string> = {
-  submitted: 'তথ্য জমা হয়েছে', unverified: 'যাচাই বাকি', verified: 'যাচাই হয়েছে', rejected: 'প্রত্যাখ্যাত',
+  submitted: 'তথ্য জমা হয়েছে', unverified: 'যাচাই বাকি', verified: 'অনুমোদিত', rejected: 'প্রত্যাখ্যাত',
 }
 const methods: Record<string, string> = { bkash: 'বিকাশ', nagad: 'নগদ', rocket: 'রকেট', bank: 'ব্যাংক ট্রান্সফার' }
 const money = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT', minimumFractionDigits: 0 })
