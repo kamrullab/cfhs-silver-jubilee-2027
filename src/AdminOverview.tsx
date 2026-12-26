@@ -6,6 +6,7 @@ import { AdminReports } from './AdminReports'
 import { AdminBatches } from './AdminBatches'
 import { AdminEventSettings } from './AdminEventSettings'
 import { AdminAttendance } from './AdminAttendance'
+import { GateCheckIn } from './GateCheckIn'
 import './adminWorkspace.css'
 
 type Area = 'reports' | 'registrations' | 'payments' | 'batches' | 'event' | 'attendance'
@@ -33,7 +34,7 @@ function WorkspaceBrand() {
   </a>
 }
 
-export function AdminOverview() {
+export function AdminOverview({ gate = false }: { gate?: boolean }) {
   const [active, setActive] = useState<Area>('reports')
   const [session, setSession] = useState<AdminSession>()
   const [initialBatch, setInitialBatch] = useState<number>()
@@ -42,8 +43,8 @@ export function AdminOverview() {
     <div className="signin-layout">
       <div className="signin-identity">
         <WorkspaceBrand />
-        <h1>অ্যাডমিন<br className="signin-title-break" /> প্যানেল</h1>
-        <p>রেজিস্ট্রেশন, পেমেন্ট ও চেক-ইন ম্যানেজ করতে অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।</p>
+        <h1>{gate ? 'QR চেক-ইন' : 'অ্যাডমিন প্যানেল'}</h1>
+        <p>{gate ? 'চেক-ইনের জন্য আয়োজকের অ্যাকাউন্ট দিয়ে লগইন করুন।' : 'রেজিস্ট্রেশন, পেমেন্ট ও চেক-ইন ম্যানেজ করতে অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।'}</p>
       </div>
       <section className="signin-form-panel" aria-labelledby="signin-title">
         <h2 id="signin-title">অ্যাডমিন লগইন</h2>
@@ -56,6 +57,16 @@ export function AdminOverview() {
   const current = allowed.find(area => area.key === active) ?? allowed[0]
   const openBatch = (id: number) => { setInitialBatch(id); setActive('registrations') }
   const logout = () => { setSession(undefined); setActive('reports'); setInitialBatch(undefined) }
+  if (gate) return <main id="main" className="workspace-admin gate-workspace">
+    <div className="shell gate-shell">
+      <header className="gate-heading"><div><WorkspaceBrand /><h1>QR চেক-ইন</h1></div>
+        <button type="button" className="form-link" onClick={logout}>লগআউট</button>
+      </header>
+      {['super_admin', 'event_manager'].includes(session.role)
+        ? <GateCheckIn session={session} />
+        : <p role="alert">এই অ্যাকাউন্ট দিয়ে চেক-ইন করা যাবে না।</p>}
+    </div>
+  </main>
   let content
   switch (current.key) {
     case 'registrations': content = <AdminRegistrations session={session} initialBatch={initialBatch} />; break

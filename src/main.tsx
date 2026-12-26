@@ -93,10 +93,10 @@ function App() {
     }
     if (path !== '/') document.title = `${publicPageTitle(path)} | ${school}`
   }, [path, requestedPath])
-  if (path === '/admin') return <>
+  if (path === '/admin' || path === '/qr-enty') return <>
     <a className="skip" href="#main">মূল অংশে যান</a>
     <Suspense fallback={<main id="main" className="shell page-body"><p role="status">পৃষ্ঠা লোড হচ্ছে…</p></main>}>
-      <AdminOverview />
+      <AdminOverview gate={path === '/qr-enty'} />
     </Suspense>
   </>
   return (

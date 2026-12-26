@@ -18,10 +18,11 @@ export function RegistrationSuccess({ id, card }: { id?: string; card?: CardSnap
           <dl className="success-details">
             <div className="success-id"><dt>রেজিস্ট্রেশন আইডি</dt><dd><bdi dir="ltr">{id}</bdi></dd></div>
             <div><dt>পেমেন্টের অবস্থা</dt><dd data-status={paymentStatus ?? 'submitted'}>
-              {paymentStatus === 'verified' ? card?.paymentAutoApproved ? 'স্বয়ংক্রিয়ভাবে অনুমোদিত' : 'যাচাই হয়েছে'
+              {paymentStatus === 'verified' ? card?.paymentAutoApproved ? 'অনুমোদিত' : 'যাচাই হয়েছে'
                 : paymentStatus === 'rejected' ? 'পেমেন্টে সমস্যা পাওয়া গেছে' : paymentStatus ? 'লেনদেন যাচাই বাকি' : 'পেমেন্টের অবস্থা পাওয়া যায়নি'}
             </dd></div>
           </dl>
+          {card?.paymentAutoApproved && <p className="success-payment-note">প্রয়োজনে পেমেন্ট যাচাই করা হতে পারে।</p>}
           <section className="success-card" aria-labelledby="success-card-heading">
             <h2 id="success-card-heading">রেজিস্ট্রেশন কার্ড</h2>
             {card ? <CardPreview snapshot={card} /> : <p>কার্ডটি এখন পাওয়া যাচ্ছে না। প্রয়োজন হলে আয়োজকদের সঙ্গে যোগাযোগ করুন।</p>}

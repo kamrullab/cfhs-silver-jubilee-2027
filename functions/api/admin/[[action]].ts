@@ -2,6 +2,8 @@ import { CardActionError, runAdminCardAction } from '../../_lib/adminCardActions
 import { fetchStoredRegistrationCard } from '../../_lib/confirmationDelivery'
 import type { ConfirmationEnv } from '../../_lib/renderConfirmation'
 import { validateEventConfig } from '../../_lib/eventConfigInput'
+import { sendAttendanceEmail } from '../../_lib/attendanceEmail'
+import type { GateResult } from '../../_lib/attendanceEmail'
 
 type Env = ConfirmationEnv & { SUPABASE_ANON_KEY?: string }
 type Context = { request: Request; env: Env }
@@ -75,6 +77,39 @@ export async function onRequest({ request, env }: Context) {
     const [admin] = await access.json() as { role: string }[]
     if (!admin || !roles.has(admin.role)) return json({ message: 'অ্যাডমিন অনুমতি নেই।' }, 403)
     if (write && action === 'login') return json({ role: admin.role, token: authorization.slice(7) })
+
+    if (action === 'attendance-gate') {
+      if (!['super_admin', 'event_manager'].includes(admin.role)) {
+        return json({ message: 'চেক-ইন করার অনুমতি নেই।' }, 403)
+      }
+      if (!write) return json({ emailConfigured: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL) })
+      const data = await body()
+      const reference = data?.reference
+      const code = data?.code
+      const validReference = typeof reference === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)
+      const validCode = typeof code === 'string' && /^CFHS-SJ27-\d{6,16}$/.test(code)
+      if (!validReference && !validCode) return json({ message: 'সঠিক রেজিস্ট্রেশন কোড বা QR দিন।' }, 400)
+      const response = await fetch(endpoint('/rest/v1/rpc/event_gate_check_in'), {
+        method: 'POST', headers: serverHeaders,
+        body: JSON.stringify({ p_actor: user.id, p_code: validCode ? code : null, p_reference: validReference ? reference : null }),
+      })
+      if (!response.ok) {
+        const { message } = await response.json() as { message?: string }
+        if (message === 'attendance_not_found') return json({ message: 'এই কোডে কোনো রেজিস্ট্রেশন পাওয়া যায়নি।' }, 404)
+        if (message === 'attendance_forbidden') return json({ message: 'চেক-ইন করার অনুমতি নেই।' }, 403)
+        throw new Error('Gate check-in failed')
+      }
+      const entry = await response.json() as GateResult
+      const emailStatus = await sendAttendanceEmail(entry, env, () =>
+        fetch(endpoint(`/rest/v1/attendance?id=eq.${entry.attendanceId}`), {
+          method: 'PATCH', headers: serverHeaders, body: JSON.stringify({ email_sent_at: new Date().toISOString() }),
+          signal: AbortSignal.timeout(5000),
+        }))
+      return json({
+        created: entry.created, name: entry.name, registrationCode: entry.registrationCode,
+        checkedInAt: entry.checkedInAt, emailStatus,
+      })
+    }
 
     if (action === 'attendance-summary' || action === 'attendance-lookup' || action === 'attendance-check-in') {
       if (!['super_admin','event_manager'].includes(admin.role)) {

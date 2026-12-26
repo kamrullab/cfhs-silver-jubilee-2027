@@ -9,6 +9,7 @@
 .success-details > div { padding: .65rem .75rem; border-radius: .55rem; background: var(--school-lilac); overflow-wrap: anywhere; }
 .success-details > .success-id { background: #edf6ef; }
 .success-id bdi { color: var(--jubilee-forest); font-size: 1.07rem; font-variant-numeric: tabular-nums; }
+.success-payment-note { margin-top: .35rem; color: #695767; font-size: .85rem; }
 .success-details dt { color: #694b64; font-size: .9rem; }
 .success-details dd { font-weight: 700; color: var(--school-plum); }
 .success-details dd[data-status="verified"] { color: var(--jubilee-forest); }

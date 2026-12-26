@@ -30,7 +30,7 @@ export function attendanceReference(value: string) {
   } catch { return null }
 }
 
-function Camera({ onScan, onError }: { onScan: (value: string) => void; onError: () => void }) {
+export function Camera({ onScan, onError }: { onScan: (value: string) => void; onError: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const callbacks = useRef({ onScan, onError })
   callbacks.current = { onScan, onError }
@@ -166,6 +166,7 @@ export function AdminAttendance({ session }: { session: AdminSession }) {
     <section className="notice admin-panel">
       <h3>রেজিস্ট্রেশন কার্ড যাচাই</h3>
       <p>কার্ড স্ক্যান করে রেজিস্ট্রেশন খুলুন। তারপর উপস্থিত ব্যক্তি ও অতিথিদের আলাদা করে চেক-ইন করুন।</p>
+      <a className="form-link" href="/qr-enty">দ্রুত চেক-ইন পেজ খুলুন →</a>
       <div><button type="button" className="form-link" disabled={busy}
         onClick={() => { setStatus(undefined); setCamera(value => !value) }}>{camera ? 'ক্যামেরা বন্ধ করুন' : 'ক্যামেরা দিয়ে কিউআর স্ক্যান করুন'}</button></div>
       {camera && <Camera onScan={value => void lookup(value)} onError={() => {

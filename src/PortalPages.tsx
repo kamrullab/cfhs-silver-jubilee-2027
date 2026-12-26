@@ -56,6 +56,7 @@ export function publicPageTitle(path: string) {
     '/registration': 'রজতজয়ন্তী রেজিস্ট্রেশন',
     '/my-registration': 'আমার রেজিস্ট্রেশন',
     '/admin': 'অ্যাডমিন প্যানেল',
+    '/qr-enty': 'QR চেক-ইন',
     '/schedule': 'অনুষ্ঠানের সময়সূচি',
     '/about': 'ইভেন্ট সম্পর্কে',
     '/registration/success': 'রেজিস্ট্রেশন কনফার্মেশন',
