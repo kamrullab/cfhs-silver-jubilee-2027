@@ -215,6 +215,17 @@
 .registration-shirt-options label:has(input:checked) { border-color: #7fac8b; background: #edf6ef; color: var(--jubilee-forest); font-weight: 700; }
 .registration-shirt-options input, .registration-donation-toggle input { width: 1rem; height: 1rem; accent-color: var(--jubilee-forest); }
 .registration-form .registration-guest-count { width: min(9rem, 100%); }
+.registration-form .registration-guest-card {
+  --guest-accent: var(--school-plum);
+  --guest-tint: #f9f2f8;
+  --guest-border: #dec8db;
+  background: var(--guest-tint);
+  border-color: var(--guest-border);
+  border-inline-start: .2rem solid var(--guest-accent);
+}
+.registration-form .registration-guest-card[data-tone="green"] { --guest-accent: var(--jubilee-forest); --guest-tint: #f0f7f2; --guest-border: #c6dfcd; }
+.registration-guest-card > legend { padding: .18rem .55rem; border-radius: 1rem; background: var(--guest-accent); color: #fff; font-weight: 700; }
+.registration-guest-card .registration-shirt legend { color: var(--guest-accent); }
 .registration-donations { display: grid; gap: .45rem; }
 .registration-donation { padding: .3rem .65rem; border: 1px solid var(--jubilee-border); border-radius: .55rem; background: #f9f3f8; }
 .registration-donation-toggle { font-weight: 700; color: var(--school-plum); }

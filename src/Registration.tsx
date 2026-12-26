@@ -36,7 +36,7 @@ type Options = {
   paymentMethods: PaymentMethod[]
   contributions: { id: number; label_bn: string; fixed_amount_minor: number | null }[]
 }
-type Guest = { key: string; full_name: string; relationship: string; age: string; shirt_size: string }
+type Guest = { key: string; full_name: string; relationship: string; shirt_size: string }
 type Turnstile = {
   render: (element: HTMLElement, options: Record<string, unknown>) => string
   remove: (id: string) => void
@@ -215,7 +215,7 @@ export function Registration() {
       const missing = count - previous.length
       if (missing <= 0 || !Number.isFinite(missing)) return previous
       return [...previous, ...Array.from({ length: missing }, () => ({
-        key: crypto.randomUUID(), full_name: '', relationship: '', age: '', shirt_size: '',
+        key: crypto.randomUUID(), full_name: '', relationship: '', shirt_size: '',
       }))]
     })
   }
@@ -284,8 +284,8 @@ export function Registration() {
         ...person, mobile_e164: phone.startsWith('01') ? `+88${phone}` : phone,
         passing_year: person.category === 'alumni' ? passingYear : null, shirt_size: person.shirt_size || null,
       },
-      guests: guests.map(({ full_name, relationship, age, shirt_size }) =>
-        ({ full_name, relationship, age: age || null, shirt_size: shirt_size || null })),
+      guests: guests.map(({ full_name, relationship, shirt_size }) =>
+        ({ full_name, relationship, shirt_size: shirt_size || null })),
       contributions,
       payment: { method_code: methodCode, sender_reference: sender, transaction_id: transaction },
     }))
@@ -381,11 +381,10 @@ export function Registration() {
           {step === 1 && <>
             <ShirtChoices label="আপনার টি-শার্টের মাপ বেছে নিন" name="participant-shirt" sizes={price?.available_sizes ?? []}
               value={person.shirt_size} onChange={size => update('shirt_size', size)} />
-            {guests.map((guest, index) => <fieldset key={guest.key} className="notice form-grid">
+            {guests.map((guest, index) => <fieldset key={guest.key} className="notice form-grid registration-guest-card" data-tone={index % 2 === 0 ? 'plum' : 'green'}>
               <legend>অতিথি {new Intl.NumberFormat('bn-BD').format(index + 1)}</legend>
               <Field label="অতিথির নাম"><input required maxLength={160} placeholder="Guest name" value={guest.full_name} onChange={e => updateGuest(guest.key, 'full_name', e.target.value)} /></Field>
               <Field label="সম্পর্ক"><input required maxLength={80} placeholder="Relationship" value={guest.relationship} onChange={e => updateGuest(guest.key, 'relationship', e.target.value)} /></Field>
-              <Field label="বয়স (ঐচ্ছিক)"><input type="number" min={0} max={130} placeholder="Age" value={guest.age} onChange={e => updateGuest(guest.key, 'age', e.target.value)} /></Field>
               <ShirtChoices label="অতিথির টি-শার্টের মাপ" name={`guest-shirt-${guest.key}`} sizes={price?.available_sizes ?? []}
                 value={guest.shirt_size} onChange={size => updateGuest(guest.key, 'shirt_size', size)} />
             </fieldset>)}
