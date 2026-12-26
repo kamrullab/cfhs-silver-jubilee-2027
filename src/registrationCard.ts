@@ -105,7 +105,7 @@ export async function renderRegistrationCard(
     ['অতিথি সংখ্যা', card.guests.length.toLocaleString('bn-BD')],
     ...card.guests.map((guest, index): [string, string] => [
       `অতিথি ${(index + 1).toLocaleString('bn-BD')}`,
-      `${guest.name} · ${guest.relationship} · টি-শার্ট: ${guest.shirt ?? 'নেই'}`,
+      [guest.name, guest.relationship, `টি-শার্ট: ${guest.shirt ?? 'নেই'}`].filter(Boolean).join(' · '),
     ]),
     ['নিজের রেজিস্ট্রেশন ফি', money(card.registrationFee)],
     ['অতিথি ফি', money(card.guestFee)],

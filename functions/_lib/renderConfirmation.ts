@@ -49,7 +49,7 @@ function cardHtml(card: RegistrationCard, url: URL) {
     ['অতিথির সংখ্যা', card.guests.length.toLocaleString('bn-BD')],
     ...card.guests.map((guest, index) => [
       `অতিথি ${(index + 1).toLocaleString('bn-BD')}`,
-      `${guest.name} · ${guest.relationship} · টি-শার্ট: ${guest.shirt ?? 'নেই'}`,
+      [guest.name, guest.relationship, `টি-শার্ট: ${guest.shirt ?? 'নেই'}`].filter(Boolean).join(' · '),
     ]),
     ['নিজের নিবন্ধন ফি', taka.format(card.registrationFee / 100)],
     ['অতিথির ফি', taka.format(card.guestFee / 100)],

@@ -80,7 +80,9 @@ function readPayload(form: FormData) {
     throw new SubmissionError('পেমেন্টের তথ্য সঠিকভাবে পূরণ করুন।')
   }
   return {
-    person: data.person, guests: data.guests, contributions: data.contributions,
+    person: data.person,
+    guests: data.guests.map(guest => ({ ...guest, relationship: guest.relationship ?? '' })),
+    contributions: data.contributions,
     payment: { method_code, sender_reference, transaction_id: transaction_id?.trim() || null },
   }
 }

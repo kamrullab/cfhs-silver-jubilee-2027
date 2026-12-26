@@ -384,7 +384,7 @@ export function Registration() {
             {guests.map((guest, index) => <fieldset key={guest.key} className="notice form-grid registration-guest-card" data-tone={index % 2 === 0 ? 'plum' : 'green'}>
               <legend>অতিথি {new Intl.NumberFormat('bn-BD').format(index + 1)}</legend>
               <Field label="অতিথির নাম"><input required maxLength={160} placeholder="Guest name" value={guest.full_name} onChange={e => updateGuest(guest.key, 'full_name', e.target.value)} /></Field>
-              <Field label="সম্পর্ক"><input required maxLength={80} placeholder="Relationship" value={guest.relationship} onChange={e => updateGuest(guest.key, 'relationship', e.target.value)} /></Field>
+              <Field label="সম্পর্ক (ঐচ্ছিক)"><input maxLength={80} placeholder="Relationship" value={guest.relationship} onChange={e => updateGuest(guest.key, 'relationship', e.target.value)} /></Field>
               <ShirtChoices label="অতিথির টি-শার্টের মাপ" name={`guest-shirt-${guest.key}`} sizes={price?.available_sizes ?? []}
                 value={guest.shirt_size} onChange={size => updateGuest(guest.key, 'shirt_size', size)} />
             </fieldset>)}
@@ -411,10 +411,16 @@ export function Registration() {
           </div>}
           {step === 3 && <>
             <PaymentMethods methods={options.paymentMethods} selected={methodCode} onSelect={setMethodCode} />
-            {!preview && <><Field label="যে নম্বর বা অ্যাকাউন্ট থেকে টাকা পাঠিয়েছেন"><input required maxLength={160} placeholder="Sender phone or account number" value={sender} onChange={e => setSender(asciiDigits(e.target.value))} /></Field>
-            <p>লেনদেন আইডি অথবা পেমেন্টের ছবি দিন।</p>
-            <Field label="লেনদেন আইডি"><input maxLength={128} placeholder="Transaction ID" value={transaction} onChange={e => setTransaction(asciiDigits(e.target.value))} /></Field>
-            <Field label="পেমেন্টের ছবি (সর্বোচ্চ ৫ এমবি)"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setScreenshot(e.target.files?.[0])} /></Field>
+            {!preview && <>
+            <fieldset className="payment-proof">
+              <legend>লেনদেনের তথ্য</legend>
+              <Field label="যে নম্বর বা অ্যাকাউন্ট থেকে টাকা পাঠিয়েছেন"><input required maxLength={160} placeholder="Sender phone or account number" value={sender} onChange={e => setSender(asciiDigits(e.target.value))} /></Field>
+              <p className="payment-proof-hint">লেনদেন আইডি বা পেমেন্টের ছবি, যেকোনো একটি দিন।</p>
+              <div className="payment-proof-fields">
+                <Field label="লেনদেন আইডি"><input maxLength={128} placeholder="Transaction ID" value={transaction} onChange={e => setTransaction(asciiDigits(e.target.value))} /></Field>
+                <Field label="পেমেন্টের ছবি"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setScreenshot(e.target.files?.[0])} /><small>সর্বোচ্চ ৫ এমবি</small></Field>
+              </div>
+            </fieldset>
             <div id="registration-challenge" /></>}
           </>}
           {price && <dl className="registration-fee-summary form-total" aria-live="polite">

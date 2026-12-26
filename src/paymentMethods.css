@@ -26,6 +26,7 @@
   cursor: pointer;
 }
 .payment-method:has(input:checked) { border-color: var(--payment-accent); box-shadow: inset 0 0 0 1px var(--payment-accent); }
+.payment-method:hover { border-color: var(--payment-accent); }
 .payment-method:has(input:focus-visible) { outline: 2px solid var(--payment-accent); outline-offset: 2px; }
 .payment-method input { width: 1rem; height: 1rem; flex: none; accent-color: var(--payment-accent); }
 .payment-method span { overflow-wrap: anywhere; line-height: 1.2; }
@@ -71,7 +72,21 @@
 .payment-copy-icon::before { inset: 0 auto auto 0; }
 .payment-copy-icon::after { inset: auto 0 0 auto; background: var(--payment-tint); }
 .payment-number .payment-copy-icon::after { background: #fff; }
+.payment-proof {
+  display: grid;
+  gap: .65rem;
+  padding: .75rem;
+  border: 1px solid var(--jubilee-border);
+  border-radius: .65rem;
+  background: #f9f5f9;
+}
+.payment-proof legend { padding-inline: .3rem; color: var(--school-plum); font-weight: 700; }
+.payment-proof-hint { color: #62405b; font-size: .88rem; }
+.payment-proof-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; align-items: start; }
+.payment-proof input[type="file"] { border-style: dashed; border-color: #ab86a5; }
+.payment-proof input[type="file"]::file-selector-button { margin-inline-end: .45rem; padding-inline: .35rem; border-radius: .25rem; background: var(--school-lilac); color: var(--school-plum); cursor: pointer; }
 
 @media (max-width: 32rem) {
   .payment-method-grid, .payment-method-grid:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .payment-proof-fields { grid-template-columns: minmax(0, 1fr); }
 }

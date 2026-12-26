@@ -188,7 +188,7 @@ export function AdminAttendance({ session }: { session: AdminSession }) {
         <tbody>
           <tr><th scope="row">{entry.name}</th><td>পার্টিসিপ্যান্ট</td><td>{entry.checkedInAt ? date.format(new Date(entry.checkedInAt)) :
             <button className="form-link" type="button" disabled={busy} onClick={() => void checkIn(null)}>পার্টিসিপ্যান্ট চেক-ইন</button>}</td></tr>
-          {entry.guests.map(guest => <tr key={guest.id}><th scope="row">{guest.name}</th><td>অতিথি · {guest.relationship}</td>
+          {entry.guests.map(guest => <tr key={guest.id}><th scope="row">{guest.name}</th><td>অতিথি{guest.relationship && ` · ${guest.relationship}`}</td>
             <td>{guest.checkedInAt ? date.format(new Date(guest.checkedInAt)) :
               <button className="form-link" type="button" disabled={busy} aria-label={`${guest.name} চেক-ইন`} onClick={() => void checkIn(guest.id)}>অতিথি চেক-ইন</button>}</td>
           </tr>)}

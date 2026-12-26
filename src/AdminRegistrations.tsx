@@ -56,7 +56,7 @@ function RegistrationDetails({ entry }: { entry: Detail }) {
     <h3>অতিথি ({bn.format(entry.registration_guests.length)})</h3>
     {entry.registration_guests.length ? <ul>
       {entry.registration_guests.map((guest, index) => <li key={index}>
-        {guest.full_name} · {guest.relationship}
+        {guest.full_name}{guest.relationship && ` · ${guest.relationship}`}
         {guest.age !== null && ` · বয়স ${bn.format(guest.age)}`}
         {guest.shirt_size && ` · টি-শার্ট ${guest.shirt_size}`}
       </li>)}

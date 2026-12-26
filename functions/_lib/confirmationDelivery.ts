@@ -36,7 +36,7 @@ function escape(value: string) {
 
 function confirmationHtml(card: RegistrationCard, url: URL) {
   const guestList = card.guests.map(guest =>
-    `<li>${escape(guest.name)} — ${escape(guest.relationship)}${guest.shirt ? ` · টি-শার্ট: ${escape(guest.shirt)}` : ''}</li>`,
+    `<li>${[guest.name, guest.relationship, guest.shirt && `টি-শার্ট: ${guest.shirt}`].filter(Boolean).map(value => escape(String(value))).join(' · ')}</li>`,
   ).join('')
   return `<div lang="bn" style="font-family:sans-serif;color:#16382c">
     <h1>রজতজয়ন্তী ২০২৭ · নিবন্ধন নিশ্চিতকরণ</h1>
