@@ -2,8 +2,8 @@ import { CardPreview } from './CardPreview'
 import type { CardSnapshot } from './CardPreview'
 import './registrationSuccess.css'
 
-export function RegistrationSuccess({ id, card, mobile, accessLink }: {
-  id?: string; card?: CardSnapshot; mobile?: string; accessLink?: string
+export function RegistrationSuccess({ id, card, mobile }: {
+  id?: string; card?: CardSnapshot; mobile?: string
 }) {
   const paymentStatus = card?.paymentStatus
   return <main id="main" className="success-page">
@@ -40,7 +40,6 @@ export function RegistrationSuccess({ id, card, mobile, accessLink }: {
           <p>রেজিস্ট্রেশনের সময় যে মোবাইল নম্বর দিয়েছিলেন, সেটি দিয়ে খুঁজতে পারবেন।</p>
         </>}
         <nav className="success-actions" aria-label="পরবর্তী পদক্ষেপ">
-          {accessLink && <a href={accessLink}>বিস্তারিত দেখুন ও ব্যক্তিগত লিংক সংরক্ষণ করুন</a>}
           <a href="/my-registration">আমার রেজিস্ট্রেশন <span aria-hidden="true">→</span></a>
           <a href={id ? '/contact' : '/registration'}>{id ? 'যোগাযোগ' : 'নতুন রেজিস্ট্রেশন'}</a>
         </nav>

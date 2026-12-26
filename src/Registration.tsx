@@ -120,7 +120,6 @@ export function Registration() {
   const [busy, setBusy] = useState(false)
   const [id, setId] = useState('')
   const [card, setCard] = useState<CardSnapshot>()
-  const [accessLink, setAccessLink] = useState<string>()
   const [submissionKey] = useState(() => crypto.randomUUID())
   const price = options?.pricing.find(item => item.category === person.category)
   const dirty = Boolean(person.full_name || person.mobile_e164 || person.email || step > 0)
@@ -298,19 +297,11 @@ export function Registration() {
     }))
     try {
       const response = await fetch('/api/registration/submit', { method: 'POST', body: form })
-      const result = await response.json() as { registrationId?: string; message?: string; card?: CardSnapshot; accessLink?: string }
+      const result = await response.json() as { registrationId?: string; message?: string; card?: CardSnapshot }
       if (!response.ok || !result.registrationId) {
         setError(result.message ?? 'রেজিস্ট্রেশন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।')
       } else {
         setCard(result.card ? { ...result.card, category: categories[result.card.category] ?? 'অন্যান্য' } : undefined)
-        setAccessLink(result.accessLink)
-        if (result.accessLink?.startsWith('/my-registration/details#')) {
-          try {
-            sessionStorage.setItem('cfhs-recent-registration', JSON.stringify({
-              id: result.registrationId, phone: phone.startsWith('01') ? `+88${phone}` : phone, link: result.accessLink,
-            }))
-          } catch { /* The confirmation page still provides the private link. */ }
-        }
         setId(result.registrationId)
         window.history.replaceState(null, '', '/registration/success')
         window.scrollTo(0, 0)
@@ -324,7 +315,7 @@ export function Registration() {
     }
   }
 
-  if (id) return <RegistrationSuccess id={id} card={card} accessLink={accessLink} />
+  if (id) return <RegistrationSuccess id={id} card={card} />
   const hasForm = Boolean(options?.pricing.length && options?.paymentMethods.length)
   return <PublicPageFrame registration title="রজতজয়ন্তী রেজিস্ট্রেশন"
     intro={`রেজিস্ট্রেশন চলছে। শেষ হবে ${registrationDeadline}।`}>

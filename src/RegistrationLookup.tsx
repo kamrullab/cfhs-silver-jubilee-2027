@@ -5,7 +5,6 @@ import { asciiDigits } from './formInput'
 import './registrationLookup.css'
 
 type Match = { reference: string }
-type SavedAccess = { phone: string; id: string; link: string }
 const bn = new Intl.NumberFormat('bn-BD')
 
 export function RegistrationLookup() {
@@ -14,15 +13,6 @@ export function RegistrationLookup() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [searchedPhone, setSearchedPhone] = useState('')
-  const [savedAccess] = useState<SavedAccess | undefined>(() => {
-    try {
-      const saved: Partial<SavedAccess> | null = JSON.parse(sessionStorage.getItem('cfhs-recent-registration') ?? 'null')
-      if (typeof saved?.phone === 'string' && typeof saved.id === 'string'
-        && typeof saved.link === 'string' && saved.link.startsWith('/my-registration/details#')) return saved as SavedAccess
-    } catch { /* The regular lookup does not need browser storage. */ }
-    return undefined
-  })
-
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
@@ -37,7 +27,7 @@ export function RegistrationLookup() {
     setSearchedPhone(normalized)
     if (publicPreview) {
       setResults(normalized === '+8801700000000'
-        ? [{ reference: 'CFHS-SJ27-•••125' }, { reference: 'CFHS-SJ27-•••124' }] : [])
+        ? [{ reference: 'CFHS-SJ27-000125' }, { reference: 'CFHS-SJ27-000124' }] : [])
       return
     }
     setBusy(true)
@@ -78,17 +68,12 @@ export function RegistrationLookup() {
         </form>
         {results && <div className="lookup-outcome" data-empty={results.length === 0}>
           <h2 role="status">{results.length ? `${bn.format(results.length)}টি রেজিস্ট্রেশন পাওয়া গেছে` : 'এই নম্বরে কোনো রেজিস্ট্রেশন পাওয়া যায়নি'}</h2>
-          {results.length > 0 ? <ol className="lookup-summary-list">{results.map((match, index) => {
-            const suffix = match.reference.slice(-3)
-            const privateLink = savedAccess?.phone === searchedPhone && savedAccess.id.endsWith(suffix)
-              && results.filter(item => item.reference === match.reference).length === 1 ? savedAccess.link : undefined
-            return <li key={index}>
-              <a href={privateLink ?? `/my-registration/details?serial=${encodeURIComponent(suffix)}`}
-                onClick={() => { try { sessionStorage.setItem('cfhs-lookup-phone', searchedPhone) } catch { /* Manual entry remains available. */ } }}>
-                <span>কনফার্মেশন কার্ড দেখুন</span><strong><bdi>{privateLink ? savedAccess?.id : match.reference}</bdi> <span aria-hidden="true">→</span></strong>
+          {results.length > 0 ? <ol className="lookup-summary-list">{results.map(match =>
+            <li key={match.reference}>
+              <a href={`/my-registration/details#${new URLSearchParams({ phone: searchedPhone, code: match.reference })}`}>
+                <span>কনফার্মেশন কার্ড দেখুন</span><strong><bdi>{match.reference}</bdi> <span aria-hidden="true">→</span></strong>
               </a>
-            </li>
-          })}</ol>
+            </li>)}</ol>
             : <p>রেজিস্ট্রেশনের সময় দেওয়া নম্বরটি মিলিয়ে আবার চেষ্টা করুন।</p>}
         </div>}
       </section>
