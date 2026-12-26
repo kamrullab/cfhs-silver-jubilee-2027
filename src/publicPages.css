@@ -43,7 +43,7 @@
 }
 .site-header { background: var(--jubilee-ivory); border-bottom-color: var(--jubilee-border); box-shadow: inset 0 3px var(--school-plum); }
 .site-header:has(.compact-header) { padding: 0; }
-.compact-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding-block: .8rem; }
+.compact-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding-block: .55rem; }
 .compact-header .brand { justify-self: start; }
 .compact-nav { display: flex; flex-wrap: wrap; gap: .35rem; }
 .compact-nav a { padding: .35rem .6rem; border-radius: .4rem; }
@@ -135,11 +135,11 @@
 }
 .public-page[data-tone="gold"] { --page-wash: #f8e8eb; --page-wash-end: #fff8f8; --page-stripe: var(--school-red); --page-edge: #ebd4d8; --page-secondary: #682b34; }
 .public-page[data-tone="blue"] { --page-wash: var(--school-lilac); --page-wash-end: #fbf7fb; --page-stripe: var(--school-plum); --page-edge: #e6d6e4; --page-secondary: #563550; }
-.public-page .page-banner { background: linear-gradient(107deg, var(--page-wash), var(--page-wash-end)); color: var(--jubilee-ink); border-bottom: 1px solid var(--page-edge); padding-block: clamp(1.65rem, 4vw, 3.25rem); }
+.public-page .page-banner { background: linear-gradient(107deg, var(--page-wash), var(--page-wash-end)); color: var(--jubilee-ink); border-bottom: 1px solid var(--page-edge); padding-block: clamp(.72rem, 1.75vw, 1.05rem); }
 .public-page .page-banner-inner p { color: var(--page-secondary); }
 .public-page:not(.registration-page) .page-banner-inner { border-inline-start: 3px solid var(--page-stripe); padding-inline-start: clamp(.8rem, 2vw, 1.15rem); }
 .public-page .page-crumb { color: #375b49; text-decoration: none; }
-.public-page .page-banner h1 { font-size: clamp(1.8rem, 3.8vw, 2.9rem); margin-block: .35rem .45rem; }
+.public-page .page-banner h1 { font-size: clamp(1.42rem, 3vw, 2.05rem); margin-block: 0 .15rem; line-height: 1.2; }
 .public-page .page-banner-inner p { font-size: clamp(1rem, 1.55vw, 1.1rem); }
 .public-page .page-body { padding-block: clamp(1rem, 3vw, 1.8rem) clamp(1.75rem, 5vw, 3.4rem); }
 .public-page .notice, .public-page .gallery-tile, .registration .notice {
@@ -182,14 +182,14 @@
   background: linear-gradient(115deg, #fff 0%, var(--school-lilac) 100%);
   color: var(--school-plum);
   border-bottom: 1px solid var(--jubilee-border);
-  padding-block: clamp(.95rem, 2.6vh, 1.45rem);
+  padding-block: clamp(.65rem, 1.6vh, 1rem);
 }
 .registration-page .page-banner-inner, .registration-page .page-body { width: min(67rem, calc(100% - 2rem)); }
 .registration-page .page-banner-inner { display: flex; justify-content: space-between; align-items: center; gap: .8rem; }
 .registration-page .page-banner-copy { min-width: 0; }
-.public-page.registration-page .page-banner h1 { max-width: none; margin: 0 0 .25rem; font-size: clamp(1.4rem, 4vw, 2.5rem); line-height: 1.2; }
+.public-page.registration-page .page-banner h1 { max-width: none; margin: 0 0 .15rem; font-size: clamp(1.4rem, 3.5vw, 2.05rem); line-height: 1.2; }
 .public-page.registration-page .page-banner-inner p { color: #62405b; }
-.registration-emblem { width: clamp(2.65rem, 6vw, 4.2rem); height: auto; flex: none; }
+.registration-emblem { width: clamp(2rem, 5vw, 3.2rem); height: auto; flex: none; }
 .registration-page .page-body { padding-top: clamp(.75rem, 2vw, 1.2rem); }
 .registration-main > .registration-form { gap: .8rem; padding: clamp(.8rem, 2vw, 1.35rem); box-shadow: 0 .45rem 1.5rem #46143f12; }
 .registration-form h2 { color: var(--school-plum); margin: 0; }
@@ -317,7 +317,7 @@
 
 @media (max-width: 47.99rem) {
   .shell { width: min(100% - 1.5rem, 40rem); }
-  .compact-header { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: .35rem; padding-block: .65rem; }
+  .compact-header { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: .25rem; padding-block: .45rem; }
   .compact-header .brand { justify-self: center; font-size: 1rem; text-align: start; }
   .compact-nav { justify-content: center; gap: .15rem .3rem; }
   .compact-nav a { padding: .25rem .4rem; font-size: .88rem; text-align: center; }
@@ -348,7 +348,7 @@
   .public-page .page-banner-inner :is(h1, p) { margin-inline: auto; }
   .page-banner-actions, .public-page-actions { justify-content: center; }
   .registration-page .page-banner-inner, .registration-page .page-body { width: min(100% - 1.5rem, 40rem); }
-  .registration-page .page-banner-inner { flex-direction: column-reverse; gap: .45rem; }
+  .registration-page .page-banner-inner { justify-content: center; gap: .45rem; }
   .registration-step-heading { border-inline-start: 0; text-align: center; }
   .registration-form-actions { justify-content: stretch; }
   .registration-form-actions .button { flex: 1; }

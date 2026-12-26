@@ -12,17 +12,19 @@ export function AboutPage() {
       <div className="shell about-hero-layout">
         <div className="about-intro">
           <p className="about-school">চর ফকিরা উচ্চ বিদ্যালয় · রজতজয়ন্তী ২০২৭</p>
-          <h1>২৫ বছরের স্মৃতি,<br />একসাথে আগামীর পথে</h1>
-          <p>পুরোনো সহপাঠী ও প্রিয় শিক্ষকদের সঙ্গে আবার দেখা হবে। বিদ্যালয়ের স্মৃতি ভাগ করে নিতে প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক, অতিথি ও শুভানুধ্যায়ীদের নিয়ে এই দুই দিনের আয়োজন।</p>
-          <nav className="about-actions" aria-label="আয়োজনে অংশ নিন">
-            <a className="about-primary" href="/registration">রেজিস্ট্রেশন করুন</a>
-            <a href="/schedule">সময়সূচি দেখুন <span aria-hidden="true">→</span></a>
-          </nav>
+          <h1>২৫ বছরের স্মৃতি, একসাথে আগামীর পথে</h1>
         </div>
         <div className="about-emblem"><img src="/jubilee-logo.png" alt="" width={400} height={400} /></div>
       </div>
     </header>
     <div className="shell about-body">
+      <section className="about-summary" aria-label="আয়োজনের পরিচিতি">
+        <p>পুরোনো সহপাঠী ও প্রিয় শিক্ষকদের সঙ্গে আবার দেখা হবে। বিদ্যালয়ের স্মৃতি ভাগ করে নিতে প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক, অতিথি ও শুভানুধ্যায়ীদের নিয়ে এই দুই দিনের আয়োজন।</p>
+        <nav className="about-actions" aria-label="আয়োজনে অংশ নিন">
+          <a className="about-primary" href="/registration">রেজিস্ট্রেশন করুন</a>
+          <a href="/schedule">সময়সূচি দেখুন <span aria-hidden="true">→</span></a>
+        </nav>
+      </section>
       <dl className="about-event-facts">
         <div><dt>অনুষ্ঠানের তারিখ</dt><dd>{eventDays}</dd></div>
         <div><dt>আয়োজনস্থল</dt><dd>{eventVenue}</dd></div>
