@@ -76,12 +76,11 @@ export function PortalPage({ path }: { path: string }) {
   return <PublicPageFrame title={page.title} intro={page.intro} tone={page.tone}>
       {section === 'batches' && <BatchSummary />}
       {path === '/contact' && <section className="contact-directory" aria-labelledby="contact-directory-title">
-        <h2 id="contact-directory-title">আয়োজন কমিটির সঙ্গে যোগাযোগ</h2>
+        <h2 id="contact-directory-title" className="sr-only">আয়োজন কমিটির সঙ্গে যোগাযোগ</h2>
         <div className="contact-cards">
           {['01816236936', '01830869064'].map((phone, index) => {
             const international = `880${phone.slice(1)}`
             return <article className="contact-card" key={phone} aria-label={phone}>
-              <span className="contact-phone-icon" aria-hidden="true">☎</span>
               <a className="contact-number" href={`tel:+${international}`}><bdi dir="ltr">{phone}</bdi></a>
               <div className="contact-actions">
                 <a href={`tel:+${international}`}>ফোন করুন</a>
