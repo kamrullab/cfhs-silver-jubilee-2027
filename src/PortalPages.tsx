@@ -74,7 +74,14 @@ export function PortalPage({ path }: { path: string }) {
 
   return <PublicPageFrame title={page.title} intro={page.intro} tone={page.tone}>
       {section === 'batches' && <BatchSummary />}
-      {page.empty && <ContentFeed section={section} empty={page.empty} />}
+      {path === '/contact' && <PublicNotice title="আয়োজন কমিটির সঙ্গে যোগাযোগ">
+        <p><a className="form-link" href="tel:+8801830869064"><bdi dir="ltr">01830869064</bdi></a></p>
+        <nav className="public-page-actions" aria-label="যোগাযোগের মাধ্যম">
+          <a className="button" href="tel:+8801830869064">ফোন করুন</a>
+          <a className="button" href="https://wa.me/8801830869064">WhatsApp-এ লিখুন</a>
+        </nav>
+      </PublicNotice>}
+      {page.empty && <ContentFeed section={section} empty={page.empty} hideWhenEmpty={path === '/contact'} />}
       {path === '/guestbook' && <PublicNotice title="শুভেচ্ছা প্রকাশের নিয়ম">
         <p>আয়োজকেরা পর্যালোচনার পর বার্তা প্রকাশ করেন। অনলাইনে বার্তা জমা চালু হলে এখানেই জানানো হবে।</p>
       </PublicNotice>}
