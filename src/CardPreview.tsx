@@ -10,6 +10,7 @@ export type CardSnapshot = Omit<RegistrationCard, 'registeredAt'> & {
 
 export function CardPreview({ snapshot }: { snapshot: CardSnapshot }) {
   const [card, setCard] = useState<{ jpeg: Blob; url: string }>()
+  const [loadedUrl, setLoadedUrl] = useState<string>()
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
@@ -49,14 +50,14 @@ export function CardPreview({ snapshot }: { snapshot: CardSnapshot }) {
   </div>
   if (!card) return <p role="status">রেজিস্ট্রেশন কার্ড তৈরি হচ্ছে…</p>
   return <div className="card-preview">
-    <div className="success-card-tools">
+    <a className="success-card-image" href={card.url} target="_blank" rel="noreferrer" aria-label="রেজিস্ট্রেশন কার্ড পূর্ণ আকারে দেখুন">
+      <img src={card.url} alt={`রেজিস্ট্রেশন কার্ড ${snapshot.id}`} onLoad={() => setLoadedUrl(card.url)} />
+    </a>
+    {loadedUrl === card.url && <div className="success-card-tools">
       <button type="button" className="button" onClick={() => downloadRegistrationCard(card.jpeg, snapshot.id)}>
         কার্ড ডাউনলোড করুন
       </button>
       <button type="button" className="form-link print-action" onClick={() => window.print()}>কার্ড প্রিন্ট করুন</button>
-    </div>
-    <a className="success-card-image" href={card.url} target="_blank" rel="noreferrer" aria-label="রেজিস্ট্রেশন কার্ড পূর্ণ আকারে দেখুন">
-      <img src={card.url} alt={`রেজিস্ট্রেশন কার্ড ${snapshot.id}`} />
-    </a>
+    </div>}
   </div>
 }
