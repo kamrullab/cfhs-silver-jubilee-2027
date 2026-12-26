@@ -15,8 +15,8 @@ const categories: Record<string, string> = {
 }
 const steps = ['ব্যক্তিগত তথ্য', 'অতিথি ও টি-শার্ট', 'অনুদান ও ফি', 'পেমেন্ট']
 const stepHints = [
-  'নিজের তথ্য ও রেজিস্ট্রেশনের ধরন দিন।',
-  'টি-শার্টের মাপ বেছে নিন। সঙ্গে কেউ এলে অতিথি যোগ করুন।',
+  'নিজের তথ্য, রেজিস্ট্রেশনের ধরন ও অতিথির সংখ্যা দিন।',
+  'নিজের টি-শার্টের মাপ বেছে নিন। অতিথি থাকলে তাঁদের তথ্য ও মাপ দিন।',
   'ফি মিলিয়ে নিন। অনুদান দিতে চাইলে এখানেই যোগ করুন।',
   'পেমেন্ট মাধ্যম বেছে নিয়ে লেনদেনের তথ্য দিন।',
 ]
@@ -371,15 +371,15 @@ export function Registration() {
             </Field>}
             {person.category === 'student' && <Field label="শ্রেণি"><input required maxLength={80} placeholder="e.g. Class 10" value={person.class_name} onChange={e => update('class_name', e.target.value)} /></Field>}
             <Field label="পেশা (ঐচ্ছিক)"><input maxLength={160} placeholder="Occupation" value={person.occupation} onChange={e => update('occupation', e.target.value)} /></Field>
-          </div>}
-          {step === 1 && <>
-            <ShirtChoices label="আপনার টি-শার্টের মাপ বেছে নিন" name="participant-shirt" sizes={price?.available_sizes ?? []}
-              value={person.shirt_size} onChange={size => update('shirt_size', size)} />
             <Field label="অতিথির সংখ্যা">
               <input className="registration-guest-count" type="number" inputMode="numeric" min="0" max="25" step="1"
                 placeholder="0" value={guestCount} onChange={e => updateGuestCount(e.target.value)} />
               <small>অতিথি থাকলে সংখ্যা লিখুন। সর্বোচ্চ ২৫ জন।</small>
             </Field>
+          </div>}
+          {step === 1 && <>
+            <ShirtChoices label="আপনার টি-শার্টের মাপ বেছে নিন" name="participant-shirt" sizes={price?.available_sizes ?? []}
+              value={person.shirt_size} onChange={size => update('shirt_size', size)} />
             {guests.map((guest, index) => <fieldset key={guest.key} className="notice form-grid">
               <legend>অতিথি {new Intl.NumberFormat('bn-BD').format(index + 1)}</legend>
               <Field label="অতিথির নাম"><input required maxLength={160} placeholder="Guest name" value={guest.full_name} onChange={e => updateGuest(guest.key, 'full_name', e.target.value)} /></Field>
@@ -418,9 +418,9 @@ export function Registration() {
             <div id="registration-challenge" /></>}
           </>}
           {price && <dl className="registration-fee-summary form-total" aria-live="polite">
+            {guests.length > 0 && <div><dt>অতিথির ফি ({guests.length.toLocaleString('bn-BD')} জন)</dt><dd>{taka.format(guestFee / 100)}</dd></div>}
             {step > 0 && <>
               <div><dt>নিজের রেজিস্ট্রেশন</dt><dd>{taka.format(ownFee / 100)}</dd></div>
-              {guests.length > 0 && <div><dt>অতিথির ফি ({guests.length.toLocaleString('bn-BD')} জন)</dt><dd>{taka.format(guestFee / 100)}</dd></div>}
               {shirtFee > 0 && <div><dt>টি-শার্ট</dt><dd>{taka.format(shirtFee / 100)}</dd></div>}
               {extraFee > 0 && <div><dt>অতিরিক্ত অবদান</dt><dd>{taka.format(extraFee / 100)}</dd></div>}
             </>}
