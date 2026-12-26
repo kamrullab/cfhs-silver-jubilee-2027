@@ -14,7 +14,7 @@ type Report = {
 }
 const count = new Intl.NumberFormat('bn-BD')
 const year = new Intl.NumberFormat('bn-BD', { useGrouping: false })
-const currency = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT' })
+const currency = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT', minimumFractionDigits: 0 })
 const sizes = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL']
 const batchName = (batch: Batch) => batch.passing_year === null ? 'ব্যাচ ছাড়া' : year.format(batch.passing_year)
 const batchKey = (batch: Batch) => batch.id === null ? 'none' : String(batch.id)

@@ -16,7 +16,7 @@ const statuses = {
   submitted: 'পেমেন্টের তথ্য জমা হয়েছে', unverified: 'লেনদেন যাচাই বাকি',
   verified: 'পেমেন্ট যাচাই হয়েছে', rejected: 'পেমেন্টে সমস্যা পাওয়া গেছে',
 }
-const taka = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT' })
+const taka = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT', minimumFractionDigits: 0 })
 const date = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'long', timeZone: 'Asia/Dhaka' })
 
 export type Snapshot = Omit<RegistrationCard, 'registeredAt'> & { registeredAt: string; verificationReference: string }

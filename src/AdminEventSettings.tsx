@@ -27,7 +27,7 @@ const dhaka = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit',
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 })
-const taka = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT' })
+const taka = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT', minimumFractionDigits: 0 })
 const text = (form: FormData, key: string) => String(form.get(key) ?? '').trim()
 const money = (value: string) => /^\d{1,6}(?:\.\d{1,2})?$/.test(value) ? Math.round(Number(value) * 100) : NaN
 

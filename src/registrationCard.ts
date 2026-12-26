@@ -20,7 +20,7 @@ export interface RegistrationCard {
   committeeContact: string
 }
 
-const currency = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT' })
+const currency = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT', minimumFractionDigits: 0 })
 const date = new Intl.DateTimeFormat('bn-BD', {
   dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Dhaka',
 })

@@ -29,7 +29,7 @@ const categories: Record<string, string> = {
   former_teacher: 'প্রাক্তন শিক্ষক', guest: 'অতিথি', other: 'অন্যান্য',
 }
 const bn = new Intl.NumberFormat('bn-BD', { useGrouping: false })
-const money = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT' })
+const money = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT', minimumFractionDigits: 0 })
 const date = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka' })
 const formatAmount = (value: number) => money.format(value / 100)
 const emptyFilters = { q: '', batch: '', status: '', from: '', through: '' }

@@ -20,7 +20,7 @@ const stepHints = [
   'ফি মিলিয়ে নিন। অনুদান দিতে চাইলে এখানেই যোগ করুন।',
   'পেমেন্ট মাধ্যম বেছে নিয়ে লেনদেনের তথ্য দিন।',
 ]
-const taka = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT' })
+const taka = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT', minimumFractionDigits: 0 })
 
 type Price = {
   category: string

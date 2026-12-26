@@ -6,7 +6,7 @@ const labels: Record<string, string> = {
   submitted: 'তথ্য জমা হয়েছে', unverified: 'যাচাই বাকি', verified: 'যাচাই হয়েছে', rejected: 'প্রত্যাখ্যাত',
 }
 const methods: Record<string, string> = { bkash: 'বিকাশ', nagad: 'নগদ', rocket: 'রকেট', bank: 'ব্যাংক ট্রান্সফার' }
-const money = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT' })
+const money = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT', minimumFractionDigits: 0 })
 const date = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka' })
 type Payment = {
   registration_id: number; method_code: string; transaction_id: string | null; sender_reference: string
