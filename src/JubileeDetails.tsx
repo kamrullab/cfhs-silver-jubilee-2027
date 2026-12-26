@@ -24,11 +24,12 @@ export function JubileeFees({ entries = fees }: { entries?: [string, string][] }
   </section>
 }
 
-export function JubileeInclusions() {
+export function JubileeInclusions({ items = inclusions }: { items?: string[] } = {}) {
+  if (!items.length) return null
   return <section className="notice jubilee-facts" aria-label="অনুষ্ঠানে যা থাকবে">
     <h2>অনুষ্ঠানে যা থাকবে</h2>
     <ul className="jubilee-inclusions">
-      {inclusions.map(item => <li key={item}>{item}</li>)}
+      {items.map((item, index) => <li key={index}>{item}</li>)}
     </ul>
   </section>
 }

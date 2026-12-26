@@ -5,11 +5,12 @@ import { AdminRegistrations } from './AdminRegistrations'
 import { AdminReports } from './AdminReports'
 import { AdminBatches } from './AdminBatches'
 import { AdminEventSettings } from './AdminEventSettings'
+import { AdminPortal } from './AdminPortal'
 import { AdminAttendance } from './AdminAttendance'
 import { GateCheckIn } from './GateCheckIn'
 import './adminWorkspace.css'
 
-type Area = 'reports' | 'registrations' | 'payments' | 'batches' | 'event' | 'attendance'
+type Area = 'reports' | 'registrations' | 'payments' | 'batches' | 'event' | 'attendance' | 'portal'
 
 const areas: { key: Area; name: string; roles?: string[] }[] = [
   { key: 'reports', name: 'ড্যাশবোর্ড' },
@@ -17,11 +18,12 @@ const areas: { key: Area; name: string; roles?: string[] }[] = [
   { key: 'payments', name: 'পেমেন্ট রিভিউ', roles: ['finance_admin'] },
   { key: 'batches', name: 'ব্যাচ ম্যানেজমেন্ট', roles: ['registration_admin'] },
   { key: 'event', name: 'ইভেন্ট সেটিংস', roles: ['event_manager', 'finance_admin'] },
+  { key: 'portal', name: 'ওয়েবসাইট কনটেন্ট', roles: ['event_manager'] },
   { key: 'attendance', name: 'কিউআর চেক-ইন', roles: ['event_manager'] },
 ]
 
 const sectionIcons: Record<Area, string> = {
-  reports: '▦', registrations: '▤', payments: '৳', batches: '▥', event: '⚙', attendance: '⊞',
+  reports: '▦', registrations: '▤', payments: '৳', batches: '▥', event: '⚙', attendance: '⊞', portal: '◫',
 }
 
 const roleLabels: Record<string, string> = {
@@ -84,6 +86,7 @@ export function AdminOverview({ gate = false }: { gate?: boolean }) {
     case 'payments': content = <AdminPayments session={session} />; break
     case 'batches': content = <AdminBatches session={session} openBatch={openBatch} />; break
     case 'event': content = <AdminEventSettings session={session} />; break
+    case 'portal': content = <AdminPortal session={session} />; break
     case 'attendance': content = <AdminAttendance session={session} />; break
     default: content = <AdminReports session={session} openBatch={openBatch} />
   }

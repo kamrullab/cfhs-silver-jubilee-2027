@@ -1,8 +1,11 @@
 import { useEffect } from 'react'
-import { eventDays, eventVenue, JubileeInclusions } from './JubileeDetails'
+import { useHomeContent, useInclusions } from './PortalContent'
+import { JubileeInclusions } from './JubileeDetails'
 import './about.css'
 
 export function AboutPage() {
+  const { fields } = useHomeContent()
+  const inclusions = useInclusions()
   useEffect(() => {
     if (window.location.hash === '#faq') document.getElementById('faq')?.scrollIntoView()
   }, [])
@@ -26,8 +29,8 @@ export function AboutPage() {
         </nav>
       </section>
       <dl className="about-event-facts">
-        <div><dt>অনুষ্ঠানের তারিখ</dt><dd>{eventDays}</dd></div>
-        <div><dt>আয়োজনস্থল</dt><dd>{eventVenue}</dd></div>
+        {fields.dates && <div><dt>অনুষ্ঠানের তারিখ</dt><dd>{fields.dates.title}</dd></div>}
+        {fields.venue && <div><dt>আয়োজনস্থল</dt><dd>{fields.venue.title}</dd></div>}
       </dl>
       <div className="about-participation">
         <section className="about-audience">
@@ -38,7 +41,7 @@ export function AboutPage() {
             <li>অতিথি ও শুভানুধ্যায়ীরা</li>
           </ul>
         </section>
-        <JubileeInclusions />
+        <JubileeInclusions items={inclusions ?? []} />
       </div>
       <section className="about-questions" id="faq" aria-labelledby="about-questions-title">
         <h2 id="about-questions-title">আপনার প্রশ্ন</h2>

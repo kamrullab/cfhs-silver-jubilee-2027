@@ -1,4 +1,4 @@
-import { BatchSummary, ContentFeed } from './PortalContent'
+import { BatchSummary, ContentFeed, PortalContacts } from './PortalContent'
 import { PublicNotice, PublicPageFrame } from './PublicPageFrame'
 import type { PublicPageTone } from './PublicPageFrame'
 import { SchedulePage } from './SchedulePage'
@@ -79,23 +79,7 @@ export function PortalPage({ path }: { path: string }) {
 
   return <PublicPageFrame title={page.title} intro={page.intro} tone={page.tone}>
       {section === 'batches' && <BatchSummary />}
-      {path === '/contact' && <section className="contact-directory" aria-labelledby="contact-directory-title">
-        <h2 id="contact-directory-title" className="sr-only">আয়োজন কমিটির সঙ্গে যোগাযোগ</h2>
-        <div className="contact-cards">
-          {['01816236936', '01830869064'].map((phone, index) => {
-            const international = `880${phone.slice(1)}`
-            return <article className="contact-card" key={phone} aria-label={phone}>
-              <a className="contact-number" href={`tel:+${international}`}>
-                <span aria-hidden="true">☎</span><bdi dir="ltr">{phone}</bdi>
-              </a>
-              <div className="contact-actions">
-                <a href={`tel:+${international}`}>ফোন করুন</a>
-                {index === 1 && <a href={`https://wa.me/${international}`}>WhatsApp</a>}
-              </div>
-            </article>
-          })}
-        </div>
-      </section>}
+      {path === '/contact' && <PortalContacts />}
       {page.empty && <ContentFeed section={section} empty={page.empty} hideWhenEmpty={path === '/contact'} />}
       {path === '/guestbook' && <PublicNotice title="শুভেচ্ছা প্রকাশের নিয়ম">
         <p>আয়োজকেরা পর্যালোচনার পর বার্তা প্রকাশ করেন। অনলাইনে বার্তা জমা চালু হলে এখানেই জানানো হবে।</p>

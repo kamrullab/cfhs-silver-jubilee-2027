@@ -1,13 +1,13 @@
+import { isPortalSection } from '../../src/portalSections'
+
 interface Context {
   request: Request
   env: { SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string }
 }
 
-const sections = new Set(['announcements', 'schedule', 'gallery', 'memories', 'sponsors', 'guestbook', 'contact'])
-
 export async function onRequestGet({ request, env }: Context) {
   const section = new URL(request.url).searchParams.get('section')
-  if (!section || (!sections.has(section) && section !== 'batches')) return Response.json({}, { status: 400 })
+  if (!section || (!isPortalSection(section) && section !== 'batches')) return Response.json({}, { status: 400 })
   const { SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: key } = env
   if (!base || !key) return Response.json({ state: 'setup_pending', settings: null, items: [] }, {
     headers: { 'Cache-Control': 'no-store' },
@@ -20,13 +20,16 @@ export async function onRequestGet({ request, env }: Context) {
       if (!response.ok) throw new Error('Portal data unavailable')
       return response.json()
     }
-    const [settings, items] = await Promise.all([
+    const [settings, items, pricing] = await Promise.all([
       select('/rest/v1/event_settings?select=event_at,registration_open&id=eq.1'),
       section === 'batches'
         ? select('/rest/v1/rpc/portal_batch_summary')
-        : select(`/rest/v1/portal_content?section=eq.${section}&published=eq.true&select=id,title,description,image_url,starts_at&order=sort_order.asc,id.asc&limit=100`),
+        : select(`/rest/v1/portal_content?section=eq.${section}&published=eq.true&select=id,title,description,image_url,starts_at,content_key,phone,whatsapp&order=sort_order.asc,id.asc&limit=100`),
+      section === 'home'
+        ? select('/rest/v1/pricing_settings?select=category,registration_fee_minor&active=eq.true&order=category.asc')
+        : [],
     ])
-    return Response.json({ settings: settings[0] ?? null, items }, {
+    return Response.json({ settings: settings[0] ?? null, items, pricing }, {
       headers: { 'Cache-Control': 'no-store' },
     })
   } catch {

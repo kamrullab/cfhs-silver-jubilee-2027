@@ -1,3 +1,4 @@
+import { adminPortal } from '../../_lib/adminPortal'
 import { CardActionError, runAdminCardAction } from '../../_lib/adminCardActions'
 import { fetchStoredRegistrationCard } from '../../_lib/confirmationDelivery'
 import type { ConfirmationEnv } from '../../_lib/renderConfirmation'
@@ -50,7 +51,7 @@ export async function onRequest({ request, env }: Context) {
         const chunk = await reader.read()
         if (chunk.done) break
         size += chunk.value.length
-        if (size > 8192) { await reader.cancel(); return null }
+        if (size > (action === 'portal-content' ? 32768 : 8192)) { await reader.cancel(); return null }
         text += decoder.decode(chunk.value, { stream: true })
       }
       return JSON.parse(text + decoder.decode()) as Record<string, unknown> | null
@@ -109,6 +110,11 @@ export async function onRequest({ request, env }: Context) {
     if (tokens) return json({
       role: admin.role, token: tokens.access_token, expiresAt: Date.now() + tokens.expires_in * 1000,
     }, 200, adminCookie(tokens.refresh_token))
+
+    if (action === 'portal-content') {
+      if (!['super_admin', 'event_manager'].includes(admin.role)) return json({ message: 'কনটেন্ট সম্পাদনার অনুমতি নেই।' }, 403)
+      return await adminPortal({ url, base, headers: serverHeaders, write, input: write ? await body() : null, json })
+    }
 
     if (action === 'attendance-gate') {
       if (!['super_admin', 'event_manager'].includes(admin.role)) {

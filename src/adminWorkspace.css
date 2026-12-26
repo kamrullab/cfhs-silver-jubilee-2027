@@ -166,3 +166,20 @@
   .workspace-toolbar { min-height: auto; }
   .workspace-content .form-inline-actions { flex-wrap: wrap; }
 }
+
+.admin-portal-list { display: grid; gap: .65rem; padding: 0; margin: 0; list-style: none; }
+.admin-portal-list li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: .8rem;
+  border: 1px solid var(--admin-line);
+  border-radius: .65rem;
+  overflow-wrap: anywhere;
+}
+.admin-portal-list li > div:first-child { flex: 1 1 12rem; min-width: 0; }
+.admin-portal-list small { display: block; color: var(--admin-muted); }
+.admin-portal-status { border-radius: 1rem; padding: .15rem .6rem; background: #f3e7f3; }
+.admin-portal-status[data-published="true"] { background: #e5f3e9; color: #125336; }
+.admin-portal-delete { color: #952440; }

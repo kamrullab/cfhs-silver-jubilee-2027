@@ -3,30 +3,70 @@ import { PublicNotice } from './PublicPageFrame'
 import { publicPreview, publicPreviewData } from './publicPreview'
 import { asciiDigits } from './formInput'
 
-type Item = { id: number; title: string; description: string; image_url: string | null; starts_at: string | null }
+import type { PortalItem as Item } from './portalSections'
+import { registrationCategories } from './JubileeDetails'
 type Batch = { year: number; registrations: number; guests: number }
 type Settings = { event_at: string | null; registration_open: boolean }
 const bn = new Intl.NumberFormat('bn-BD', { useGrouping: false })
 const clock = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Dhaka' })
 
+type PortalData<T> = {
+  settings: Settings | null
+  items: T[]
+  pricing?: { category: string; registration_fee_minor: number }[]
+  state?: 'setup_pending'
+}
+
 export function usePortal<T>(section: string) {
-  const [data, setData] = useState<{ settings: Settings | null; items: T[]; state?: 'setup_pending' } | undefined>(() =>
+  const [data, setData] = useState<PortalData<T> | undefined>(() =>
     publicPreview ? publicPreviewData(section) as unknown as { settings: Settings; items: T[] } : undefined)
   const [unavailable, setUnavailable] = useState(false)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     if (publicPreview) return
     const controller = new AbortController()
-    fetch(`/api/portal?section=${encodeURIComponent(section)}`, { signal: controller.signal })
-      .then(response => {
+    let pending = false
+    const refresh = async () => {
+      if (pending || document.hidden) return
+      pending = true
+      try {
+        const response = await fetch('/api/portal?section=' + encodeURIComponent(section), {
+          signal: controller.signal, cache: 'no-store',
+        })
         if (!response.ok) throw new Error()
-        return response.json()
-      })
-      .then(value => { if (!controller.signal.aborted) setData(value) })
-      .catch(() => { if (!controller.signal.aborted) setUnavailable(true) })
-    return () => controller.abort()
+        const value = await response.json() as PortalData<T>
+        if (!controller.signal.aborted) { setData(value); setUnavailable(false) }
+      } catch {
+        if (!controller.signal.aborted) setUnavailable(true)
+      } finally { pending = false }
+    }
+    void refresh()
+    const timer = window.setInterval(refresh, 15_000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      controller.abort()
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
   }, [section, attempt])
   return { data, unavailable, retry: () => { setUnavailable(false); setAttempt(value => value + 1) } }
+}
+
+const taka = new Intl.NumberFormat('bn-BD', { maximumFractionDigits: 2 })
+
+export function useHomeContent() {
+  const { data, unavailable, retry } = usePortal<Item>('home')
+  const fields = Object.fromEntries((data?.items ?? []).filter(item => item.content_key)
+    .map(item => [item.content_key, item]))
+  const fees = data?.pricing?.map(({ category, registration_fee_minor }): [string, string] => [
+    registrationCategories[category] ?? category, taka.format(registration_fee_minor / 100) + ' টাকা',
+  ])
+  return { fields, fees, eventAt: data?.settings?.event_at, open: data?.settings?.registration_open, unavailable, retry }
+}
+
+export function useInclusions() {
+  const { data } = usePortal<Item>('inclusions')
+  return data?.items.map(item => item.title)
 }
 
 function FeedState({ unavailable, ready, empty, retry }: {
@@ -96,7 +136,7 @@ export function ContentFeed({ section, empty, limit, heading, hideWhenEmpty }: {
   section: string; empty: string; limit?: number; heading?: string; hideWhenEmpty?: boolean
 }) {
   const { data, unavailable, retry } = usePortal<Item>(section)
-  const items = data?.items.slice(0, limit)
+  const items = data?.items.filter(item => section !== 'contact' || !item.phone).slice(0, limit)
   if (!items?.length) return hideWhenEmpty ? null : <FeedState unavailable={unavailable} ready={Boolean(data)} empty={empty} retry={retry} />
   const feed = section === 'gallery' ? <Gallery items={items} /> : <div className={`portal-grid content-grid feed-${section}`}>
     {items.map(item => <article className="notice content-card" key={item.id}>
@@ -144,4 +184,30 @@ export function BatchSummary({ limit, heading, hideWhenEmpty }: { limit?: number
     </table></div>
   </div>
   return heading ? <section className="shell home-links"><h2>{heading}</h2>{summary}</section> : summary
+}
+
+export function PortalContacts({ home = false }: { home?: boolean }) {
+  const { data, unavailable, retry } = usePortal<Item>('contact')
+  const contacts = (data?.items ?? []).filter(item => item.phone)
+  if (!contacts.length) {
+    if (home || data?.items.length) return null
+    return <FeedState unavailable={unavailable} ready={Boolean(data)} empty="কমিটির যোগাযোগের তথ্য এখনো প্রকাশিত হয়নি" retry={retry} />
+  }
+  return <section className={home ? 'shell home-links contact-directory' : 'contact-directory'} aria-label="আয়োজন কমিটির সঙ্গে যোগাযোগ">
+    {home && <h2>আয়োজন কমিটির সঙ্গে যোগাযোগ</h2>}
+    <div className="contact-cards">
+      {contacts.map(({ id, title, phone, whatsapp }) => {
+        const international = '880' + phone!.slice(1)
+        return <article className="contact-card" key={id} aria-label={title}>
+          <a className="contact-number" href={'tel:+' + international}>
+            <span aria-hidden="true">☎</span><bdi dir="ltr">{phone}</bdi>
+          </a>
+          <div className="contact-actions">
+            <a href={'tel:+' + international}>ফোন করুন</a>
+            {whatsapp && <a href={'https://wa.me/' + international}>WhatsApp</a>}
+          </div>
+        </article>
+      })}
+    </div>
+  </section>
 }

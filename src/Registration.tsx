@@ -4,7 +4,8 @@ import { RegistrationSuccess } from './RegistrationSuccess'
 import type { CardSnapshot } from './CardPreview'
 import { PublicPageFrame } from './PublicPageFrame'
 import { publicPreview } from './publicPreview'
-import { JubileeFees, registrationDeadline, registrationCategories as categories } from './JubileeDetails'
+import { useHomeContent } from './PortalContent'
+import { JubileeFees, registrationCategories as categories } from './JubileeDetails'
 import { asciiDigits } from './formInput'
 import { PaymentMethods } from './PaymentMethods'
 import type { PaymentMethod } from './PaymentMethods'
@@ -85,6 +86,7 @@ function Field({ label, children, required = false }: { label: string; children:
 }
 
 export function Registration() {
+  const { fields } = useHomeContent()
   const [options, setOptions] = useState<Options>()
   const [availability, setAvailability] = useState<'loading' | 'closed' | 'unavailable' | 'setup_pending'>('loading')
   const [previewDone, setPreviewDone] = useState(false)
@@ -318,7 +320,7 @@ export function Registration() {
   if (id) return <RegistrationSuccess id={id} card={card} />
   const hasForm = Boolean(options?.pricing.length && options?.paymentMethods.length)
   return <PublicPageFrame registration title="রজতজয়ন্তী রেজিস্ট্রেশন"
-    intro={`রেজিস্ট্রেশন চলছে। শেষ হবে ${registrationDeadline}।`}>
+    intro={fields.deadline ? `রেজিস্ট্রেশন চলছে। শেষ হবে ${fields.deadline.title}।` : 'রেজিস্ট্রেশন চলছে।'}>
     {hasForm && options && <RegistrationFeeDialog entries={options.pricing.map(price => [
       categories[price.category], taka.format(price.registration_fee_minor / 100),
     ])} />}

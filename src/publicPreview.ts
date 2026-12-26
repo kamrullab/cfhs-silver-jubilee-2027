@@ -1,3 +1,6 @@
+import { eventDays, eventVenue, firstEventDayStart, registrationDeadline } from './JubileeDetails'
+import type { PortalItem } from './portalSections'
+
 const key = 'cfhs-public-preview'
 const query = new URLSearchParams(window.location.search).get('preview')
 
@@ -9,8 +12,8 @@ export const publicPreview = import.meta.env.DEV && (() => {
   } catch { return query === '1' }
 })()
 
-type Example = { id: number; title: string; description: string; image_url: null; starts_at: null }
 const examples: Record<string, [string, string][]> = {
+  inclusions: [['সকালের নাস্তা', ''], ['টি-শার্ট ও ক্যাপ', ''], ['ম্যাগাজিন', ''], ['দুপুরের খাবার', '']],
   announcements: [
     ['পরীক্ষামূলক ঘোষণা', 'এই পাতার মাধ্যমে রেজিস্ট্রেশন, অনুষ্ঠান ও অন্যান্য ঘোষণা প্রকাশের বিন্যাস দেখানো হচ্ছে।'],
   ],
@@ -46,7 +49,24 @@ const sampleBatches = [
 ]
 
 export function publicPreviewData(section: string) {
-  const items: Example[] = (examples[section] ?? []).map(([title, description], index) => ({
+  if (section === 'home') {
+    const fields: [NonNullable<PortalItem['content_key']>, string, string][] = [
+      ['hero', 'শুভ রজতজয়ন্তী ২০২৭', 'পুনর্মিলনের আয়োজন।'],
+      ['story', '২৫ বছরের স্মৃতি', 'বিদ্যালয়ের স্মৃতি ভাগাভাগি ও পুরোনো সহপাঠীদের সঙ্গে দেখা।'],
+      ['dates', eventDays, ''], ['venue', eventVenue, ''],
+      ['deadline', registrationDeadline, ''], ['welcome', 'রজতজয়ন্তীতে স্বাগতম!', ''],
+    ]
+    return {
+      settings: { event_at: firstEventDayStart, registration_open: true },
+      items: fields.map(([content_key, title, description], index) => ({
+        id: index + 1, content_key, title, description, image_url: null, starts_at: null,
+      })),
+      pricing: Object.entries({ alumni: 100000, student: 50000, guest: 100000 }).map(
+        ([category, registration_fee_minor]) => ({ category, registration_fee_minor }),
+      ),
+    }
+  }
+  const items: PortalItem[] = (examples[section] ?? []).map(([title, description], index) => ({
     id: index + 1, title, description, image_url: null, starts_at: null,
   }))
   return {

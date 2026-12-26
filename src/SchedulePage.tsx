@@ -1,13 +1,9 @@
-import { EventClock, usePortal } from './PortalContent'
+import { EventClock, useHomeContent, useInclusions, usePortal } from './PortalContent'
 import { PublicPageFrame } from './PublicPageFrame'
-import { eventDays, eventVenue, firstEventDayStart, JubileeInclusions } from './JubileeDetails'
+import { JubileeInclusions } from './JubileeDetails'
 import './schedule.css'
 
 type Session = { id: number; title: string; description: string; starts_at: string | null; image_url: string | null }
-const days = [
-  { date: '2027-01-30', label: 'প্রথম দিন' },
-  { date: '2027-01-31', label: 'দ্বিতীয় দিন' },
-]
 const dhaka = { timeZone: 'Asia/Dhaka' }
 const dateLabel = new Intl.DateTimeFormat('bn-BD', { ...dhaka, dateStyle: 'full' })
 const timeLabel = new Intl.DateTimeFormat('bn-BD', { ...dhaka, timeStyle: 'short' })
@@ -16,15 +12,20 @@ const eventDate = (date: string) => new Date(`${date}T00:00:00+06:00`)
 
 export function SchedulePage() {
   const { data, unavailable, retry } = usePortal<Session>('schedule')
-  const eventAt = data?.settings?.event_at
+  const { fields, eventAt } = useHomeContent()
+  const inclusions = useInclusions()
   const sessions = (data?.items ?? []).map(item => {
     const instant = item.starts_at ? new Date(item.starts_at) : null
     const time = instant && Number.isFinite(instant.getTime()) ? instant : null
     return { ...item, time, day: time ? dateKey.format(time) : null }
   }).sort((a, b) => (a.time?.getTime() ?? Number.MAX_SAFE_INTEGER) - (b.time?.getTime() ?? Number.MAX_SAFE_INTEGER))
+  const days = [...new Set([
+    ...[eventAt, fields.dates?.starts_at].flatMap(value => value ? [dateKey.format(new Date(value))] : []),
+    ...sessions.flatMap(item => item.day ? [item.day] : []),
+  ])].sort()
   const groups = [
-    ...days.map(day => ({ id: day.date, title: dateLabel.format(eventDate(day.date)), items: sessions.filter(item => item.day === day.date) })),
-    { id: 'other', title: 'অন্যান্য পর্ব', items: sessions.filter(item => !days.some(day => day.date === item.day)) },
+    ...days.map(day => ({ id: day, title: dateLabel.format(eventDate(day)), items: sessions.filter(item => item.day === day) })),
+    { id: 'other', title: 'সময় ঘোষণা হবে', items: sessions.filter(item => !item.day) },
   ]
 
   return <PublicPageFrame title="অনুষ্ঠানের সময়সূচি" intro="চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী ২০২৭" tone="gold">
@@ -32,13 +33,12 @@ export function SchedulePage() {
       <div className="schedule-main">
         <section className="schedule-date-card" aria-label="অনুষ্ঠানের দিন">
           <div className="schedule-date-heading">
-            <div><h2>{eventDays}</h2><p>{eventVenue}</p></div>
+            <div><h2>{fields.dates?.title ?? "অনুষ্ঠানের দিন"}</h2><p>{fields.venue?.title}</p></div>
             <img src="/jubilee-logo.png" alt="" width={400} height={400} />
           </div>
           <div className="schedule-days">
-            {days.map(day => <div key={day.date}>
-              <span>{day.label}</span>
-              <time dateTime={day.date}>{dateLabel.format(eventDate(day.date))}</time>
+            {days.map(day => <div key={day}>
+              <time dateTime={day}>{dateLabel.format(eventDate(day))}</time>
             </div>)}
           </div>
         </section>
@@ -71,11 +71,10 @@ export function SchedulePage() {
       </div>
       <aside className="schedule-sidebar" aria-label="অংশগ্রহণের তথ্য">
         <div className="notice schedule-countdown">
-          <EventClock eventAt={eventAt ?? firstEventDayStart}
-            countdownLabel={eventAt ? 'অনুষ্ঠান শুরু হতে বাকি' : 'অনুষ্ঠানের দিন আসতে বাকি'} />
+          {eventAt && <EventClock eventAt={eventAt} countdownLabel="অনুষ্ঠান শুরু হতে বাকি" />}
           <p>অনুষ্ঠানের বিস্তারিত জানতে <a className="form-link" href="/contact">আয়োজকদের সঙ্গে যোগাযোগ করুন</a>।</p>
         </div>
-        <JubileeInclusions />
+        <JubileeInclusions items={inclusions ?? []} />
         <a className="button schedule-register" href="/registration">রেজিস্ট্রেশন করুন <span aria-hidden="true">→</span></a>
       </aside>
     </div>
