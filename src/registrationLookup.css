@@ -34,6 +34,8 @@
 .lookup-summary-list summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .7rem; padding: .45rem .6rem; list-style: none; cursor: pointer; }
 .lookup-summary-list summary::-webkit-details-marker { display: none; }
 .lookup-result-body { display: grid; gap: .35rem; padding: .45rem .6rem; border-top: 1px solid #dce8df; }
+.lookup-receipt-button { justify-self: start; padding: .4rem .6rem; border-radius: .4rem; background: var(--jubilee-forest); color: #fff; font-weight: 700; cursor: pointer; }
+.lookup-receipt-button:hover { background: #16462f; }
 .lookup-panel .private-access-form { gap: .75rem; }
 .private-access-form .lookup-submit { justify-self: start; }
 .private-access { width: min(100%, 36rem); margin-inline: auto; }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { publicPreview } from './publicPreview'
 import { asciiDigits } from './formInput'
+import { downloadRegistrationSearchReceipt } from './registrationSearchReceipt'
 import './registrationLookup.css'
 
 type Match = { reference: string }
@@ -13,6 +14,7 @@ export function RegistrationLookup() {
   const [results, setResults] = useState<Match[]>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [downloadError, setDownloadError] = useState('')
   const [searchedPhone, setSearchedPhone] = useState('')
   const [savedAccess] = useState<SavedAccess | undefined>(() => {
     try {
@@ -27,6 +29,7 @@ export function RegistrationLookup() {
     event.preventDefault()
     if (busy) return
     setError('')
+    setDownloadError('')
     setResults(undefined)
     const digits = asciiDigits(phone.trim())
     const normalized = digits.startsWith('01') ? `+88${digits}` : digits
@@ -87,16 +90,19 @@ export function RegistrationLookup() {
                 <summary><span>বিস্তারিত দেখুন</span><strong><bdi>{privateLink ? savedAccess?.id : match.reference}</bdi> <span aria-hidden="true">⌄</span></strong></summary>
                 <div className="lookup-result-body">
                   <p>মোবাইল নম্বর <strong><bdi dir="ltr">{searchedPhone.replace(/^\+88/, '')}</bdi></strong></p>
-                  <a className="form-link" href={privateLink ?? `/my-registration/details?serial=${encodeURIComponent(suffix)}`}
-                    onClick={() => { try { sessionStorage.setItem('cfhs-lookup-phone', searchedPhone) } catch { /* Manual entry remains available. */ } }}>
-                    রেজিস্ট্রেশন কার্ড খুলুন <span aria-hidden="true">→</span>
-                  </a>
+                  <button type="button" className="lookup-receipt-button" onClick={() => {
+                    setDownloadError('')
+                    void downloadRegistrationSearchReceipt(match.reference, searchedPhone.replace(/^\+88/, ''))
+                      .catch(() => setDownloadError('সারাংশ ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।'))
+                  }}>রেজিস্ট্রেশন সারাংশ ডাউনলোড করুন</button>
+                  {privateLink && <a className="form-link" href={privateLink}>পূর্ণ QR কার্ড খুলুন <span aria-hidden="true">→</span></a>}
                 </div>
               </details>
             </li>
           })}</ol>
             : <p>রেজিস্ট্রেশনের সময় দেওয়া নম্বরটি মিলিয়ে আবার চেষ্টা করুন।</p>}
         </div>}
+        {downloadError && <p className="lookup-error form-error" role="alert">{downloadError}</p>}
       </section>
       <aside className="lookup-help">
         <p>একই নম্বরে একাধিক রেজিস্ট্রেশন থাকলে সেগুলো আলাদা করে দেখাবে।</p>
