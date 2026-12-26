@@ -1,3 +1,4 @@
+import { registrationStatus } from './registrationWindow'
 import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useDeadlinePassed } from './registrationDeadline'
@@ -7,7 +8,7 @@ type Pricing = { category: string; active: boolean; registration_fee_minor: numb
 type Method = { code: string; active: boolean; instructions_bn: string; destination: Record<string, string> | null }
 type Contribution = { id: number; label_bn: string; fixed_amount_minor: number | null; active: boolean }
 type Config = {
-  event: { event_at: string | null; registration_open: boolean; registration_closes_at: string | null; config_version: number }
+  event: { event_at: string | null; registration_open: boolean; registration_closes_at: string | null; registration_opens_at: string | null; config_version: number }
   pricing: Pricing[]; methods: Method[]; contributions: Contribution[]
 }
 export type EventSection = 'event' | 'pricing' | 'method' | 'contribution'
@@ -45,7 +46,8 @@ function Fee({ name, title, amount, optional }: { name: string; title: string; a
 export function AdminEventSettings({ session, initialSection }: { session: AdminSession; initialSection?: EventSection }) {
   const [config, setConfig] = useState<Config>()
   const [section, setSection] = useState<EventSection>(() => initialSection ?? (session.role === 'finance_admin' ? 'pricing' : 'event'))
-  const deadlinePassed = useDeadlinePassed(config?.event.registration_closes_at)
+  useDeadlinePassed(config?.event.registration_closes_at)
+  useDeadlinePassed(config?.event.registration_opens_at)
   const [category, setCategory] = useState('alumni')
   const [methodCode, setMethodCode] = useState('bkash')
   const [contributionId, setContributionId] = useState('')
@@ -86,14 +88,19 @@ export function AdminEventSettings({ session, initialSection }: { session: Admin
         && !window.confirm(active ? 'জনসাধারণের জন্য রেজিস্ট্রেশন খুলবেন?' : 'নতুন রেজিস্ট্রেশন বন্ধ করবেন?')) return
       const input = text(form, 'event_at')
       const parsed = input ? new Date(`${input}:00+06:00`) : null
+      const openingInput = text(form, 'registration_opens_at')
+      const opening = openingInput ? new Date(openingInput + ':00+06:00') : null
       const deadlineInput = text(form, 'registration_closes_at')
       const previous = config.event.registration_closes_at
       const previousInput = previous ? dhaka.format(new Date(previous)).replace(' ', 'T') : ''
       const deadline = deadlineInput ? new Date(deadlineInput + ':00+06:00') : null
-      if ((parsed && !Number.isFinite(parsed.valueOf())) || (deadline && !Number.isFinite(deadline.valueOf()))) {
+      if ((parsed && !Number.isFinite(parsed.valueOf())) || (deadline && !Number.isFinite(deadline.valueOf())) || (opening && !Number.isFinite(opening.valueOf()))) {
         setFeedback({ text: 'তারিখ ও সময় সঠিকভাবে দিন।', error: true }); return
       }
-      values = { active, event_at: parsed?.toISOString() ?? null,
+      if (opening && deadline && opening >= deadline) {
+        setFeedback({ text: 'শেষ সময় শুরুর সময়ের পরে হতে হবে।', error: true }); return
+      }
+      values = { active, registration_opens_at: opening?.toISOString() ?? null, event_at: parsed?.toISOString() ?? null,
         registration_closes_at: deadlineInput === previousInput ? undefined : deadline?.toISOString() ?? null }
     } else if (section === 'pricing') {
       const fees = ['registration_fee_minor','guest_fee_minor','shirt_fee_minor']
@@ -140,7 +147,7 @@ export function AdminEventSettings({ session, initialSection }: { session: Admin
     {loading ? <p role="status">সেটিংস লোড হচ্ছে…</p> : loadError || !config
       ? <p className="form-error" role="alert">{loadError || 'সেটিংস পাওয়া যায়নি।'}</p>
       : <>
-        <p>রেজিস্ট্রেশন এখন <strong>{config.event.registration_open && !deadlinePassed ? 'খোলা' : 'বন্ধ'}</strong>।</p>
+        <p>রেজিস্ট্রেশন এখন <strong>{{ open: 'খোলা', scheduled: 'শুরুর অপেক্ষায়', ended: 'সময়সীমা শেষ', closed: 'বন্ধ' }[registrationStatus(config.event)]}</strong>।</p>
         {section === 'pricing' && <Field title="রেজিস্ট্রেশনের ধরন">
           <select value={category} disabled={busy} onChange={event => { setCategory(event.target.value); setFeedback(undefined) }}>
             {Object.entries(categories).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
@@ -167,12 +174,16 @@ export function AdminEventSettings({ session, initialSection }: { session: Admin
                   defaultValue={config.event.event_at ? dhaka.format(new Date(config.event.event_at)).replace(' ', 'T') : ''} />
               </Field>
               <p>তারিখ ঠিক না হলে খালি রাখুন। তারিখ প্রকাশিত হলে হোমপেজে কাউন্টডাউন দেখা যাবে।</p>
+              <Field title="রেজিস্ট্রেশনের শুরুর তারিখ ও সময় (বাংলাদেশ সময়)">
+                <input type="datetime-local" name="registration_opens_at" min="1900-01-01T00:00" max="2200-12-31T23:59"
+                  defaultValue={config.event.registration_opens_at ? dhaka.format(new Date(config.event.registration_opens_at)).replace(' ', 'T') : ''} />
+              </Field>
               <Field title="রেজিস্ট্রেশনের শেষ তারিখ ও সময় (বাংলাদেশ সময়)">
                 <input type="datetime-local" name="registration_closes_at" min="1900-01-01T00:00" max="2200-12-31T23:59"
                   defaultValue={config.event.registration_closes_at ? dhaka.format(new Date(config.event.registration_closes_at)).replace(' ', 'T') : ''} />
               </Field>
-              <p>সেট করা সময়ে রেজিস্ট্রেশন স্বয়ংক্রিয়ভাবে বন্ধ হবে। সময়সীমা তুলে দিতে ঘরটি খালি করুন।</p>
-              <label><input name="active" type="checkbox" defaultChecked={config.event.registration_open} /> জনসাধারণের জন্য রেজিস্ট্রেশন খোলা রাখুন</label>
+              <p>নিচের সুইচ চালু রাখলে নির্ধারিত সময়ে ফর্ম নিজে খুলবে ও বন্ধ হবে। যে সময়ের সীমা লাগবে না, সেই ঘর খালি রাখুন।</p>
+              <label><input name="active" type="checkbox" defaultChecked={config.event.registration_open} /> জনসাধারণের জন্য রেজিস্ট্রেশন চালু রাখুন</label>
             </>}
             {section === 'pricing' && <>
               <div className="form-grid">

@@ -1,3 +1,4 @@
+import { registrationStatus } from '../../../src/registrationWindow'
 interface Env {
   SUPABASE_URL?: string
   SUPABASE_SERVICE_ROLE_KEY?: string
@@ -29,11 +30,13 @@ export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
   }
 
   try {
-    const [settings] = await select<Array<{ registration_open: boolean; registration_closes_at: string | null }>>(
-      config, 'event_settings', 'select=registration_open,registration_closes_at&id=eq.1',
+    const [settings] = await select<Array<{ registration_open: boolean; registration_closes_at: string | null; registration_opens_at: string | null }>>(
+      config, 'event_settings', 'select=registration_open,registration_closes_at,registration_opens_at&id=eq.1',
     )
     const deadline = settings?.registration_closes_at ?? null
-    if (!settings?.registration_open || (deadline && Date.now() >= Date.parse(deadline))) return json({ open: false, deadline })
+    const opensAt = settings?.registration_opens_at ?? null
+    const status = () => settings ? registrationStatus(settings) : 'closed'
+    if (status() !== 'open') return json({ open: false, deadline, opensAt, status: status() })
 
     const [batches, pricing, paymentMethods, contributions] = await Promise.all([
       select(config, 'batches', 'select=id,passing_year&active=eq.true&order=passing_year.desc'),
@@ -42,8 +45,8 @@ export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
       select(config, 'contribution_options', 'select=id,label_bn,fixed_amount_minor&active=eq.true&order=id.asc'),
     ])
 
-    if (deadline && Date.now() >= Date.parse(deadline)) return json({ open: false, deadline })
-    return json({ open: true, deadline, batches, pricing, paymentMethods, contributions })
+    if (status() !== 'open') return json({ open: false, deadline, opensAt, status: status() })
+    return json({ open: true, deadline, opensAt, batches, pricing, paymentMethods, contributions })
   } catch {
     return json({ message: 'রেজিস্ট্রেশনের তথ্য এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।' }, 503)
   }

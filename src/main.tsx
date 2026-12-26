@@ -26,8 +26,10 @@ const directory = [
   ] },
 ]
 
-function HomeUpdates({ fields, open: registration, eventAt, deadline, unavailable }: ReturnType<typeof useHomeContent>) {
+function HomeUpdates({ fields, open: registration, eventAt, deadline, opensAt, status, unavailable }: ReturnType<typeof useHomeContent>) {
   const onlineStatus = publicPreview ? 'পরীক্ষার জন্য খোলা'
+    : status === 'scheduled' ? 'শিগগিরই শুরু হবে'
+    : status === 'ended' ? 'সময়সীমা শেষ'
     : registration === true ? 'খোলা আছে'
     : registration === false ? 'বন্ধ আছে'
     : unavailable ? 'অবস্থা জানা যাচ্ছে না' : ''
@@ -43,6 +45,7 @@ function HomeUpdates({ fields, open: registration, eventAt, deadline, unavailabl
       <div><dt>অনলাইন রেজিস্ট্রেশন</dt><dd className="online-registration-status" role="status">
         {onlineStatus && <span className={registration ? 'event-live-tag' : undefined}>{onlineStatus}</span>}
       </dd></div>
+      {status === 'scheduled' && opensAt && <div><dt>রেজিস্ট্রেশন শুরু</dt><dd><time dateTime={opensAt}>{formatRegistrationDeadline(opensAt)}</time></dd></div>}
       {deadline && <div><dt>রেজিস্ট্রেশনের শেষ তারিখ</dt><dd><time dateTime={deadline}>{formatRegistrationDeadline(deadline)}</time></dd></div>}
     </dl>
     <a className="event-schedule-link" href="/schedule">সময়সূচি দেখুন <span aria-hidden="true">→</span></a>
@@ -92,7 +95,9 @@ function Home() {
               <h1 id="welcome-heading">{year ? <>{year[1]} <span>{year[2]}</span></> : headline}</h1>
               {fields.hero?.description && <p className="hero-copy">{fields.hero.description}</p>}
               <div className="hero-actions">
-                <a className="button" href="/registration">রেজিস্ট্রেশন করুন</a>
+                <a className="button" href={content.status === 'ended' ? '/my-registration' : '/registration'}>
+                  {content.status === 'ended' ? 'আমার রেজিস্ট্রেশন খুঁজুন' : content.status === 'scheduled' ? 'রেজিস্ট্রেশনের সময় দেখুন' : 'রেজিস্ট্রেশন করুন'}
+                </a>
                 <a className="button hero-secondary" href="/about">ইভেন্ট সম্পর্কে</a>
               </div>
             </div>

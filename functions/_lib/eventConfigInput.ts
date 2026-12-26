@@ -24,8 +24,9 @@ export function validateEventConfig(data: unknown) {
   if (section === 'event') {
     const time = values.event_at
     const deadline = values.registration_closes_at
-    if (!validTime(time) || (deadline !== undefined && !validTime(deadline))) return null
-    return { section, version, values: { active, event_at: time, registration_closes_at: deadline } }
+    const opensAt = values.registration_opens_at
+    if (!validTime(time) || (deadline !== undefined && !validTime(deadline)) || (opensAt !== undefined && !validTime(opensAt))) return null
+    return { section, version, values: { active, event_at: time, registration_closes_at: deadline, registration_opens_at: opensAt } }
   }
   if (section === 'pricing') {
     const { category, registration_fee_minor, guest_fee_minor, shirt_fee_minor, available_sizes } = values

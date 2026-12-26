@@ -205,6 +205,7 @@ export async function onRequest({ request, env }: Context) {
       if (!response.ok) {
         const { message } = await response.json() as { message?: string }
         if (message === 'settings_forbidden') return json({ message: 'এই সেটিংস পরিবর্তনের অনুমতি নেই।' }, 403)
+        if (message?.includes('registration_window_order')) return json({ message: 'শেষ সময় শুরুর সময়ের পরে হতে হবে।' }, 400)
         if (message === 'settings_conflict') return json({ message: 'সেটিংস অন্য কেউ বদলেছেন। আবার লোড করে চেষ্টা করুন।' }, 409)
         if (message === 'settings_not_ready') return json({
           message: 'রেজিস্ট্রেশন খোলা রাখতে সক্রিয় ফি ও পেমেন্ট গন্তব্য প্রয়োজন। সক্রিয় অবদান খাত ৫০টির মধ্যে রাখুন।',

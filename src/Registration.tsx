@@ -87,7 +87,7 @@ function Field({ label, children, required = false }: { label: string; children:
 }
 
 export function Registration() {
-  const { open, deadline, deadlinePassed } = useHomeContent()
+  const { open, deadline, opensAt, status } = useHomeContent()
   const [options, setOptions] = useState<Options>()
   const [availability, setAvailability] = useState<'loading' | 'closed' | 'unavailable' | 'setup_pending'>('loading')
   const [previewDone, setPreviewDone] = useState(false)
@@ -165,7 +165,7 @@ export function Registration() {
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', refresh)
     }
-  }, [optionsAttempt, previewMode])
+  }, [optionsAttempt, previewMode, status])
 
   useEffect(() => {
     if (!dirty || id || previewDone) return
@@ -329,10 +329,14 @@ export function Registration() {
   }
 
   if (id) return <RegistrationSuccess id={id} card={card} />
+  const scheduled = !preview && status === 'scheduled'
+  const ended = !preview && status === 'ended'
   const closed = !preview && (open === false || availability === 'closed')
+  const closedTitle = scheduled ? 'রেজিস্ট্রেশন শিগগিরই শুরু হবে'
+    : ended ? 'রেজিস্ট্রেশনের সময় শেষ' : 'অনলাইন রেজিস্ট্রেশন বন্ধ'
   const hasForm = !closed && Boolean(options?.pricing.length && options?.paymentMethods.length)
   return <PublicPageFrame registration title="রজতজয়ন্তী রেজিস্ট্রেশন"
-    intro={closed ? 'অনলাইন রেজিস্ট্রেশন বন্ধ।' : deadline && (options || open)
+    intro={closed ? closedTitle + '।' : deadline && (options || open)
       ? 'রেজিস্ট্রেশন চলছে। শেষ হবে ' + formatRegistrationDeadline(deadline) + ' (বাংলাদেশ সময়)।'
       : options ? 'রেজিস্ট্রেশন চলছে।' : ''}>
     {hasForm && options && <RegistrationFeeDialog entries={options.pricing.map(price => [
@@ -348,15 +352,18 @@ export function Registration() {
       <button className="button" type="button" onClick={() => { setPreviewDone(false); setStep(0) }}>প্রথম ধাপে ফিরুন</button>
     </section> : closed || !options ? <section className="notice registration-state" role="status">
       <h2>{closed
-        ? 'অনলাইন রেজিস্ট্রেশন বন্ধ' : availability === 'setup_pending' ? 'অনলাইন রেজিস্ট্রেশন এখনো চালু হয়নি' : 'রেজিস্ট্রেশনের তথ্য পাওয়া যাচ্ছে না'}</h2>
+        ? closedTitle : availability === 'setup_pending' ? 'অনলাইন রেজিস্ট্রেশন এখনো চালু হয়নি' : 'রেজিস্ট্রেশনের তথ্য পাওয়া যাচ্ছে না'}</h2>
         <p>{availability === 'setup_pending' ? 'আয়োজকেরা রেজিস্ট্রেশন খুললে ফি, ব্যাচ ও পেমেন্টের নির্দেশনা এখানে দেখা যাবে। আপাতত কোনো টাকা পাঠাবেন না।'
-          : closed ? (deadlinePassed ? 'রেজিস্ট্রেশনের নির্ধারিত সময় শেষ হয়েছে।' : 'রেজিস্ট্রেশনের বিষয়ে আয়োজকদের সঙ্গে যোগাযোগ করুন।')
+          : scheduled && opensAt ? 'ফর্ম খুলবে ' + formatRegistrationDeadline(opensAt) + ' (বাংলাদেশ সময়)।'
+          : ended ? 'আগে রেজিস্ট্রেশন করলে আপনার কার্ড ও তথ্য খুঁজে নিতে পারবেন।'
+          : closed ? 'রেজিস্ট্রেশনের বিষয়ে আয়োজকদের সঙ্গে যোগাযোগ করুন।'
           : 'রেজিস্ট্রেশন সেবায় সাময়িক সমস্যা হচ্ছে। পরে আবার চেষ্টা করুন।'}</p>
         {!closed && availability === 'unavailable' && <button className="button" type="button" onClick={() => {
           setAvailability('loading')
           setOptionsAttempt(previous => previous + 1)
         }}>আবার চেষ্টা করুন</button>}
         <div className="registration-state-actions">
+          {ended && <a className="registration-preview-action" href="/my-registration">আমার রেজিস্ট্রেশন খুঁজুন</a>}
           {import.meta.env.DEV && <a className="registration-preview-action" href="/registration?preview=1">নমুনা ফর্ম দেখুন <span aria-hidden="true">→</span></a>}
           <a href="/schedule">ইভেন্ট শিডিউল</a>
           <a href="/contact">যোগাযোগ <span aria-hidden="true">→</span></a>

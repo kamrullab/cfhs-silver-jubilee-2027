@@ -1,3 +1,4 @@
+import { registrationStatus } from './registrationWindow'
 import { useEffect, useRef, useState } from 'react'
 import { PublicNotice } from './PublicPageFrame'
 import { publicPreview, publicPreviewData } from './publicPreview'
@@ -7,7 +8,7 @@ import type { PortalItem as Item } from './portalSections'
 import { useDeadlinePassed } from './registrationDeadline'
 import { registrationCategories } from './JubileeDetails'
 type Batch = { year: number; registrations: number; guests: number }
-type Settings = { event_at: string | null; registration_open: boolean; registration_closes_at?: string | null }
+type Settings = { event_at: string | null; registration_open: boolean; registration_closes_at?: string | null; registration_opens_at?: string | null; registration_enabled?: boolean }
 const bn = new Intl.NumberFormat('bn-BD', { useGrouping: false })
 const clock = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Dhaka' })
 
@@ -64,7 +65,14 @@ export function useHomeContent() {
   ])
   const deadline = data?.settings?.registration_closes_at
   const deadlinePassed = useDeadlinePassed(deadline)
-  return { fields, fees, eventAt: data?.settings?.event_at, open: deadlinePassed ? false : data?.settings?.registration_open, deadline, deadlinePassed, unavailable, retry }
+  const settings = data?.settings
+  const opensAt = settings?.registration_opens_at
+  useDeadlinePassed(opensAt)
+  const status = settings ? registrationStatus({
+    ...settings, registration_open: settings.registration_enabled ?? settings.registration_open,
+  }) : undefined
+  return { fields, fees, eventAt: settings?.event_at, open: status === undefined ? undefined : status === 'open',
+    deadline, deadlinePassed, opensAt, status, unavailable, retry }
 }
 
 export function useInclusions() {
