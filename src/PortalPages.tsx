@@ -4,6 +4,7 @@ import type { PublicPageTone } from './PublicPageFrame'
 import { SchedulePage } from './SchedulePage'
 import { AboutPage } from './AboutPage'
 import { RegistrationSuccess } from './RegistrationSuccess'
+import './contact.css'
 
 type PublicPage = { title: string; intro: string; empty?: string; links?: [string, string][]; tone?: PublicPageTone }
 const pages: Record<string, PublicPage> = {
@@ -74,13 +75,22 @@ export function PortalPage({ path }: { path: string }) {
 
   return <PublicPageFrame title={page.title} intro={page.intro} tone={page.tone}>
       {section === 'batches' && <BatchSummary />}
-      {path === '/contact' && <PublicNotice title="আয়োজন কমিটির সঙ্গে যোগাযোগ">
-        <p><a className="form-link" href="tel:+8801830869064"><bdi dir="ltr">01830869064</bdi></a></p>
-        <nav className="public-page-actions" aria-label="যোগাযোগের মাধ্যম">
-          <a className="button" href="tel:+8801830869064">ফোন করুন</a>
-          <a className="button" href="https://wa.me/8801830869064">WhatsApp-এ লিখুন</a>
-        </nav>
-      </PublicNotice>}
+      {path === '/contact' && <section className="contact-directory" aria-labelledby="contact-directory-title">
+        <h2 id="contact-directory-title">আয়োজন কমিটির সঙ্গে যোগাযোগ</h2>
+        <div className="contact-cards">
+          {['01816236936', '01830869064'].map((phone, index) => {
+            const international = `880${phone.slice(1)}`
+            return <article className="contact-card" key={phone} aria-label={phone}>
+              <span className="contact-phone-icon" aria-hidden="true">☎</span>
+              <a className="contact-number" href={`tel:+${international}`}><bdi dir="ltr">{phone}</bdi></a>
+              <div className="contact-actions">
+                <a href={`tel:+${international}`}>ফোন করুন</a>
+                {index === 1 && <a href={`https://wa.me/${international}`}>WhatsApp</a>}
+              </div>
+            </article>
+          })}
+        </div>
+      </section>}
       {page.empty && <ContentFeed section={section} empty={page.empty} hideWhenEmpty={path === '/contact'} />}
       {path === '/guestbook' && <PublicNotice title="শুভেচ্ছা প্রকাশের নিয়ম">
         <p>আয়োজকেরা পর্যালোচনার পর বার্তা প্রকাশ করেন। অনলাইনে বার্তা জমা চালু হলে এখানেই জানানো হবে।</p>

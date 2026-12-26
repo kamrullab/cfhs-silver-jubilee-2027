@@ -1,0 +1,24 @@
+.contact-directory h2 { color: var(--school-plum); font-size: clamp(1.2rem, 3vw, 1.55rem); margin-bottom: .65rem; text-align: center; }
+.contact-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.contact-card {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: .55rem;
+  padding: clamp(.9rem, 3vw, 1.45rem);
+  border: 1px solid var(--jubilee-border);
+  border-radius: .8rem;
+  background: linear-gradient(155deg, #fff, #f7edf6);
+  text-align: center;
+}
+.contact-card:nth-child(2) { background: linear-gradient(155deg, #fff, #edf6ef); }
+.contact-phone-icon { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: var(--school-lilac); color: var(--school-plum); }
+.contact-number { color: var(--school-plum); font-size: clamp(1.3rem, 4vw, 1.7rem); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.contact-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
+.contact-actions a { padding: .4rem .65rem; border: 1px solid #b8d4bf; border-radius: .45rem; background: #fff; color: var(--jubilee-forest); font-weight: 700; }
+.contact-actions a:first-child { border-color: var(--jubilee-forest); background: var(--jubilee-forest); color: #fff; }
+.contact-actions a:hover { box-shadow: inset 0 0 0 1px currentColor; }
+@media (max-width: 34rem) {
+  .contact-cards { grid-template-columns: minmax(0, 1fr); }
+}
