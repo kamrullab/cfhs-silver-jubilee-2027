@@ -209,11 +209,19 @@
 .registration-state-actions a.registration-preview-action:hover { background: #225441; }
 .registration-fee-dialog { position: fixed; inset: 0; margin: auto; width: min(25rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); overflow: auto; padding: .85rem 1rem .7rem; border: 1px solid var(--jubilee-border); border-radius: .9rem; background: linear-gradient(#f3e6f1, #fff 45%); color: var(--school-plum); box-shadow: 0 1rem 3rem #2e0e2a44; }
 .registration-fee-dialog::backdrop { background: #29152b83; }
+.registration-fee-close { position: absolute; inset-block-start: .45rem; inset-inline-end: .45rem; display: grid; place-items: center; width: 2rem; aspect-ratio: 1; border-radius: .4rem; background: var(--school-lilac); color: var(--school-plum); font-size: 1.25rem; cursor: pointer; }
+.registration-fee-close:hover { background: #e5cee2; }
 .registration-fee-dialog img { width: 2.85rem; height: auto; margin: 0 auto .4rem; }
 .registration-fee-dialog .jubilee-facts { padding: 0; border: 0; background: transparent; gap: .25rem; }
 .registration-fee-dialog h2, .registration-fee-dialog > p { text-align: center; }
 .registration-fee-dialog .jubilee-fee-list div { padding-block: .28rem; }
 .registration-fee-dialog > p { margin-top: .5rem; color: #694b64; font-size: .85rem; }
+.registration-fee-dialog [role="timer"] { display: inline-grid; place-items: center; min-width: 1.5rem; min-height: 1.5rem; border-radius: .35rem; background: var(--school-lilac); color: var(--school-plum); font-variant-numeric: tabular-nums; }
+@media (max-width: 30rem), (max-height: 30rem) {
+  .registration-fee-dialog { padding: .55rem .7rem; }
+  .registration-fee-dialog img { width: 2.05rem; margin-bottom: .2rem; }
+  .registration-fee-dialog .jubilee-fee-list div { padding-block: .17rem; }
+}
 .registration-fee-progress { height: .2rem; margin-top: .35rem; border-radius: 1rem; background: var(--jubilee-forest); transform-origin: left; }
 @media (prefers-reduced-motion: no-preference) {
   .registration-fee-dialog[open] .registration-fee-progress { animation: registration-fee-time 5s linear forwards; }

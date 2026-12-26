@@ -38,18 +38,27 @@ type Turnstile = {
 
 function RegistrationFeeDialog({ entries }: { entries: [string, string][] }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const [seconds, setSeconds] = useState(5)
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
     dialog.showModal()
-    const timer = window.setTimeout(() => dialog.close(), 5000)
-    return () => { window.clearTimeout(timer); dialog.close() }
+    const closesAt = Date.now() + 5000
+    const timer = window.setInterval(() => {
+      const remaining = Math.ceil((closesAt - Date.now()) / 1000)
+      if (remaining > 0) setSeconds(remaining)
+      else dialog.close()
+    }, 100)
+    const stop = () => window.clearInterval(timer)
+    dialog.addEventListener('close', stop, { once: true })
+    return () => { stop(); dialog.removeEventListener('close', stop); dialog.close() }
   }, [])
   return <dialog ref={dialogRef} className="registration-fee-dialog" aria-label="রেজিস্ট্রেশন ফি"
-    aria-describedby="registration-fee-hint" onCancel={event => event.preventDefault()}>
+    aria-describedby="registration-fee-hint">
+    <button className="registration-fee-close" type="button" aria-label="ফি পপআপ বন্ধ করুন" onClick={() => dialogRef.current?.close()}>×</button>
     <img src="/jubilee-logo.png" alt="" width={400} height={400} />
     <JubileeFees entries={entries} />
-    <p id="registration-fee-hint">৫ সেকেন্ড পর ফর্ম খুলবে</p>
+    <p id="registration-fee-hint">ফর্ম খুলবে <strong role="timer" aria-live="off">{seconds.toLocaleString('bn-BD')}</strong> সেকেন্ড পর</p>
     <div className="registration-fee-progress" aria-hidden="true" />
   </dialog>
 }
