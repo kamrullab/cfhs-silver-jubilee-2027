@@ -7,6 +7,7 @@ import './gateCheckIn.css'
 
 type Result = {
   created: boolean; name: string; registrationCode: string; checkedInAt: string
+  isGuest?: boolean
   emailStatus: 'sent' | 'failed' | 'unconfigured'
 }
 const date = new Intl.DateTimeFormat('bn-BD', {
@@ -96,6 +97,7 @@ export function GateCheckIn({ session, onCheckIn }: { session: AdminSession; onC
     {error && <p className="form-error" role="alert">{error}</p>}
     {result && <div className="gate-result" role="status">
       <h2>{result.created ? `স্বাগতম, ${result.name}!` : 'আগেই চেক-ইন হয়েছে'}</h2>
+      {result.isGuest && <p>অতিথির প্রবেশপত্র</p>}
       <p><bdi>{result.registrationCode}</bdi> · {date.format(new Date(result.checkedInAt))}</p>
       <p>{result.emailStatus === 'sent' ? 'নিবন্ধিত ইমেইলে নিশ্চিতকরণ পাঠানো হয়েছে।'
         : result.emailStatus === 'unconfigured' ? 'ইমেইল সেবা এখনো সেট করা হয়নি।'

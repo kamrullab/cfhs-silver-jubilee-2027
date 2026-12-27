@@ -1,3 +1,6 @@
+import { entryPassFields, entryPassTitle } from './entryPass'
+import type { EntryPass } from './entryPass'
+
 type ShirtSize = 'S' | 'M' | 'L' | 'XL' | 'XXL' | 'XXXL'
 
 export interface RegistrationCard {
@@ -8,7 +11,7 @@ export interface RegistrationCard {
   category: string
   batch?: string
   shirt?: ShirtSize
-  guests: { name: string; relationship: string; shirt?: ShirtSize }[]
+  guests: { name: string; relationship: string; shirt?: ShirtSize; verificationReference?: string }[]
   registrationFee: number
   guestFee: number
   shirtFee: number
@@ -21,22 +24,12 @@ export interface RegistrationCard {
   committeeContact: string
 }
 
-const currency = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT', minimumFractionDigits: 0 })
-const date = new Intl.DateTimeFormat('bn-BD', {
-  dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Dhaka',
-})
 const downloadDate = new Intl.DateTimeFormat('bn-BD', {
   dateStyle: 'long', timeStyle: 'medium', timeZone: 'Asia/Dhaka',
 })
 
 export function formatCardDownloadTime(value: Date) {
   return downloadDate.format(value)
-}
-const status = {
-  submitted: 'পেমেন্টের তথ্য জমা হয়েছে',
-  unverified: 'লেনদেন যাচাই বাকি',
-  verified: 'পেমেন্ট যাচাই হয়েছে',
-  rejected: 'পেমেন্টে সমস্যা পাওয়া গেছে',
 }
 const width = 1080
 const inset = 86
@@ -86,7 +79,7 @@ function drawQr(ctx: CanvasRenderingContext2D, matrix: readonly (readonly boolea
 }
 
 export async function renderRegistrationCard(
-  card: RegistrationCard,
+  card: EntryPass,
   qr: readonly (readonly boolean[])[],
   downloadedAt?: Date,
 ): Promise<Blob> {
@@ -102,44 +95,21 @@ export async function renderRegistrationCard(
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas unavailable')
-  const money = (minor: number) => currency.format(minor / 100)
-  const fields: [string, string][] = [
-    ['রেজিস্ট্রেশন আইডি', card.id],
-    ['নাম', card.fullName],
-    ['মোবাইল', card.maskedMobile],
-    ['ইমেইল', card.email],
-    ['রেজিস্ট্রেশনের ধরন', card.category],
-    ...(card.batch ? [['ব্যাচ', card.batch] as [string, string]] : []),
-    ['নিজের টি-শার্ট', card.shirt ?? 'নেই'],
-    ['অতিথি সংখ্যা', card.guests.length.toLocaleString('bn-BD')],
-    ...card.guests.map((guest, index): [string, string] => [
-      `অতিথি ${(index + 1).toLocaleString('bn-BD')}`,
-      [guest.name, guest.relationship, `টি-শার্ট: ${guest.shirt ?? 'নেই'}`].filter(Boolean).join(' · '),
-    ]),
-    ['নিজের রেজিস্ট্রেশন ফি', money(card.registrationFee)],
-    ...(card.guestFee ? [['অতিথি ফি', money(card.guestFee)] as [string, string]] : []),
-    ...(card.shirtFee ? [['টি-শার্ট ফি', money(card.shirtFee)] as [string, string]] : []),
-    ...(card.contributions ? [['অতিরিক্ত অবদান', money(card.contributions)] as [string, string]] : []),
-    ['সর্বমোট', money(card.total)],
-    ['পেমেন্ট মাধ্যম', card.paymentMethod],
-    ['পেমেন্ট স্ট্যাটাস', card.paymentAutoApproved ? 'স্বয়ংক্রিয়ভাবে অনুমোদিত' : status[card.paymentStatus]],
-    ['রেজিস্ট্রেশনের সময়', date.format(card.registeredAt)],
-    ...(downloadedAt ? [['ডাউনলোডের সময়', formatCardDownloadTime(downloadedAt)] as [string, string]] : []),
-  ]
-
+  const fields = entryPassFields(card)
+  if (downloadedAt) fields.push(['ডাউনলোডের সময়', formatCardDownloadTime(downloadedAt)])
   ctx.font = font(32)
   const valueX = 402
   const rows = fields.map(([label, value]) => ({ label, lines: wrap(ctx, value, width - inset - valueX) }))
   const rowsHeight = rows.reduce((height, row) => height + row.lines.length * 44 + 22, 0)
-  const contact = wrap(ctx, card.committeeContact, width - inset * 2)
+  const contact = wrap(ctx, 'প্রবেশের সময় QR কোডটি দেখান।', width - inset * 2)
   canvas.width = width
   canvas.height = 994 + rowsHeight + contact.length * 44
   ctx.textBaseline = 'top'
   ctx.fillStyle = '#f8f6f8'
   ctx.fillRect(0, 0, width, canvas.height)
   const header = ctx.createLinearGradient(0, 0, width, 272)
-  header.addColorStop(0, '#2e0e2a')
-  header.addColorStop(1, '#693060')
+  header.addColorStop(0, card.guestNumber ? '#0d3d31' : '#2e0e2a')
+  header.addColorStop(1, card.guestNumber ? '#186653' : '#693060')
   ctx.fillStyle = header
   ctx.fillRect(0, 0, width, 272)
   ctx.fillStyle = '#b32635'
@@ -161,13 +131,13 @@ export async function renderRegistrationCard(
   ctx.font = font(63, 700)
   ctx.fillText('রজতজয়ন্তী ২০২৭', inset, 100)
   ctx.font = font(34)
-  ctx.fillText('রেজিস্ট্রেশন কার্ড', inset, 192)
+  ctx.fillText(entryPassTitle(card), inset, 192)
 
   let y = 315
   for (const [index, { label, lines }] of rows.entries()) {
     const rowHeight = lines.length * 44 + 22
-    if (label === 'সর্বমোট' || index === 0 || index % 2 === 0) {
-      ctx.fillStyle = label === 'সর্বমোট' ? '#e3f1e7' : index === 0 ? '#eee1ed' : '#ffffff'
+    if (index === 0 || index % 2 === 0) {
+      ctx.fillStyle = index === 0 ? '#eee1ed' : '#ffffff'
       ctx.beginPath()
       ctx.roundRect(inset - 15, y - 6, width - 2 * inset + 30, rowHeight, 8)
       ctx.fill()
@@ -175,8 +145,8 @@ export async function renderRegistrationCard(
     ctx.fillStyle = '#46143f'
     ctx.font = font(30, 700)
     ctx.fillText(label, inset, y)
-    ctx.fillStyle = label === 'সর্বমোট' ? '#0d5835' : '#291e29'
-    ctx.font = font(32, label === 'সর্বমোট' ? 700 : 400)
+    ctx.fillStyle = '#291e29'
+    ctx.font = font(32)
     lines.forEach((line, index) => ctx.fillText(line, valueX, y + index * 44))
     y += rowHeight
   }
@@ -200,7 +170,7 @@ export async function renderRegistrationCard(
 }
 
 export function downloadRegistrationCard(blob: Blob, id: string) {
-  if (blob.type !== 'image/jpeg' || !/^CFHS-SJ27-\d{6,}$/.test(id)) {
+  if (blob.type !== 'image/jpeg' || !/^CFHS-SJ27-\d{6,}(?:-guest-\d{1,2})?$/.test(id)) {
     throw new Error('Invalid registration card')
   }
   const url = URL.createObjectURL(blob)

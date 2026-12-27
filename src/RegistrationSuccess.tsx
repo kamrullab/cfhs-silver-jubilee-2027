@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { CardPreview } from './CardPreview'
 import type { CardSnapshot } from './CardPreview'
 import './registrationSuccess.css'
@@ -5,7 +6,12 @@ import './registrationSuccess.css'
 export function RegistrationSuccess({ id, card, mobile }: {
   id?: string; card?: CardSnapshot; mobile?: string
 }) {
-  const paymentStatus = card?.paymentStatus
+  const [choice, setChoice] = useState(0)
+  const guest = card?.guests[choice - 1]
+  const pass = card && (guest ? {
+    id: card.id, fullName: guest.name, verificationReference: guest.verificationReference,
+    category: 'অতিথি', guestNumber: choice,
+  } : card)
   return <main id="main" className="success-page">
     <header className="success-hero">
       <div className="shell">
@@ -19,21 +25,23 @@ export function RegistrationSuccess({ id, card, mobile }: {
         {id ? <>
           <dl className="success-details">
             <div className="success-id"><dt>রেজিস্ট্রেশন আইডি</dt><dd><bdi dir="ltr">{id}</bdi></dd></div>
-            <div><dt>পেমেন্টের অবস্থা</dt><dd data-status={paymentStatus ?? 'submitted'}>
-              {paymentStatus === 'verified' ? card?.paymentAutoApproved ? 'অনুমোদিত' : 'যাচাই হয়েছে'
-                : paymentStatus === 'rejected' ? 'পেমেন্টে সমস্যা পাওয়া গেছে' : paymentStatus ? 'লেনদেন যাচাই বাকি' : 'পেমেন্টের অবস্থা পাওয়া যায়নি'}
-            </dd></div>
           </dl>
           {mobile && card && <dl className="success-details private-registration-details">
             <div><dt>পূর্ণ নাম</dt><dd>{card.fullName}</dd></div>
             <div><dt>মোবাইল নম্বর</dt><dd><bdi dir="ltr">{mobile}</bdi></dd></div>
-            <div><dt>ইমেইল</dt><dd><bdi>{card.email}</bdi></dd></div>
             <div><dt>রেজিস্ট্রেশনের ধরন</dt><dd>{card.category}{card.batch && ` · ব্যাচ ${card.batch}`}</dd></div>
           </dl>}
-          {card?.paymentAutoApproved && <p className="success-payment-note">প্রয়োজনে পেমেন্ট যাচাই করা হতে পারে।</p>}
           <section className="success-card" aria-labelledby="success-card-heading">
-            <h2 id="success-card-heading">রেজিস্ট্রেশন কার্ড</h2>
-            {card ? <CardPreview snapshot={mobile ? { ...card, maskedMobile: mobile } : card} /> : <p>কার্ডটি এখন পাওয়া যাচ্ছে না। প্রয়োজন হলে আয়োজকদের সঙ্গে যোগাযোগ করুন।</p>}
+            <h2 id="success-card-heading">প্রবেশপত্র</h2>
+            {card && card.guests.length > 0 && <label className="form-field entry-pass-switch">প্রবেশপত্র বেছে নিন
+              <select value={choice} onChange={event => setChoice(Number(event.target.value))}>
+                <option value={0}>মূল প্রবেশপত্র · {card.fullName}</option>
+                {card.guests.map((item, index) => <option key={item.verificationReference} value={index + 1}>
+                  অতিথি {(index + 1).toLocaleString('bn-BD')} · {item.name}
+                </option>)}
+              </select>
+            </label>}
+            {pass ? <CardPreview key={pass.verificationReference} snapshot={pass} /> : <p>কার্ডটি এখন পাওয়া যাচ্ছে না। প্রয়োজন হলে আয়োজকদের সঙ্গে যোগাযোগ করুন।</p>}
           </section>
         </> : <>
           <h2>আগের রেজিস্ট্রেশন খুঁজুন</h2>

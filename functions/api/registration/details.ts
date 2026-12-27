@@ -1,3 +1,5 @@
+import { publicCardSnapshot } from '../../_lib/renderConfirmation'
+import type { Snapshot } from '../../_lib/renderConfirmation'
 import { verifyCardDownloadUrl } from '../../_lib/cardDownloadToken'
 import { limitBucket } from './lookup'
 
@@ -44,9 +46,9 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       headers, method: 'POST', body: JSON.stringify({ p_key: row.idempotency_key }),
     })
     if (!result.ok) throw new Error('Snapshot unavailable')
-    const card = await result.json()
+    const card = await result.json() as Snapshot | null
     if (!card) return json({ message: 'রেজিস্ট্রেশনের কার্ড পাওয়া যায়নি।' }, 404)
-    return json({ card, mobile: row.mobile_e164 })
+    return json({ card: publicCardSnapshot(card), mobile: row.mobile_e164 })
   }
   try {
     const fields = await readFields(request)

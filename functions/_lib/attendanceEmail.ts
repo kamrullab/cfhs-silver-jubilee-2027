@@ -6,6 +6,7 @@ export type GateResult = {
   emailSent: boolean
   checkedInAt: string
   created: boolean
+  isGuest?: boolean
 }
 
 const date = new Intl.DateTimeFormat('bn-BD', {
@@ -34,7 +35,8 @@ export async function sendAttendanceEmail(
         subject: 'রজতজয়ন্তী ২০২৭ · আপনার চেক-ইন নিশ্চিত হয়েছে',
         text: [
           `স্বাগতম, ${entry.name}!`,
-          'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী ২০২৭-এ আপনার উপস্থিতি নথিভুক্ত হয়েছে।',
+          entry.isGuest ? 'আপনার নিবন্ধিত অতিথির উপস্থিতি নথিভুক্ত হয়েছে।'
+            : 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী ২০২৭-এ আপনার উপস্থিতি নথিভুক্ত হয়েছে।',
           `রেজিস্ট্রেশন কোড: ${entry.registrationCode}`,
           `চেক-ইনের তারিখ ও সময়: ${date.format(new Date(entry.checkedInAt))} (বাংলাদেশ সময়)`,
           'ভেন্যু: চর ফকিরা উচ্চ বিদ্যালয় মাঠ',

@@ -30,7 +30,7 @@ export function RegistrationDetails() {
         if (!data.card || !data.mobile) throw new Error('রেজিস্ট্রেশন কার্ড পাওয়া যায়নি।')
         setDetail({
           mobile: data.mobile,
-          card: { ...data.card, category: registrationCategories[data.card.category] ?? 'অন্যান্য' },
+          card: data.card,
         })
       })
       .catch(error => { if (!controller.signal.aborted) setError(error.message) })

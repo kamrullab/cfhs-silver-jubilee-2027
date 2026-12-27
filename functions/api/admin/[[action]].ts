@@ -145,7 +145,7 @@ export async function onRequest({ request, env }: Context) {
         }))
       return json({
         created: entry.created, name: entry.name, registrationCode: entry.registrationCode,
-        checkedInAt: entry.checkedInAt, emailStatus,
+        checkedInAt: entry.checkedInAt, isGuest: entry.isGuest, emailStatus,
       })
     }
 
@@ -351,7 +351,7 @@ export async function onRequest({ request, env }: Context) {
         if (!found.ok) throw new Error('Registration lookup failed')
         const [entry] = await found.json() as { registration_code: string }[]
         if (!entry) return json({ message: 'রেজিস্ট্রেশন পাওয়া যায়নি।' }, 404)
-        const file = await fetchStoredRegistrationCard(adminEnv, entry.registration_code)
+        const file = await fetchStoredRegistrationCard(adminEnv, entry.registration_code, true)
         if (file.status === 404 || file.status === 400) return json({ message: 'সংরক্ষিত JPEG পাওয়া যায়নি। কার্ড পুনরায় তৈরি করুন।' }, 404)
         if (!file.ok || !file.body || file.headers.get('Content-Type')?.split(';')[0] !== 'image/jpeg') throw new Error('Card unavailable')
         return new Response(file.body, { headers: {

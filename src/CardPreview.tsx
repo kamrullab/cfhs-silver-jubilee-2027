@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { create, toDataURL } from 'qrcode'
 import { downloadRegistrationCard, formatCardDownloadTime, renderRegistrationCard } from './registrationCard'
-import type { RegistrationCard } from './registrationCard'
+import { entryPassQr, entryPassTitle } from './entryPass'
+import type { EntryPass } from './entryPass'
+export type { CardSnapshot } from './entryPass'
 
-export type CardSnapshot = Omit<RegistrationCard, 'registeredAt'> & {
-  registeredAt: string
-  verificationReference: string
-}
-
-export function CardPreview({ snapshot }: { snapshot: CardSnapshot }) {
+export function CardPreview({ snapshot }: { snapshot: EntryPass }) {
   const [card, setCard] = useState<{ matrix: boolean[][]; url: string; qrUrl: string }>()
   const qrDialog = useRef<HTMLDialogElement>(null)
   const [loadedUrl, setLoadedUrl] = useState<string>()
@@ -23,15 +20,12 @@ export function CardPreview({ snapshot }: { snapshot: CardSnapshot }) {
     let objectUrl: string | undefined
 
     async function generate() {
-      const verifyUrl = new URL('/verify', window.location.origin)
-      verifyUrl.searchParams.set('ref', snapshot.verificationReference)
+      const verifyUrl = entryPassQr(snapshot, window.location.origin)
       const { modules } = create(verifyUrl.href, { errorCorrectionLevel: 'M' })
       const matrix = Array.from({ length: modules.size }, (_, row) =>
         Array.from({ length: modules.size }, (_, column) => Boolean(modules.get(row, column))),
       )
-      const jpeg = await renderRegistrationCard({
-        ...snapshot, registeredAt: new Date(snapshot.registeredAt),
-      }, matrix)
+      const jpeg = await renderRegistrationCard(snapshot, matrix)
       const qrUrl = await toDataURL(verifyUrl.href, { errorCorrectionLevel: 'M', margin: 4, scale: 8 })
       if (!cancelled) {
         objectUrl = URL.createObjectURL(jpeg)
@@ -52,8 +46,8 @@ export function CardPreview({ snapshot }: { snapshot: CardSnapshot }) {
     setDownloadFailed(false)
     const time = new Date()
     try {
-      const jpeg = await renderRegistrationCard({ ...snapshot, registeredAt: new Date(snapshot.registeredAt) }, card.matrix, time)
-      downloadRegistrationCard(jpeg, snapshot.id)
+      const jpeg = await renderRegistrationCard(snapshot, card.matrix, time)
+      downloadRegistrationCard(jpeg, snapshot.guestNumber ? snapshot.id + '-guest-' + snapshot.guestNumber : snapshot.id)
       setDownloadedAt(time)
     } catch {
       setDownloadFailed(true)
@@ -72,7 +66,7 @@ export function CardPreview({ snapshot }: { snapshot: CardSnapshot }) {
   if (!card) return <p role="status">রেজিস্ট্রেশন কার্ড তৈরি হচ্ছে…</p>
   return <div className="card-preview">
     <a className="success-card-image" href={card.url} target="_blank" rel="noreferrer" aria-label="রেজিস্ট্রেশন কার্ড পূর্ণ আকারে দেখুন">
-      <img src={card.url} alt={`রেজিস্ট্রেশন কার্ড ${snapshot.id}`} onLoad={() => setLoadedUrl(card.url)} />
+      <img src={card.url} alt={entryPassTitle(snapshot) + ' · ' + snapshot.fullName} onLoad={() => setLoadedUrl(card.url)} />
     </a>
     {loadedUrl === card.url && <>
       <div><button type="button" className="form-link success-qr-zoom" onClick={() => qrDialog.current?.showModal()}>QR বড় করে দেখুন</button></div>

@@ -19,14 +19,6 @@ interface DeliveryInput {
 
 export type CardStorageEnv = Pick<DeliveryEnv, 'SUPABASE_URL' | 'SUPABASE_SERVICE_ROLE_KEY'>
 
-const statusLabels = {
-  submitted: 'পেমেন্টের তথ্য জমা হয়েছে',
-  unverified: 'লেনদেন যাচাই বাকি',
-  verified: 'পেমেন্ট যাচাই হয়েছে',
-  rejected: 'পেমেন্টে সমস্যা পাওয়া গেছে',
-}
-const taka = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT', minimumFractionDigits: 0 })
-
 function escape(value: string) {
   const replacements: Record<string, string> = {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -34,9 +26,9 @@ function escape(value: string) {
   return value.replace(/[&<>"']/g, character => replacements[character])
 }
 
-function confirmationHtml(card: RegistrationCard, url: URL) {
+function confirmationHtml(card: RegistrationCard, url: URL, detailsUrl: URL) {
   const guestList = card.guests.map(guest =>
-    `<li>${[guest.name, guest.relationship, guest.shirt && `টি-শার্ট: ${guest.shirt}`].filter(Boolean).map(value => escape(String(value))).join(' · ')}</li>`,
+    `<li>${escape(guest.name)}</li>`,
   ).join('')
   return `<div lang="bn" style="font-family:sans-serif;color:#16382c">
     <h1>রজতজয়ন্তী ২০২৭ · নিবন্ধন নিশ্চিতকরণ</h1>
@@ -44,10 +36,9 @@ function confirmationHtml(card: RegistrationCard, url: URL) {
     <p>নিবন্ধন আইডি: <strong>${escape(card.id)}</strong></p>
     <p>নিবন্ধনের ধরন: ${escape(card.category)}${card.batch ? ` · ব্যাচ: ${escape(card.batch)}` : ''}</p>
     ${guestList ? `<h2>অতিথি</h2><ul>${guestList}</ul>` : ''}
-    <p>সর্বমোট: ${escape(taka.format(card.total / 100))}</p>
-    <p>পেমেন্ট: ${escape(card.paymentMethod)} · ${escape(card.paymentAutoApproved ? 'স্বয়ংক্রিয়ভাবে অনুমোদিত' : statusLabels[card.paymentStatus])}</p>
     <p>সংযুক্ত কার্ডে আপনার নিবন্ধনের QR কোড রয়েছে।</p>
-    <p><a href="${escape(url.href)}">রেজিস্ট্রেশন কার্ড ডাউনলোড করুন</a></p>
+    <p><a href="${escape(url.href)}">মূল প্রবেশপত্র ডাউনলোড করুন</a></p>
+    ${guestList ? `<p><a href="${escape(detailsUrl.href)}">অতিথিদের আলাদা প্রবেশপত্র দেখুন</a></p>` : ''}
     <p>${escape(card.committeeContact)}</p>
   </div>`
 }
@@ -83,12 +74,16 @@ function storageClient(env: CardStorageEnv) {
 
 function cardPath(id: string) {
   if (!/^CFHS-SJ27-\d{6,}$/.test(id)) throw new Error('Invalid card ID')
-  return `confirmations/${id}.jpg`
+  return `entry-passes/${id}.jpg`
 }
 
-export async function fetchStoredRegistrationCard(env: CardStorageEnv, id: string) {
+export async function fetchStoredRegistrationCard(env: CardStorageEnv, id: string, allowLegacy = false) {
   const path = cardPath(id)
-  return storageClient(env)(`/storage/v1/object/authenticated/registration-cards/${path}`)
+  const supabase = storageClient(env)
+  const prefix = '/storage/v1/object/authenticated/registration-cards/'
+  const file = await supabase(prefix + path)
+  if (allowLegacy && [400, 404].includes(file.status)) return supabase(prefix + 'confirmations/' + id + '.jpg')
+  return file
 }
 
 export async function storeRegistrationCard(env: CardStorageEnv, rowId: number, id: string, jpeg: Blob) {
@@ -123,6 +118,7 @@ export async function deliverRegistrationConfirmation(env: DeliveryEnv, input: D
   const [previous] = await state.json() as { status: string; provider_message_id: string | null }[]
   if (!resendRequestId && previous?.status === 'submitted') return previous.provider_message_id
   const downloadUrl = await createCardDownloadUrl(siteOrigin, card.id, env.CARD_DOWNLOAD_SECRET)
+  const detailsUrl = await createCardDownloadUrl(siteOrigin, card.id, env.CARD_DOWNLOAD_SECRET, 'details')
   if (resendRequestId) await validateJpeg(jpeg)
   else await storeRegistrationCard(env, registrationRowId, card.id, jpeg)
   const filename = `${card.id}.jpg`
@@ -150,7 +146,7 @@ export async function deliverRegistrationConfirmation(env: DeliveryEnv, input: D
       from: env.RESEND_FROM_EMAIL,
       to: [card.email],
       subject: 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী ২০২৭ - রেজিস্ট্রেশন নিশ্চিতকরণ',
-      html: confirmationHtml(card, downloadUrl),
+      html: confirmationHtml(card, downloadUrl, detailsUrl),
       attachments: [{ filename, content: toBase64(await jpeg.arrayBuffer()) }],
     }),
   })

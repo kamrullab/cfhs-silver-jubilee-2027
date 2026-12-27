@@ -1,4 +1,4 @@
-import { verifyCardDownloadUrl } from '../../_lib/cardDownloadToken'
+import { createCardDownloadUrl, verifyCardDownloadUrl } from '../../_lib/cardDownloadToken'
 
 interface Context {
   request: Request
@@ -32,10 +32,13 @@ export async function onRequestGet({ request, env }: Context) {
     const id = await verifyCardDownloadUrl(new URL(request.url), secret)
     if (!id) return error('কার্ড ডাউনলোডের লিংকটি সঠিক নয় অথবা এর মেয়াদ শেষ হয়েছে।', 403)
 
-    const file = await fetch(new URL(`/storage/v1/object/authenticated/registration-cards/confirmations/${id}.jpg`, base), {
+    const file = await fetch(new URL(`/storage/v1/object/authenticated/registration-cards/entry-passes/${id}.jpg`, base), {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
     })
-    if (file.status === 404) return error('রেজিস্ট্রেশন কার্ডটি পাওয়া যায়নি।', 404)
+    if ([400, 404].includes(file.status)) {
+      const details = await createCardDownloadUrl(new URL(request.url), id, secret, 'details')
+      return new Response(null, { status: 303, headers: { ...privacyHeaders, Location: details.href } })
+    }
     if (!file.ok || !file.body || file.headers.get('Content-Type')?.split(';')[0] !== 'image/jpeg') {
       throw new Error('Card storage fetch failed')
     }

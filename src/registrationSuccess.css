@@ -45,3 +45,7 @@
   .success-card .card-preview img { width: 100%; max-height: none; border-radius: 0; }
   .success-qr-dialog { display: none; }
 }
+
+.entry-pass-switch { max-width: 30rem; margin: .65rem auto 1rem; text-align: start; }
+.entry-pass-switch select { width: 100%; min-width: 0; }
+@media print { .entry-pass-switch { display: none; } }

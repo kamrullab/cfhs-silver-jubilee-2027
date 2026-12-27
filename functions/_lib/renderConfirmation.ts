@@ -1,3 +1,5 @@
+import { entryPassFields, entryPassQr, entryPassTitle } from '../../src/entryPass'
+import type { CardSnapshot, EntryPass } from '../../src/entryPass'
 import { create } from 'qrcode'
 import { deliverRegistrationConfirmation } from './confirmationDelivery'
 import type { RegistrationCard } from '../../src/registrationCard'
@@ -12,13 +14,6 @@ const categories: Record<string, string> = {
   alumni: 'প্রাক্তন শিক্ষার্থী', student: 'বর্তমান শিক্ষার্থী', teacher: 'শিক্ষক',
   former_teacher: 'প্রাক্তন শিক্ষক', guest: 'অতিথি', other: 'অন্যান্য',
 }
-const statuses = {
-  submitted: 'পেমেন্টের তথ্য জমা হয়েছে', unverified: 'লেনদেন যাচাই বাকি',
-  verified: 'পেমেন্ট যাচাই হয়েছে', rejected: 'পেমেন্টে সমস্যা পাওয়া গেছে',
-}
-const taka = new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT', minimumFractionDigits: 0 })
-const date = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Dhaka' })
-
 export type Snapshot = Omit<RegistrationCard, 'registeredAt'> & { registeredAt: string; verificationReference: string }
 
 function escape(value: string) {
@@ -40,26 +35,9 @@ function qrGraphic(url: URL) {
   return `<svg width="288" height="288" viewBox="0 0 ${extent} ${extent}" shape-rendering="crispEdges"><rect width="${extent}" height="${extent}" fill="white"/><path fill="#111" d="${cells.join('')}"/></svg>`
 }
 
-function cardHtml(card: RegistrationCard, url: URL) {
+function cardHtml(card: EntryPass, url: URL) {
   const logoUrl = new URL('/jubilee-logo.png', url)
-  const fields = [
-    ['নিবন্ধন আইডি', card.id], ['নাম', card.fullName], ['মোবাইল', card.maskedMobile],
-    ['ইমেইল', card.email], ['নিবন্ধনের ধরন', card.category], ['ব্যাচ', card.batch ?? 'প্রযোজ্য নয়'],
-    ['নিজের টি-শার্ট', card.shirt ?? 'নেই'],
-    ['অতিথির সংখ্যা', card.guests.length.toLocaleString('bn-BD')],
-    ...card.guests.map((guest, index) => [
-      `অতিথি ${(index + 1).toLocaleString('bn-BD')}`,
-      [guest.name, guest.relationship, `টি-শার্ট: ${guest.shirt ?? 'নেই'}`].filter(Boolean).join(' · '),
-    ]),
-    ['নিজের নিবন্ধন ফি', taka.format(card.registrationFee / 100)],
-    ['অতিথির ফি', taka.format(card.guestFee / 100)],
-    ['টি-শার্ট ফি', taka.format(card.shirtFee / 100)],
-    ['অতিরিক্ত অবদান', taka.format(card.contributions / 100)],
-    ['সর্বমোট', taka.format(card.total / 100)],
-    ['পেমেন্ট মাধ্যম', card.paymentMethod],
-    ['পেমেন্টের অবস্থা', card.paymentAutoApproved ? 'স্বয়ংক্রিয়ভাবে অনুমোদিত' : statuses[card.paymentStatus]],
-    ['রেজিস্ট্রেশনের সময়', date.format(card.registeredAt)],
-  ]
+  const fields = entryPassFields(card)
   return `<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="referrer" content="no-referrer">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap">
     <style>
@@ -71,12 +49,11 @@ function cardHtml(card: RegistrationCard, url: URL) {
     dl{padding:25px 60px}dl div{display:grid;grid-template-columns:32% 1fr;gap:24px;padding:10px 0;border-bottom:1px solid #e5dae4}
     dl div:nth-child(odd){background:#fff}dl div:first-child{background:#eee1ed;font-weight:700}
     dt{font-weight:700;color:#46143f}dd{overflow-wrap:anywhere}
-    dl .total{background:#e3f1e7;color:#0d5835;font-weight:700;padding-inline:12px}
     footer{text-align:center;color:#46143f;padding:16px 60px 48px}svg{display:block;margin:0 auto 18px}
-    </style><main><header><div><p>চর ফকিরা উচ্চ বিদ্যালয়</p><h1>রজতজয়ন্তী ২০২৭</h1><p>রেজিস্ট্রেশন কার্ড</p></div>
+    </style><main><header><div><p>চর ফকিরা উচ্চ বিদ্যালয়</p><h1>রজতজয়ন্তী ২০২৭</h1><p>${entryPassTitle(card)}</p></div>
     <img src="${escape(logoUrl.href)}" width="400" height="400" alt=""></header>
-    <dl>${fields.map(([label, value]) => `<div${label === 'সর্বমোট' ? ' class="total"' : ''}><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
-    <footer>${qrGraphic(url)}<p>২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।</p><p>${escape(card.committeeContact)}</p></footer></main>`
+    <dl>${fields.map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
+    <footer>${qrGraphic(url)}<p>২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।</p><p>প্রবেশের সময় QR কোডটি দেখান।</p></footer></main>`
 }
 
 export function confirmationSiteOrigin(origin: string) {
@@ -85,6 +62,18 @@ export function confirmationSiteOrigin(origin: string) {
     throw new Error('Invalid confirmation site origin')
   }
   return siteOrigin
+}
+
+export function publicCardSnapshot(snapshot: Snapshot): CardSnapshot {
+  return {
+    id: snapshot.id,
+    fullName: snapshot.fullName,
+    verificationReference: snapshot.verificationReference,
+    category: categories[snapshot.category] ?? snapshot.category,
+    batch: snapshot.batch,
+    guests: snapshot.guests.flatMap(guest => guest.verificationReference
+      ? [{ name: guest.name, verificationReference: guest.verificationReference }] : []),
+  }
 }
 
 export function confirmationCard(snapshot: Snapshot): RegistrationCard {
@@ -97,13 +86,13 @@ export async function renderConfirmationJpeg(env: ConfirmationEnv, snapshot: Sna
     throw new Error('Confirmation renderer is not configured')
   }
   const siteOrigin = confirmationSiteOrigin(origin)
-  const verifyUrl = new URL('/verify', siteOrigin)
-  verifyUrl.searchParams.set('ref', snapshot.verificationReference)
+  const pass = publicCardSnapshot(snapshot)
+  const verifyUrl = entryPassQr(pass, siteOrigin)
   const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/browser-run/screenshot`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      html: cardHtml(confirmationCard(snapshot), verifyUrl),
+      html: cardHtml(pass, verifyUrl),
       viewport: { width: 1080, height: 900 },
       screenshotOptions: { type: 'jpeg', quality: 93, fullPage: true },
       gotoOptions: { waitUntil: 'networkidle0' },

@@ -1,3 +1,4 @@
+import { publicCardSnapshot } from '../../_lib/renderConfirmation'
 import { processConfirmationJob } from '../../_lib/confirmationJobs'
 import type { ConfirmationEnv, Snapshot } from '../../_lib/renderConfirmation'
 
@@ -184,7 +185,7 @@ export async function onRequestPost({ request, env, waitUntil }: {
     waitUntil(processConfirmationJob(env, submissionKey, card ?? undefined).catch(() => {
       console.error('Registration confirmation queue could not be processed')
     }))
-    return json({ registrationId, card }, 200)
+    return json({ registrationId, card: card ? publicCardSnapshot(card) : null }, 200)
   } catch (error) {
     if (error instanceof SubmissionError) return json({ message: error.message }, error.status)
     return json({ message: 'রেজিস্ট্রেশন জমা দেওয়া যায়নি। একই ফর্ম থেকে আবার চেষ্টা করুন।' }, 503)

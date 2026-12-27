@@ -314,7 +314,7 @@ export function Registration() {
       if (!response.ok || !result.registrationId) {
         setError(result.message ?? 'রেজিস্ট্রেশন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।')
       } else {
-        setCard(result.card ? { ...result.card, category: categories[result.card.category] ?? 'অন্যান্য' } : undefined)
+        setCard(result.card)
         setId(result.registrationId)
         window.history.replaceState(null, '', '/registration/success')
         window.scrollTo(0, 0)
