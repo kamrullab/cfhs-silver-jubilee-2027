@@ -212,3 +212,7 @@
   .workspace-nav-group:has(.workspace-subnav), .workspace-shortcuts { grid-column: 1 / -1; }
   .workspace-subnav, .workspace-shortcuts { display: flex; flex-wrap: wrap; justify-content: center; }
 }
+
+.admin-row-actions { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .3rem; }
+.admin-row-actions .form-link { padding: .22rem .48rem; border-radius: .35rem; background: #f1e7f1; color: #51264f; }
+.admin-row-actions .form-link:hover { background: #e7d7e9; }

@@ -374,6 +374,8 @@ export async function onRequest({ request, env }: Context) {
     if (!['super_admin', 'finance_admin'].includes(admin.role)) return json({ message: 'পেমেন্ট রিভিউর অনুমতি নেই।' }, 403)
 
     if (!write && action === 'payments') {
+      const id = url.searchParams.get('id')
+      if (id !== null && !/^[1-9]\d{0,15}$/.test(id)) return json({ message: 'রেজিস্ট্রেশনটি সঠিক নয়।' }, 400)
       const query = new URLSearchParams({
         select: 'registration_id,method_code,transaction_id,sender_reference,screenshot_path,status,submitted_at,registrations(registration_code,full_name,total_minor)',
         order: 'submitted_at.desc,registration_id.desc', limit: '50',
@@ -383,6 +385,7 @@ export async function onRequest({ request, env }: Context) {
       const offset = url.searchParams.get('offset') ?? '0'
       if (!/^\d{1,6}$/.test(offset)) return json({ message: 'পৃষ্ঠা নম্বরটি সঠিক নয়।' }, 400)
       query.set('offset', offset)
+      if (id) query.set('registration_id', 'eq.' + id)
       if (status && states.has(status)) query.set('status', `eq.${status}`)
       if (method && ['bkash','nagad','rocket','bank'].includes(method)) query.set('method_code', `eq.${method}`)
       const result = await fetch(endpoint(`/rest/v1/payments?${query}`), { headers: serverHeaders })

@@ -102,7 +102,7 @@ export function AdminOverview({ gate = false }: { gate?: boolean }) {
   let content
   switch (current.key) {
     case 'registrations': content = <AdminRegistrations session={session} initialBatch={initialBatch} />; break
-    case 'payments': content = <AdminPayments session={session} />; break
+    case 'payments': content = <AdminPayments key={subpage} session={session} registrationId={subpage && /^[1-9]\d{0,15}$/.test(subpage) ? subpage : undefined} />; break
     case 'batches': content = <AdminBatches session={session} openBatch={openBatch} />; break
     case 'event': content = <AdminEventSettings key={eventSection} session={session} initialSection={eventSection} />; break
     case 'portal': content = <AdminPortal key={portalSection} session={session} initialSection={portalSection} />; break

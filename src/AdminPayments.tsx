@@ -76,7 +76,7 @@ export function AdminLogin({ onLogin }: { onLogin: (session: AdminSession) => vo
   </form>
 }
 
-export function AdminPayments({ session }: { session: AdminSession }) {
+export function AdminPayments({ session, registrationId }: { session: AdminSession; registrationId?: string }) {
   const [rows, setRows] = useState<Payment[]>([])
   const [selected, setSelected] = useState<Payment>()
   const [status, setStatus] = useState('')
@@ -100,16 +100,20 @@ export function AdminPayments({ session }: { session: AdminSession }) {
     setRows([])
     setError('')
     const params = new URLSearchParams({ status, method, offset: String(offset) })
+    if (registrationId) params.set('id', registrationId)
     fetch(`/api/admin/payments?${params}`, { headers: { Authorization: `Bearer ${session.token}` }, signal: controller.signal })
       .then(async response => {
         const result = await response.json() as { payments?: Payment[]; message?: string }
         if (!response.ok) throw new Error(result.message ?? 'পেমেন্টের তালিকা পাওয়া যায়নি।')
-        if (!controller.signal.aborted) setRows(result.payments ?? [])
+        if (!controller.signal.aborted) {
+          setRows(result.payments ?? [])
+          if (registrationId) setSelected(result.payments?.[0])
+        }
       })
       .catch((reason: unknown) => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'তালিকা পাওয়া যায়নি।') })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [session.token, status, method, offset, refresh])
+  }, [session.token, status, method, offset, refresh, registrationId])
 
   useEffect(() => {
     setImageUrl('')
@@ -164,14 +168,15 @@ export function AdminPayments({ session }: { session: AdminSession }) {
 
   return <div className="notice admin-panel">
     <h2 id="admin-section-title">পেমেন্ট রিভিউ</h2>
-    <div className="admin-filters">
+    {registrationId && <a className="form-link" href="#registrations">রেজিস্ট্রেশন তালিকায় ফিরুন</a>}
+    {!registrationId && <div className="admin-filters">
       <label className="form-field">পেমেন্ট স্ট্যাটাস<select disabled={saving} value={status} onChange={event => { setStatus(event.target.value); setOffset(0); setSelected(undefined) }}>
-        <option value="">All statuses</option>{Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        <option value="">সব অবস্থা</option>{Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
       <label className="form-field">পেমেন্ট মাধ্যম<select disabled={saving} value={method} onChange={event => { setMethod(event.target.value); setOffset(0); setSelected(undefined) }}>
-        <option value="">All methods</option>{Object.entries(methods).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        <option value="">সব মাধ্যম</option>{Object.entries(methods).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
-    </div>
+    </div>}
     {loading ? <p role="status">পেমেন্ট লোড হচ্ছে…</p> : error ? <p role="alert" className="form-error">{error}</p> :
       <div className="admin-table-scroll"><table className="admin-table">
         <thead><tr><th scope="col">রেজিস্ট্রেশন আইডি</th><th scope="col">মাধ্যম</th><th scope="col">পরিমাণ</th><th scope="col">অবস্থা</th></tr></thead>
@@ -194,7 +199,7 @@ export function AdminPayments({ session }: { session: AdminSession }) {
       <label className="form-field">অভ্যন্তরীণ মন্তব্য<textarea maxLength={2000} placeholder="Internal note" disabled={saving} rows={3} value={note} onChange={event => setNote(event.target.value)} /></label>
       <div className="flex flex-wrap gap-3">{['verified','rejected','unverified'].map(next =>
         <button className="button" type="button" key={next} disabled={saving || selected.status === next}
-          onClick={() => void review(next)}>{labels[next]} হিসেবে চিহ্নিত করুন</button>)}</div>
+          onClick={() => void review(next)}>{next === 'verified' ? 'পেমেন্ট অনুমোদন করুন' : next === 'rejected' ? 'প্রত্যাখ্যান করুন' : 'যাচাই বাকি রাখুন'}</button>)}</div>
       {message && <p role="status">{message}</p>}
       <h3>রিভিউ হিস্ট্রি</h3>
       {history.length ? <ul>{history.map((item, index) => <li key={`${item.created_at}-${index}`}>

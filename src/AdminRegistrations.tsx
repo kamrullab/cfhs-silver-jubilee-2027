@@ -248,12 +248,17 @@ export function AdminRegistrations({ session, initialBatch }: { session: AdminSe
         <caption className="sr-only">রেজিস্ট্রেশন অনুসন্ধানের ফলাফল</caption>
         <thead><tr>{['রেজিস্ট্রেশন আইডি', 'নাম ও মোবাইল', 'ব্যাচ', 'তারিখ', 'অতিথি', 'সর্বমোট', 'পেমেন্ট'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
         <tbody>{rows.length ? rows.map(row => <tr key={row.id}>
-          <td><button type="button" className="form-link" aria-controls={selected === row.id ? 'registration-detail' : undefined}
-            onClick={event => {
-              if (selected === row.id) { detailHeading.current?.focus(); return }
-              selectedButton.current = event.currentTarget
-              setDetail(undefined); setDetailError(''); setEditing(false); setEditMessage(''); setSelected(row.id)
-            }}>{row.registration_code}</button></td>
+          <td><strong>{row.registration_code}</strong>
+            <div className="admin-row-actions">
+              <button type="button" className="form-link" onClick={event => {
+                if (selected === row.id) { detailHeading.current?.focus(); return }
+                selectedButton.current = event.currentTarget
+                setDetail(undefined); setDetailError(''); setEditing(false); setEditMessage(''); setSelected(row.id)
+              }}>বিস্তারিত</button>
+              {session.role === 'super_admin' && <a className="form-link" href={'#payments/' + row.id}>
+                {row.payment_status === 'verified' ? 'পেমেন্ট দেখুন' : 'অনুমোদন / রিভিউ'}
+              </a>}
+            </div></td>
           <td>{row.full_name}<br /><bdi>{row.mobile_e164}</bdi></td>
           <td>{row.passing_year ? bn.format(row.passing_year) : 'তথ্য নেই'}</td>
           <td>{date.format(new Date(row.created_at))}</td>
