@@ -28,10 +28,10 @@ const donors = [
 const number = new Intl.NumberFormat('bn-BD', { useGrouping: false })
 
 const souvenirTopics = [
-  'রজতজয়ন্তীর সম্পাদনা পরিষদ', 'বাণী', 'সভাপতির বক্তব্য', 'সম্পাদকীয়',
+  'রজতজয়ন্তীর সম্পাদনা পরিষদ', 'বাণী (৪টি)', 'সভাপতির বক্তব্য', 'সম্পাদকীয়',
   'বিদ্যালয়ের তথ্য', 'ছড়া, কবিতা ও স্মৃতি', 'ইউনিয়নের বীর মুক্তিযোদ্ধাদের তালিকা',
-  'প্রথম ম্যানেজিং কমিটির তথ্য', 'রজতজয়ন্তী পরিচালনা কমিটি ও উপকমিটির তথ্য',
-  'উপদেষ্টাদের তথ্য',
+  'প্রথম ম্যানেজিং কমিটির ছবি ও তথ্য', 'রজতজয়ন্তী পরিচালনা কমিটি ও উপকমিটির ছবি ও তথ্য',
+  'উপদেষ্টাদের ছবি ও তথ্য', 'গুণীজনদের নিয়ে লেখা', 'বিজ্ঞাপন ও ছবি',
 ]
 
 export function SchoolArchive() {
@@ -66,7 +66,7 @@ export function SchoolArchive() {
         </section>
         <section id="souvenir" className="notice school-archive-section">
           <h2>রজতজয়ন্তীর স্মরণিকা</h2>
-          <p>স্মরণিকার খসড়ায় পাঠযোগ্য বিষয়গুলো।</p>
+          <p>স্মরণিকার প্রস্তাবিত বিষয়সূচি।</p>
           <ul className="school-souvenir">
             {souvenirTopics.map(topic => <li key={topic}>{topic}</li>)}
           </ul>
