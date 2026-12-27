@@ -1,3 +1,5 @@
+import { publicCardSnapshot } from '../../_lib/renderConfirmation'
+import type { Snapshot } from '../../_lib/renderConfirmation'
 import { attendanceCode } from '../../../src/attendanceInput'
 import { adminPortal } from '../../_lib/adminPortal'
 import { CardActionError, runAdminCardAction } from '../../_lib/adminCardActions'
@@ -346,13 +348,21 @@ export async function onRequest({ request, env }: Context) {
       if (!write && action === 'registration-card') {
         const id = url.searchParams.get('id')
         if (!id || !/^[1-9]\d{0,15}$/.test(id)) return json({ message: 'রেজিস্ট্রেশনটি সঠিক নয়।' }, 400)
-        const query = new URLSearchParams({ id: `eq.${id}`, select: 'registration_code' })
+        const query = new URLSearchParams({ id: `eq.${id}`, select: 'registration_code,idempotency_key' })
         const found = await fetch(endpoint(`/rest/v1/registrations?${query}`), { headers: serverHeaders })
         if (!found.ok) throw new Error('Registration lookup failed')
-        const [entry] = await found.json() as { registration_code: string }[]
+        const [entry] = await found.json() as { registration_code: string; idempotency_key: string }[]
         if (!entry) return json({ message: 'রেজিস্ট্রেশন পাওয়া যায়নি।' }, 404)
+        if (url.searchParams.get('format') === 'preview') {
+          const response = await fetch(endpoint('/rest/v1/rpc/registration_card_snapshot'), {
+            method: 'POST', headers: serverHeaders, body: JSON.stringify({ p_key: entry.idempotency_key }),
+          })
+          if (!response.ok) throw new Error('Card snapshot unavailable')
+          const card = await response.json() as Snapshot | null
+          return card ? json({ card: publicCardSnapshot(card) }) : json({ message: 'আইডি কার্ডের তথ্য পাওয়া যায়নি।' }, 404)
+        }
         const file = await fetchStoredRegistrationCard(adminEnv, entry.registration_code, true)
-        if (file.status === 404 || file.status === 400) return json({ message: 'সংরক্ষিত JPEG পাওয়া যায়নি। কার্ড পুনরায় তৈরি করুন।' }, 404)
+        if (file.status === 404 || file.status === 400) return json({ message: 'সংরক্ষিত আইডি কার্ড পাওয়া যায়নি।' }, 404)
         if (!file.ok || !file.body || file.headers.get('Content-Type')?.split(';')[0] !== 'image/jpeg') throw new Error('Card unavailable')
         return new Response(file.body, { headers: {
           'Content-Type': 'image/jpeg', 'Content-Disposition': `attachment; filename="${entry.registration_code}.jpg"`,
@@ -366,7 +376,7 @@ export async function onRequest({ request, env }: Context) {
           return json({ message: 'অনুরোধের তথ্য সঠিক নয়।' }, 400)
         }
         await runAdminCardAction(adminEnv, user.id, Number(data.id), action === 'card-regenerate' ? 'regenerate' : 'resend', data.requestId)
-        return json({ message: action === 'card-regenerate' ? 'নতুন JPEG সংরক্ষিত হয়েছে।' : 'নিশ্চিতকরণ ইমেইল পাঠানোর জন্য জমা হয়েছে।' })
+        return json({ message: action === 'card-regenerate' ? 'নতুন আইডি কার্ড সংরক্ষিত হয়েছে।' : 'নিশ্চিতকরণ ইমেইল পাঠানোর জন্য জমা হয়েছে।' })
       }
       return json({ message: 'অনুরোধটি সঠিক নয়।' }, 405)
     }
