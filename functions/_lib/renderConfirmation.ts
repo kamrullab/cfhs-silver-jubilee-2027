@@ -1,4 +1,4 @@
-import { entryAvatar, entryPassFields, entryPassFilename, entryPassQr, entryPassTitle, guestEntryPass, isEntryPortrait } from '../../src/entryPass'
+import { entryAvatar, entryPassCategory, entryPassPalette, entryPassFilename, entryPassQr, entryPassTitle, guestEntryPass, isEntryPortrait } from '../../src/entryPass'
 import type { CardSnapshot, EntryPass } from '../../src/entryPass'
 import { create } from 'qrcode'
 import { deliverRegistrationConfirmation } from './confirmationDelivery'
@@ -32,30 +32,35 @@ function qrGraphic(url: URL) {
       if (modules.get(row, column)) cells.push(`M${column + 4} ${row + 4}h1v1h-1z`)
     }
   }
-  return `<svg width="288" height="288" viewBox="0 0 ${extent} ${extent}" shape-rendering="crispEdges"><rect width="${extent}" height="${extent}" fill="white"/><path fill="#111" d="${cells.join('')}"/></svg>`
+  return `<svg width="500" height="500" viewBox="0 0 ${extent} ${extent}" shape-rendering="crispEdges"><rect width="${extent}" height="${extent}" fill="white"/><path fill="#111" d="${cells.join('')}"/></svg>`
 }
 
 function cardHtml(card: EntryPass, url: URL) {
   const logoUrl = new URL('/jubilee-logo.png', url)
-  const fields = entryPassFields(card)
+  const colors = entryPassPalette(card)
   const portrait = isEntryPortrait(card.portrait) ? card.portrait : entryAvatar
   return `<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="referrer" content="no-referrer">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap">
     <style>
-    *{box-sizing:border-box}body{margin:0;background:#2e0e2a;color:#291e29;font:32px/1.45 "Hind Siliguri",sans-serif}
-    main{margin:28px;border:3px solid #ad84a6;background:#f8f6f8}
-    header{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:48px 60px;background:linear-gradient(135deg,#2e0e2a,#693060);color:#eed6ec;border-bottom:6px solid #b32635}
-    header img{width:150px;height:auto;flex:none}
-    .portrait{display:block;width:176px;height:176px;margin:24px auto 0;object-fit:cover;border:4px solid #ad84a6;border-radius:50%}
-    p,h1,dl,dd{margin:0}h1{font-size:62px;color:white}
-    dl{padding:25px 60px}dl div{display:grid;grid-template-columns:32% 1fr;gap:24px;padding:10px 0;border-bottom:1px solid #e5dae4}
-    dl div:nth-child(odd){background:#fff}dl div:first-child{background:#eee1ed;font-weight:700}
-    dt{font-weight:700;color:#46143f}dd{overflow-wrap:anywhere}
-    footer{text-align:center;color:#46143f;padding:16px 60px 48px}svg{display:block;margin:0 auto 18px}
-    </style><main><header><div><p>চর ফকিরা উচ্চ বিদ্যালয়</p><h1>রজতজয়ন্তী ২০২৭</h1><p>${entryPassTitle(card)}</p></div>
-    <img src="${escape(logoUrl.href)}" width="400" height="400" alt=""></header>
-    <img class="portrait" src="${escape(portrait)}" alt=""><dl>${fields.map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
-    <footer>${qrGraphic(url)}<p>২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।</p><p>প্রবেশের সময় QR কোডটি দেখান।</p></footer></main>`
+    *{box-sizing:border-box}body{margin:0;background:#fbf9fc;color:${colors.dark};font:32px/1.2 "Hind Siliguri",sans-serif}
+    header{position:relative;padding:52px 86px;min-height:300px;border-bottom:5px solid #d9b889;
+      background:linear-gradient(135deg,${colors.dark},${colors.accent});color:#fff}
+    header img{position:absolute;right:86px;top:53px;width:125px;height:auto}
+    header h1{font-size:61px;margin:8px 0 12px}p,h2{margin:0}
+    section{text-align:center;padding:0 86px 70px}
+    .portrait{position:relative;display:block;width:192px;height:192px;margin:-86px auto 16px;
+      object-fit:cover;border:8px solid #fff;border-radius:50%}
+    h2{font-size:58px;overflow-wrap:anywhere}
+    .category{color:${colors.accent};margin-top:8px}
+    .code{display:inline-block;margin:24px 0 40px;background:${colors.soft};border-radius:99px;padding:15px 43px;font-weight:700;font-size:36px}
+    .qr{width:550px;margin:0 auto 18px;padding:20px 23px;background:#fff;border:3px solid ${colors.soft};border-radius:30px}
+    svg{display:block}.hint{font-weight:700}
+    </style><main><header><p>চর ফকিরা উচ্চ বিদ্যালয়</p><h1>রজতজয়ন্তী ২০২৭</h1>
+    <p>${entryPassTitle(card)}</p><img src="${escape(logoUrl.href)}" width="400" height="400" alt=""></header>
+    <section><img class="portrait" src="${escape(portrait)}" alt=""><h2>${escape(card.fullName)}</h2>
+    <p class="category">${escape(entryPassCategory(card))}</p><p class="code">${escape(card.id)}</p>
+    <div class="qr">${qrGraphic(url)}</div><p class="hint">প্রবেশের সময় QR কোডটি দেখান</p></section></main>`
+
 }
 
 export function confirmationSiteOrigin(origin: string) {

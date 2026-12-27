@@ -75,7 +75,7 @@ function storageClient(env: CardStorageEnv) {
 
 function cardPath(id: string) {
   if (!/^CFHS-SJ27-\d{6,}$/.test(id)) throw new Error('Invalid card ID')
-  return `entry-passes/${id}.jpg`
+  return `entry-passes-v2/${id}.jpg`
 }
 
 export async function fetchStoredRegistrationCard(env: CardStorageEnv, id: string, allowLegacy = false) {
@@ -83,7 +83,11 @@ export async function fetchStoredRegistrationCard(env: CardStorageEnv, id: strin
   const supabase = storageClient(env)
   const prefix = '/storage/v1/object/authenticated/registration-cards/'
   const file = await supabase(prefix + path)
-  if (allowLegacy && [400, 404].includes(file.status)) return supabase(prefix + 'confirmations/' + id + '.jpg')
+  if (allowLegacy && [400, 404].includes(file.status)) {
+    const previous = await supabase(prefix + 'entry-passes/' + id + '.jpg')
+    if (![400, 404].includes(previous.status)) return previous
+    return supabase(prefix + 'confirmations/' + id + '.jpg')
+  }
   return file
 }
 

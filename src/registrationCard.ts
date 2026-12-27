@@ -1,4 +1,4 @@
-import { entryAvatar, entryPassFields, entryPassTitle, isEntryPortrait } from './entryPass'
+import { entryAvatar, entryPassCategory, entryPassPalette, entryPassTitle, isEntryPortrait } from './entryPass'
 import type { EntryPass } from './entryPass'
 
 type ShirtSize = 'S' | 'M' | 'L' | 'XL' | 'XXL' | 'XXXL'
@@ -98,83 +98,90 @@ export async function renderRegistrationCard(
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas unavailable')
-  const fields = entryPassFields(card)
-  if (downloadedAt) fields.push(['ডাউনলোডের সময়', formatCardDownloadTime(downloadedAt)])
-  ctx.font = font(32)
-  const valueX = 402
-  const rows = fields.map(([label, value]) => ({ label, lines: wrap(ctx, value, width - inset - valueX) }))
-  const rowsHeight = rows.reduce((height, row) => height + row.lines.length * 44 + 22, 0)
-  const contact = wrap(ctx, 'প্রবেশের সময় QR কোডটি দেখান।', width - inset * 2)
+  const colors = entryPassPalette(card)
+  const center = width / 2
+  const portraitY = 310
+  const portraitRadius = 88
+  ctx.font = font(58, 700)
+  const names = wrap(ctx, card.fullName, width - inset * 2)
+  ctx.font = font(33)
+  const categories = wrap(ctx, entryPassCategory(card), width - inset * 2)
+  const categoryY = 421 + names.length * 68
+  const codeY = categoryY + categories.length * 44 + 22
+  const qrY = codeY + 135
+  const qrSize = 500
+  const noteY = qrY + qrSize + 34
   canvas.width = width
-  canvas.height = 1200 + rowsHeight + contact.length * 44
+  canvas.height = noteY + (downloadedAt ? 155 : 104)
   ctx.textBaseline = 'top'
-  ctx.fillStyle = '#f8f6f8'
+
+  ctx.fillStyle = '#fbf9fc'
   ctx.fillRect(0, 0, width, canvas.height)
-  const header = ctx.createLinearGradient(0, 0, width, 272)
-  header.addColorStop(0, card.guestNumber ? '#0d3d31' : '#2e0e2a')
-  header.addColorStop(1, card.guestNumber ? '#186653' : '#693060')
+  const header = ctx.createLinearGradient(0, 0, width, 295)
+  header.addColorStop(0, colors.dark)
+  header.addColorStop(1, colors.accent)
   ctx.fillStyle = header
-  ctx.fillRect(0, 0, width, 272)
-  ctx.fillStyle = '#b32635'
-  ctx.fillRect(0, 272, width, 6)
-  ctx.strokeStyle = '#ad84a6'
-  ctx.lineWidth = 3
-  ctx.strokeRect(27, 27, width - 54, canvas.height - 54)
+  ctx.fillRect(0, 0, width, 295)
+  ctx.fillStyle = '#d9b889'
+  ctx.fillRect(0, 295, width, 5)
+  ctx.strokeStyle = colors.soft
+  ctx.lineWidth = 2
+  ctx.strokeRect(26, 26, width - 52, canvas.height - 52)
 
-  const logoWidth = 150
-  const logoHeight = logoWidth * logo.naturalHeight / logo.naturalWidth
-  const logoX = width - inset - logoWidth
-  const logoY = (272 - logoHeight) / 2
-  ctx.drawImage(logo, logoX, logoY, logoWidth, logoHeight)
-
-  ctx.fillStyle = '#eed6ec'
-  ctx.font = font(36, 700)
-  ctx.fillText('চর ফকিরা উচ্চ বিদ্যালয়', inset, 49)
-  ctx.fillStyle = '#ffffff'
-  ctx.font = font(63, 700)
+  ctx.drawImage(logo, width - inset - 125, 54, 125, 125 * logo.naturalHeight / logo.naturalWidth)
+  ctx.fillStyle = '#efdfec'
+  ctx.font = font(32, 700)
+  ctx.fillText('চর ফকিরা উচ্চ বিদ্যালয়', inset, 55)
+  ctx.fillStyle = '#fff'
+  ctx.font = font(61, 700)
   ctx.fillText('রজতজয়ন্তী ২০২৭', inset, 100)
-  ctx.font = font(34)
-  ctx.fillText(entryPassTitle(card), inset, 192)
+  ctx.font = font(32, 700)
+  ctx.fillText(entryPassTitle(card), inset, 180)
 
-  const portraitRadius = 82
-  const portraitY = 383
+  ctx.fillStyle = '#fff'
+  ctx.beginPath()
+  ctx.arc(center, portraitY, portraitRadius + 8, 0, Math.PI * 2)
+  ctx.fill()
   ctx.save()
   ctx.beginPath()
-  ctx.arc(width / 2, portraitY, portraitRadius, 0, 2 * Math.PI)
+  ctx.arc(center, portraitY, portraitRadius, 0, Math.PI * 2)
   ctx.clip()
-  ctx.drawImage(portrait, width / 2 - portraitRadius, portraitY - portraitRadius, portraitRadius * 2, portraitRadius * 2)
+  ctx.drawImage(portrait, center - portraitRadius, portraitY - portraitRadius, portraitRadius * 2, portraitRadius * 2)
   ctx.restore()
-  ctx.beginPath()
-  ctx.arc(width / 2, portraitY, portraitRadius + 3, 0, 2 * Math.PI)
-  ctx.strokeStyle = '#ad84a6'
-  ctx.stroke()
-  let y = 521
-  for (const [index, { label, lines }] of rows.entries()) {
-    const rowHeight = lines.length * 44 + 22
-    if (index === 0 || index % 2 === 0) {
-      ctx.fillStyle = index === 0 ? '#eee1ed' : '#ffffff'
-      ctx.beginPath()
-      ctx.roundRect(inset - 15, y - 6, width - 2 * inset + 30, rowHeight, 8)
-      ctx.fill()
-    }
-    ctx.fillStyle = '#46143f'
-    ctx.font = font(30, 700)
-    ctx.fillText(label, inset, y)
-    ctx.fillStyle = '#291e29'
-    ctx.font = font(32)
-    lines.forEach((line, index) => ctx.fillText(line, valueX, y + index * 44))
-    y += rowHeight
-  }
 
-  y += 12
-  y += drawQr(ctx, qr, y) + 22
-  ctx.fillStyle = '#46143f'
   ctx.textAlign = 'center'
+  ctx.fillStyle = colors.dark
+  ctx.font = font(58, 700)
+  names.forEach((line, index) => ctx.fillText(line, center, 421 + index * 68))
+  ctx.fillStyle = colors.accent
+  ctx.font = font(33)
+  categories.forEach((line, index) => ctx.fillText(line, center, categoryY + index * 44))
+
+  ctx.font = font(36, 700)
+  const codeWidth = ctx.measureText(card.id).width + 86
+  ctx.fillStyle = colors.soft
+  ctx.beginPath()
+  ctx.roundRect(center - codeWidth / 2, codeY, codeWidth, 74, 37)
+  ctx.fill()
+  ctx.fillStyle = colors.dark
+  ctx.fillText(card.id, center, codeY + 15)
+
+  ctx.fillStyle = '#fff'
+  ctx.strokeStyle = colors.soft
+  ctx.lineWidth = 4
+  ctx.beginPath()
+  ctx.roundRect(center - 275, qrY - 20, 550, qrSize + 36, 30)
+  ctx.fill()
+  ctx.stroke()
+  drawQr(ctx, qr, qrY)
+  ctx.fillStyle = colors.dark
   ctx.font = font(32, 700)
-  ctx.fillText('২৫ বছরের স্মৃতি, একসাথে আগামীর পথে।', width / 2, y)
-  y += 52
-  ctx.font = font(32)
-  contact.forEach((line, index) => ctx.fillText(line, width / 2, y + index * 44))
+  ctx.fillText('প্রবেশের সময় QR কোডটি দেখান', center, noteY)
+  if (downloadedAt) {
+    ctx.fillStyle = colors.accent
+    ctx.font = font(27)
+    ctx.fillText('ডাউনলোডের সময় ' + formatCardDownloadTime(downloadedAt), center, noteY + 53)
+  }
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(blob => {

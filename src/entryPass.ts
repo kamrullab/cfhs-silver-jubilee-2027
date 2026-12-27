@@ -16,13 +16,14 @@ export function entryPassTitle(pass: EntryPass) {
   return pass.guestNumber ? 'অতিথি প্রবেশপত্র' : 'মূল প্রবেশপত্র'
 }
 
-export function entryPassFields(pass: EntryPass): [string, string][] {
-  return [
-    [pass.guestNumber ? 'মূল রেজিস্ট্রেশন আইডি' : 'রেজিস্ট্রেশন আইডি', pass.id],
-    [pass.guestNumber ? 'অতিথির নাম' : 'অংশগ্রহণকারীর নাম', pass.fullName],
-    ['অংশগ্রহণের ধরন', pass.category],
-    ...(pass.batch ? [['ব্যাচ', pass.batch] as [string, string]] : []),
-  ]
+export function entryPassCategory(pass: EntryPass) {
+  return [pass.category, pass.batch && 'ব্যাচ ' + pass.batch].filter(Boolean).join(' · ')
+}
+
+export function entryPassPalette(pass: EntryPass) {
+  return pass.guestNumber
+    ? { dark: '#103c32', accent: '#206651', soft: '#e7f2eb' }
+    : { dark: '#32132e', accent: '#68335d', soft: '#f2e7f0' }
 }
 
 export function entryPassQr(pass: EntryPass, origin: string | URL) {
