@@ -1,0 +1,34 @@
+.souvenir-contents {
+  max-width: 58rem;
+  margin-inline: auto;
+  overflow: clip;
+  border: 1px solid var(--jubilee-border);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 .65rem 1.75rem #46143f12;
+}
+.souvenir-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .8rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  color: white;
+  background: linear-gradient(125deg, #351531, #613457);
+}
+.souvenir-heading img { width: 3rem; height: auto; flex: none; }
+.souvenir-heading h2 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.8rem); }
+.souvenir-chapters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  padding: clamp(.8rem, 3vw, 1.5rem);
+}
+.souvenir-chapters section { min-width: 0; padding: .75rem .95rem; border-radius: .7rem; border: 1px solid #ebdeea; }
+.souvenir-chapters h3 { color: var(--school-plum); font-size: 1.12rem; }
+.souvenir-chapters ul { margin: .45rem 0 0; padding-inline-start: 1rem; }
+.souvenir-chapters li { padding-block: .2rem; }
+.souvenir-chapters li::marker { color: #7e5175; }
+@media (max-width: 38rem) {
+  .souvenir-chapters { grid-template-columns: minmax(0, 1fr); }
+}
