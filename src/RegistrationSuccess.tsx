@@ -15,7 +15,7 @@ export function RegistrationSuccess({ id, card, mobile }: {
       <div className="shell">
         <img src="/jubilee-logo.png" alt="" width={400} height={400} />
         <h1>{mobile ? 'রেজিস্ট্রেশনের বিস্তারিত' : id ? 'রেজিস্ট্রেশন সম্পন্ন হয়েছে' : 'রেজিস্ট্রেশন কনফার্মেশন'}</h1>
-        <p>{id ? 'অভিনন্দন! রজতজয়ন্তীতে আপনাকে স্বাগতম। প্রবেশপত্রটি সংরক্ষণ করুন।' : 'রজতজয়ন্তী ২০২৭'}</p>
+        <p>{id ? 'অভিনন্দন! রজতজয়ন্তীতে আপনাকে স্বাগতম। আপনার আইডি কার্ডটি সংরক্ষণ করুন।' : 'রজতজয়ন্তী ২০২৭'}</p>
       </div>
     </header>
     <div className="shell success-body">
