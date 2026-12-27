@@ -43,9 +43,9 @@ function Fee({ name, title, amount, optional }: { name: string; title: string; a
   </Field>
 }
 
-export function AdminEventSettings({ session, initialSection }: { session: AdminSession; initialSection?: EventSection }) {
+export function AdminEventSettings({ session, initialSection, onSectionChange }: { session: AdminSession; initialSection?: EventSection; onSectionChange: (section: EventSection) => void }) {
   const [config, setConfig] = useState<Config>()
-  const [section, setSection] = useState<EventSection>(() => initialSection ?? (session.role === 'finance_admin' ? 'pricing' : 'event'))
+  const section = initialSection ?? (session.role === 'finance_admin' ? 'pricing' : 'event')
   useDeadlinePassed(config?.event.registration_closes_at)
   useDeadlinePassed(config?.event.registration_opens_at)
   const [category, setCategory] = useState('alumni')
@@ -142,7 +142,7 @@ export function AdminEventSettings({ session, initialSection }: { session: Admin
     <h2 id="admin-section-title">ইভেন্ট সেটিংস</h2>
     <nav className="admin-sections" aria-label="ইভেন্ট সেটিংসের বিভাগ">
       {allowed.map(([key, title]) => <button type="button" key={key} disabled={busy} aria-pressed={key === section}
-        onClick={() => { setSection(key); setFeedback(undefined) }}>{title}</button>)}
+        onClick={() => onSectionChange(key)}>{title}</button>)}
     </nav>
     {loading ? <p role="status">সেটিংস লোড হচ্ছে…</p> : loadError || !config
       ? <p className="form-error" role="alert">{loadError || 'সেটিংস পাওয়া যায়নি।'}</p>

@@ -105,8 +105,8 @@ export function AdminOverview({ gate = false }: { gate?: boolean }) {
     case 'registrations': content = <AdminRegistrations session={session} initialBatch={initialBatch} />; break
     case 'payments': content = <AdminPayments key={subpage} session={session} registrationId={subpage && /^[1-9]\d{0,15}$/.test(subpage) ? subpage : undefined} />; break
     case 'batches': content = <AdminBatches session={session} openBatch={openBatch} />; break
-    case 'event': content = <AdminEventSettings key={eventSection} session={session} initialSection={eventSection} />; break
-    case 'portal': content = <AdminPortal key={portalSection} session={session} initialSection={portalSection} />; break
+    case 'event': content = <AdminEventSettings key={eventSection} session={session} initialSection={eventSection} onSectionChange={section => navigate('event/' + section)} />; break
+    case 'portal': content = <AdminPortal key={portalSection} session={session} initialSection={portalSection} onSectionChange={section => navigate('portal/' + section)} />; break
     case 'attendance': content = <div className="admin-report"><GateCheckIn session={session} onCheckIn={() => setGateVersion(value => value + 1)} /><AdminAttendance session={session} gateVersion={gateVersion} /></div>; break
     default: content = <AdminReports session={session} openBatch={openBatch} />
   }
@@ -142,6 +142,15 @@ export function AdminOverview({ gate = false }: { gate?: boolean }) {
       </header>
       <section className="workspace-content" aria-label={current.name}>
         {error && <p className="form-error" role="alert">{error}</p>}
+        {current.key === 'reports' && <nav className="workspace-dashboard-links notice" aria-label="ড্যাশবোর্ডের দ্রুত কাজ">
+          {allowed.some(area => area.key === 'registrations') && <a className="form-link" href="#registrations">রেজিস্ট্রেশন খুঁজুন</a>}
+          {allowed.some(area => area.key === 'payments') && <a className="form-link" href="#payments">পেমেন্ট রিভিউ</a>}
+          {allowed.some(area => area.key === 'portal') && <>
+            <a className="form-link" href="#portal/school-info">বিদ্যালয়ের আর্কাইভ সম্পাদনা</a>
+            <a className="form-link" href="#portal/souvenir">স্মরণিকার বিষয়সূচি সম্পাদনা</a>
+          </>}
+          {allowed.some(area => area.key === 'attendance') && <a className="form-link" href="/qr-enty">প্রবেশ ডেস্ক খুলুন</a>}
+        </nav>}
         {content}
       </section>
     </div>

@@ -1,4 +1,8 @@
 export const portalSections = {
+  'school-info': 'বিদ্যালয়ের পরিচিতি',
+  headteachers: 'প্রধান শিক্ষকদের কার্যকাল',
+  donors: 'আজীবন দাতা সদস্য',
+  souvenir: 'স্মরণিকার বিষয়সূচি',
   home: 'হোমপেজের লেখা',
   inclusions: 'অনুষ্ঠানে যা থাকবে',
   announcements: 'ঘোষণা',
@@ -35,4 +39,11 @@ export type EditablePortalItem = PortalItem & { sort_order: number; published: b
 
 export function isPortalSection(value: unknown): value is PortalSection {
   return typeof value === 'string' && Object.hasOwn(portalSections, value)
+}
+
+export const souvenirChapters = {
+  intro: 'প্রারম্ভিক লেখা',
+  school: 'বিদ্যালয় ও এলাকার স্মৃতি',
+  committee: 'কমিটি ও উপদেষ্টা',
+  other: 'অন্যান্য প্রকাশনা',
 }

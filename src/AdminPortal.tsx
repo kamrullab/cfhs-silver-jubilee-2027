@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { AdminSession } from './AdminPayments'
-import { homeFields, portalSections } from './portalSections'
+import { homeFields, portalSections, souvenirChapters } from './portalSections'
 import type { EditablePortalItem, PortalSection } from './portalSections'
 import { asciiDigits } from './formInput'
 
@@ -9,10 +9,10 @@ const dhaka = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit',
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 })
-const publicPath: Partial<Record<PortalSection, string>> = { home: '/', inclusions: '/', announcements: '/' }
+const publicPath: Partial<Record<PortalSection, string>> = { home: '/', inclusions: '/', announcements: '/', 'school-info': '/school-archive', headteachers: '/school-archive#headteachers', donors: '/school-archive#donors' }
 
-export function AdminPortal({ session, initialSection = 'home' }: { session: AdminSession; initialSection?: PortalSection }) {
-  const [section, setSection] = useState<PortalSection>(initialSection)
+export function AdminPortal({ session, initialSection = 'home', onSectionChange }: { session: AdminSession; initialSection?: PortalSection; onSectionChange: (section: PortalSection) => void }) {
+  const section = initialSection
   const [editing, setEditing] = useState<EditablePortalItem | 'new'>()
   const [result, setResult] = useState<{ items: EditablePortalItem[]; hasMore: boolean }>()
   const [page, setPage] = useState(0)
@@ -20,6 +20,8 @@ export function AdminPortal({ session, initialSection = 'home' }: { session: Adm
   const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean }>()
   const [deleting, setDeleting] = useState<EditablePortalItem>()
+  const structuredFields = section === 'donors' ? ['পিতা / স্বামী', 'ঠিকানা']
+    : section === 'headteachers' ? ['শিক্ষাগত যোগ্যতা ও দায়িত্ব', 'কার্যকাল শুরু', 'কার্যকাল শেষ'] : []
   const draft = typeof editing === 'object' ? editing : undefined
   const [homeKey, setHomeKey] = useState('')
 
@@ -69,7 +71,9 @@ export function AdminPortal({ session, initialSection = 'home' }: { session: Adm
     const starts = form.get('starts')
     void change({
       operation: 'save', id: draft?.id,
-      title: form.get('title'), description: form.get('description') ?? '',
+      title: form.get('title'), description: structuredFields.length
+        ? structuredFields.map((_, index) => String(form.get('detail-' + index) ?? '').trim()).join('\n')
+        : form.get('description') ?? '',
       image_url: form.get('image') || null, starts_at: starts ? String(starts) + ':00+06:00' : null,
       sort_order: Number(form.get('sort')), content_key: form.get('key'),
       phone: asciiDigits(String(form.get('phone') ?? '').trim()) || null, whatsapp: form.has('whatsapp'),
@@ -78,10 +82,7 @@ export function AdminPortal({ session, initialSection = 'home' }: { session: Adm
 
   return <div className="admin-report">
     <section className="notice admin-panel">
-      <label className="form-field">কনটেন্টের বিভাগ<select value={section} disabled={busy} onChange={event => {
-        setSection(event.target.value as PortalSection)
-        setPage(0); setResult(undefined); setEditing(undefined); setDeleting(undefined); setFeedback(undefined)
-      }}>
+      <label className="form-field">কনটেন্টের বিভাগ<select value={section} disabled={busy} onChange={event => onSectionChange(event.target.value as PortalSection)}>
         {Object.entries(portalSections).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
       <div className="form-inline-actions">
@@ -101,7 +102,15 @@ export function AdminPortal({ session, initialSection = 'home' }: { session: Adm
           {Object.entries(homeFields).filter(([key]) => key !== 'deadline').map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select></label>}
         <label className="form-field">শিরোনাম<input name="title" required maxLength={180} defaultValue={draft?.title} /></label>
-        <label className="form-field">বিস্তারিত<textarea name="description" rows={4} maxLength={5000} defaultValue={draft?.description} /></label>
+        {structuredFields.length > 0 ? structuredFields.map((label, index) => <label key={label} className="form-field">{label}
+          <input name={'detail-' + index} maxLength={180} defaultValue={draft?.description.split('\n')[index] ?? ''} />
+        </label>) : section === 'souvenir' ? <label className="form-field">বিষয়সূচির বিভাগ
+          <select name="description" required defaultValue={draft?.description ?? 'intro'}>
+            {Object.entries(souvenirChapters).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+        </label> : <label className="form-field">{section === 'school-info' ? 'তথ্য' : 'বিস্তারিত'}
+          <textarea name="description" rows={section === 'school-info' ? 2 : 4} maxLength={5000} defaultValue={draft?.description} />
+        </label>}
         {['gallery', 'memories', 'sponsors', 'schedule', 'announcements'].includes(section) &&
           <label className="form-field">ছবির লিংক<input type="url" name="image" placeholder="https://…" maxLength={1000} defaultValue={draft?.image_url ?? ''} required={section === 'gallery'} /></label>}
         {(['schedule', 'announcements'].includes(section) || (section === 'home' && homeKey === 'dates')) &&

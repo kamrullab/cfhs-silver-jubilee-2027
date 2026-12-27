@@ -216,3 +216,8 @@
 .admin-row-actions { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .3rem; }
 .admin-row-actions .form-link { padding: .22rem .48rem; border-radius: .35rem; background: #f1e7f1; color: #51264f; }
 .admin-row-actions .form-link:hover { background: #e7d7e9; }
+
+.workspace-dashboard-links { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .8rem; }
+.workspace-dashboard-links a { padding: .32rem .65rem; border-radius: .45rem; background: #f1e7f1; color: #51264f; }
+.workspace-dashboard-links a:hover { background: #e7d7e9; }
+.workspace-dashboard-links:empty { display: none; }

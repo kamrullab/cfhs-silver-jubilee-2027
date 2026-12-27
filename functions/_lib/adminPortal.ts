@@ -1,4 +1,4 @@
-import { homeFields, isPortalSection } from '../../src/portalSections'
+import { homeFields, isPortalSection, souvenirChapters } from '../../src/portalSections'
 
 const columns = 'id,title,description,image_url,starts_at,content_key,phone,whatsapp,sort_order,published'
 const idPattern = /^[1-9]\d{0,15}$/
@@ -45,6 +45,7 @@ export async function adminPortal({
     const { title, description, image_url, starts_at, sort_order, content_key, phone, whatsapp } = input
     if (typeof title !== 'string' || !title.trim() || title.trim().length > 180 ||
         typeof description !== 'string' || description.length > 5000 ||
+        (section === 'souvenir' && !Object.hasOwn(souvenirChapters, description)) ||
         (image_url !== null && (typeof image_url !== 'string' || image_url.length > 1000 ||
           !URL.canParse(image_url) || new URL(image_url).protocol !== 'https:' || !image_url.startsWith('https://'))) ||
         (starts_at !== null && (typeof starts_at !== 'string' || !Number.isFinite(Date.parse(starts_at)))) ||
