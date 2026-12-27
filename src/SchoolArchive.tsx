@@ -11,15 +11,28 @@ const teachers = [
   ['মোঃ ফারুক', 'বি.এসসি, বি.এড', '০১/১২/২০২২', 'ফলকে উল্লেখ নেই'],
 ]
 
-function ArchiveImage({ file, label }: { file: string; label: string }) {
-  const src = '/school-archive/' + file + '.png'
-  return <figure className="school-archive-image">
-    <a href={src} target="_blank" rel="noreferrer" aria-label={label + ' পূর্ণ আকারে খুলুন'}>
-      <img src={src} alt={label} width={1200} height={1600} loading="lazy" />
-    </a>
-    <figcaption><a href={src} target="_blank" rel="noreferrer">পূর্ণ আকারে দেখুন <span aria-hidden="true">↗</span></a></figcaption>
-  </figure>
-}
+const donors = [
+  'বজলুর রহমান', 'মোঃ ইদ্রিছ মিয়া', 'আবুল বাসার ইঞ্জিনিয়ার', 'জাহাঙ্গীর আলম',
+  'আবদুল কুদ্দুছ', 'সফিকুল আলম', 'মাহফুজুর রহমান', 'নুর মোঃ সর্দার',
+  'মোঃ মোস্তফা', 'জিয়াউল হক', 'আবদুল গফরান', 'মোঃ মোস্তফা মিস্ত্রী',
+  'আবদুল হক ফোরম্যান', 'আইয়ুব আলী', 'আক্তারুজ্জামান', 'সুরেন্দ্র কুমার নাথ',
+  'মোঃ ইলিয়াছ', 'হাজী মোঃ আবুল খায়ের', 'মফিজুর রহমান', 'শাহ আলম মিস্ত্রী',
+  'মশিউর রহমান', 'মিজানুর রহমান', 'আবুল কাসেম', 'হাজী মোঃ হানিফ পাটোয়ারী',
+  'নাছিরুল হক', 'শুধাংশু চন্দ্র ভৌমিক', 'নির্মলা বালা দেবী', 'চন্দন চন্দ্র ভৌমিক',
+  'বিপ্লব চন্দ্র ভৌমিক', 'লাইলী বেগম', 'আবদুল খালেক', 'মোস্তফা চৌধুরী',
+  'আবদুল ওয়াদুদ ভূঁঞা', 'কাজী এম. এ. করিম বেলাল', 'নাজমুন নাহার', 'ডাঃ জহির উদ্দিন',
+  'আহছান উল্যাহ মানিক', 'নাজমুল হক নাজিম', 'মোঃ ফয়েজ উল্যাহ', 'জামাল উদ্দিন লিটন',
+  'মাকসুদাহ হক বুবলী', 'মিজানুর রহমান বাদল', 'ইউসুফ নবী', 'জায়দল হক কচি',
+  'মিজানুর রহমান', 'ডাঃ শওকত আল ইমরান ইমরোজ',
+]
+const number = new Intl.NumberFormat('bn-BD', { useGrouping: false })
+
+const souvenirTopics = [
+  'রজতজয়ন্তীর সম্পাদনা পরিষদ', 'বাণী', 'সভাপতির বক্তব্য', 'সম্পাদকীয়',
+  'বিদ্যালয়ের তথ্য', 'ছড়া, কবিতা ও স্মৃতি', 'ইউনিয়নের বীর মুক্তিযোদ্ধাদের তালিকা',
+  'প্রথম ম্যানেজিং কমিটির তথ্য', 'রজতজয়ন্তী পরিচালনা কমিটি ও উপকমিটির তথ্য',
+  'উপদেষ্টাদের তথ্য',
+]
 
 export function SchoolArchive() {
   return <PublicPageFrame title="বিদ্যালয়ের আর্কাইভ" intro="চর ফকিরা উচ্চ বিদ্যালয়, কোম্পানীগঞ্জ, নোয়াখালী" tone="gold">
@@ -42,18 +55,21 @@ export function SchoolArchive() {
             <p>{end === 'ফলকে উল্লেখ নেই' ? start + ' থেকে · শেষ তারিখ উল্লেখ নেই' : start + ' থেকে ' + end}</p>
           </li>)}
         </ul>
-        <ArchiveImage file="headteachers" label="প্রধান শিক্ষকবৃন্দের নাম, ছবি ও কার্যকালের মূল ফলক" />
       </section>
       <div className="school-archive-grid">
         <section id="donors" className="notice school-archive-section">
           <h2>আজীবন দাতা সদস্য</h2>
-          <p>বিদ্যালয়ের ফলকে ৪৬ জন দাতা সদস্যের নাম রয়েছে।</p>
-          <ArchiveImage file="donors" label="আজীবন দাতা সদস্যদের মূল তালিকা" />
+          <p>বিদ্যালয়ের ফলকে থাকা ৪৬ জন দাতা সদস্যের নাম।</p>
+          <ol className="school-donors">
+            {donors.map((name, index) => <li key={index}><span aria-hidden="true">{number.format(index + 1)}</span>{name}</li>)}
+          </ol>
         </section>
         <section id="souvenir" className="notice school-archive-section">
           <h2>রজতজয়ন্তীর স্মরণিকা</h2>
-          <p>স্মরণিকার বিষয়সূচির হাতে লেখা খসড়া।</p>
-          <ArchiveImage file="souvenir-draft" label="রজতজয়ন্তীর স্মরণিকার হাতে লেখা খসড়া" />
+          <p>স্মরণিকার খসড়ায় পাঠযোগ্য বিষয়গুলো।</p>
+          <ul className="school-souvenir">
+            {souvenirTopics.map(topic => <li key={topic}>{topic}</li>)}
+          </ul>
         </section>
       </div>
     </div>
