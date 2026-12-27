@@ -1,6 +1,7 @@
 import { BatchSummary, ContentFeed, PortalContacts } from './PortalContent'
 import { PublicNotice, PublicPageFrame } from './PublicPageFrame'
 import type { PublicPageTone } from './PublicPageFrame'
+import { SchoolArchive } from './SchoolArchive'
 import { SchedulePage } from './SchedulePage'
 import { AboutPage } from './AboutPage'
 import { RegistrationSuccess } from './RegistrationSuccess'
@@ -59,6 +60,7 @@ export function publicPageTitle(path: string) {
     '/my-registration/details': 'রেজিস্ট্রেশনের বিস্তারিত',
     '/admin': 'অ্যাডমিন প্যানেল',
     '/qr-enty': 'QR চেক-ইন',
+    '/school-archive': 'বিদ্যালয়ের আর্কাইভ',
     '/schedule': 'অনুষ্ঠানের সময়সূচি',
     '/about': 'ইভেন্ট সম্পর্কে',
     '/registration/success': 'রেজিস্ট্রেশন কনফার্মেশন',
@@ -67,6 +69,7 @@ export function publicPageTitle(path: string) {
 }
 
 export function PortalPage({ path }: { path: string }) {
+  if (path === '/school-archive') return <SchoolArchive />
   if (path === '/schedule') return <SchedulePage />
   if (path === '/about') return <AboutPage />
   if (path === '/registration/success') return <RegistrationSuccess />

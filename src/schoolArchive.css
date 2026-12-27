@@ -1,0 +1,21 @@
+.school-archive { display: grid; gap: 1rem; max-width: 66rem; margin-inline: auto; }
+.school-archive-facts, .school-archive-grid { display: grid; gap: .8rem; }
+.school-archive-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+.school-archive-facts > div { padding: .75rem 1rem; border-radius: .65rem; background: var(--school-lilac); }
+.school-archive-facts dd { margin: .18rem 0 0; font-weight: 700; color: var(--school-plum); }
+.school-archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.school-archive-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+.school-archive-links a, .school-archive-image figcaption a { display: inline-block; padding: .4rem .7rem; border: 1px solid var(--jubilee-border); border-radius: .5rem; font-weight: 700; color: var(--school-plum); }
+.school-archive-links a:hover, .school-archive-image figcaption a:hover { background: var(--school-lilac); }
+.school-archive-section { min-width: 0; scroll-margin-top: 6rem; }
+.school-archive-section h2 { color: var(--school-plum); }
+.school-teachers { list-style: none; padding: 0; margin: .6rem 0 1rem; }
+.school-teachers li { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .15rem 1rem; padding: .55rem 0; border-bottom: 1px solid var(--jubilee-border); }
+.school-teachers span { display: block; }
+.school-teachers p { margin: 0; }
+.school-archive-image { width: min(100%, 34rem); margin: .9rem auto 0; }
+.school-archive-image img { display: block; width: 100%; height: auto; border: 1px solid var(--jubilee-border); border-radius: .65rem; }
+.school-archive-image figcaption { margin-top: .45rem; text-align: center; }
+@media (max-width: 40rem) {
+  .school-archive-facts, .school-archive-grid { grid-template-columns: minmax(0, 1fr); }
+}

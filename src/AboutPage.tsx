@@ -25,6 +25,7 @@ export function AboutPage() {
         <p>পুরোনো সহপাঠী ও প্রিয় শিক্ষকদের সঙ্গে আবার দেখা হবে। বিদ্যালয়ের স্মৃতি ভাগ করে নিতে প্রাক্তন ও বর্তমান শিক্ষার্থী, শিক্ষক, অতিথি ও শুভানুধ্যায়ীদের নিয়ে এই দুই দিনের আয়োজন।</p>
         <nav className="about-actions" aria-label="আয়োজনে অংশ নিন">
           <a className="about-primary" href="/registration">রেজিস্ট্রেশন করুন</a>
+          <a href="/school-archive">বিদ্যালয়ের আর্কাইভ <span aria-hidden="true">→</span></a>
           <a href="/schedule">সময়সূচি দেখুন <span aria-hidden="true">→</span></a>
         </nav>
       </section>
