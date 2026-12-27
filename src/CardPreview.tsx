@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { create, toDataURL } from 'qrcode'
 import { downloadRegistrationCard, formatCardDownloadTime, renderRegistrationCard } from './registrationCard'
-import { entryPassQr, entryPassTitle } from './entryPass'
+import { entryPassFilename, entryPassQr, entryPassTitle } from './entryPass'
 import type { EntryPass } from './entryPass'
 export type { CardSnapshot } from './entryPass'
 
@@ -47,7 +47,7 @@ export function CardPreview({ snapshot }: { snapshot: EntryPass }) {
     const time = new Date()
     try {
       const jpeg = await renderRegistrationCard(snapshot, card.matrix, time)
-      downloadRegistrationCard(jpeg, snapshot.guestNumber ? snapshot.id + '-guest-' + snapshot.guestNumber : snapshot.id)
+      downloadRegistrationCard(jpeg, entryPassFilename(snapshot))
       setDownloadedAt(time)
     } catch {
       setDownloadFailed(true)

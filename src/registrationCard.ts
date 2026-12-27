@@ -1,4 +1,4 @@
-import { entryPassFields, entryPassTitle } from './entryPass'
+import { entryAvatar, entryPassFields, entryPassTitle, isEntryPortrait } from './entryPass'
 import type { EntryPass } from './entryPass'
 
 type ShirtSize = 'S' | 'M' | 'L' | 'XL' | 'XXL' | 'XXXL'
@@ -84,11 +84,14 @@ export async function renderRegistrationCard(
   downloadedAt?: Date,
 ): Promise<Blob> {
   const sample = 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী রেজিস্ট্রেশন'
+  const portrait = new Image()
+  portrait.src = isEntryPortrait(card.portrait) ? card.portrait : entryAvatar
   const logo = new Image()
   logo.src = '/jubilee-logo.png'
   const [fonts] = await Promise.all([
     Promise.all([document.fonts.load(font(34), sample), document.fonts.load(font(34, 700), sample)]),
     logo.decode(),
+    portrait.decode().catch(async () => { portrait.src = entryAvatar; await portrait.decode() }),
   ])
   if (fonts.some(faces => faces.length === 0)) throw new Error('Bengali card font unavailable')
 
@@ -103,7 +106,7 @@ export async function renderRegistrationCard(
   const rowsHeight = rows.reduce((height, row) => height + row.lines.length * 44 + 22, 0)
   const contact = wrap(ctx, 'প্রবেশের সময় QR কোডটি দেখান।', width - inset * 2)
   canvas.width = width
-  canvas.height = 994 + rowsHeight + contact.length * 44
+  canvas.height = 1200 + rowsHeight + contact.length * 44
   ctx.textBaseline = 'top'
   ctx.fillStyle = '#f8f6f8'
   ctx.fillRect(0, 0, width, canvas.height)
@@ -133,7 +136,19 @@ export async function renderRegistrationCard(
   ctx.font = font(34)
   ctx.fillText(entryPassTitle(card), inset, 192)
 
-  let y = 315
+  const portraitRadius = 82
+  const portraitY = 383
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(width / 2, portraitY, portraitRadius, 0, 2 * Math.PI)
+  ctx.clip()
+  ctx.drawImage(portrait, width / 2 - portraitRadius, portraitY - portraitRadius, portraitRadius * 2, portraitRadius * 2)
+  ctx.restore()
+  ctx.beginPath()
+  ctx.arc(width / 2, portraitY, portraitRadius + 3, 0, 2 * Math.PI)
+  ctx.strokeStyle = '#ad84a6'
+  ctx.stroke()
+  let y = 521
   for (const [index, { label, lines }] of rows.entries()) {
     const rowHeight = lines.length * 44 + 22
     if (index === 0 || index % 2 === 0) {

@@ -13,6 +13,7 @@ interface DeliveryInput {
   registrationRowId: number
   card: RegistrationCard
   jpeg: Blob
+  guestCards?: { filename: string; jpeg: Blob }[]
   siteOrigin: URL
   resendRequestId?: string
 }
@@ -36,7 +37,7 @@ function confirmationHtml(card: RegistrationCard, url: URL, detailsUrl: URL) {
     <p>নিবন্ধন আইডি: <strong>${escape(card.id)}</strong></p>
     <p>নিবন্ধনের ধরন: ${escape(card.category)}${card.batch ? ` · ব্যাচ: ${escape(card.batch)}` : ''}</p>
     ${guestList ? `<h2>অতিথি</h2><ul>${guestList}</ul>` : ''}
-    <p>সংযুক্ত কার্ডে আপনার নিবন্ধনের QR কোড রয়েছে।</p>
+    <p>সংযুক্ত JPEG প্রবেশপত্রগুলোতে আলাদা QR কোড রয়েছে।</p>
     <p><a href="${escape(url.href)}">মূল প্রবেশপত্র ডাউনলোড করুন</a></p>
     ${guestList ? `<p><a href="${escape(detailsUrl.href)}">অতিথিদের আলাদা প্রবেশপত্র দেখুন</a></p>` : ''}
     <p>${escape(card.committeeContact)}</p>
@@ -119,9 +120,15 @@ export async function deliverRegistrationConfirmation(env: DeliveryEnv, input: D
   if (!resendRequestId && previous?.status === 'submitted') return previous.provider_message_id
   const downloadUrl = await createCardDownloadUrl(siteOrigin, card.id, env.CARD_DOWNLOAD_SECRET)
   const detailsUrl = await createCardDownloadUrl(siteOrigin, card.id, env.CARD_DOWNLOAD_SECRET, 'details')
-  if (resendRequestId) await validateJpeg(jpeg)
-  else await storeRegistrationCard(env, registrationRowId, card.id, jpeg)
-  const filename = `${card.id}.jpg`
+  await storeRegistrationCard(env, registrationRowId, card.id, jpeg)
+  const passes = [{ filename: card.id + '.jpg', jpeg }, ...(input.guestCards ?? [])]
+  if (passes.reduce((size, pass) => size + pass.jpeg.size, 0) > 27 * 1024 * 1024) {
+    throw new Error('Entry pass attachments exceed the email size limit')
+  }
+  const attachments = await Promise.all(passes.map(async pass => {
+    await validateJpeg(pass.jpeg)
+    return { filename: pass.filename, content: toBase64(await pass.jpeg.arrayBuffer()) }
+  }))
 
   const writeJson = (path: string, value: unknown, prefer?: string, method = 'POST') =>
     supabase(path, {
@@ -147,7 +154,7 @@ export async function deliverRegistrationConfirmation(env: DeliveryEnv, input: D
       to: [card.email],
       subject: 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী ২০২৭ - রেজিস্ট্রেশন নিশ্চিতকরণ',
       html: confirmationHtml(card, downloadUrl, detailsUrl),
-      attachments: [{ filename, content: toBase64(await jpeg.arrayBuffer()) }],
+      attachments,
     }),
   })
   const provider = response.ok ? await response.json() as { id?: string } : null

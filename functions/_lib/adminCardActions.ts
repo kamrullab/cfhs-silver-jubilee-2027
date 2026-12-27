@@ -1,5 +1,5 @@
-import { deliverRegistrationConfirmation, fetchStoredRegistrationCard, storeRegistrationCard } from './confirmationDelivery'
-import { confirmationCard, confirmationSiteOrigin, renderConfirmationJpeg } from './renderConfirmation'
+import { deliverRegistrationConfirmation, storeRegistrationCard } from './confirmationDelivery'
+import { confirmationCard, confirmationSiteOrigin, renderConfirmationJpeg, renderConfirmationPasses } from './renderConfirmation'
 import type { ConfirmationEnv, Snapshot } from './renderConfirmation'
 
 export class CardActionError extends Error {
@@ -11,7 +11,7 @@ type AdminEnv = ConfirmationEnv & { SUPABASE_URL: string; SUPABASE_SERVICE_ROLE_
 export async function runAdminCardAction(env: AdminEnv, actor: string, id: number, action: 'regenerate' | 'resend', requestId: string) {
   const { SITE_ORIGIN: origin, RESEND_FROM_EMAIL: from, RESEND_API_KEY: resend, CARD_DOWNLOAD_SECRET: secret } = env
   if (action === 'regenerate' && (!origin || !env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_BROWSER_RUN_TOKEN)
-    || action === 'resend' && (!origin || !from || !resend || !secret || secret.length < 32)) {
+    || action === 'resend' && (!origin || !env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_BROWSER_RUN_TOKEN || !from || !resend || !secret || secret.length < 32)) {
     throw new CardActionError('এই কাজের জন্য প্রয়োজনীয় সার্ভার সেটিংস এখনো যোগ করা হয়নি।', 503)
   }
   async function rpc<T>(method: string, args: object) {
@@ -47,12 +47,10 @@ export async function runAdminCardAction(env: AdminEnv, actor: string, id: numbe
     if (action === 'regenerate') {
       await storeRegistrationCard(env, id, snapshot.id, await renderConfirmationJpeg(env, snapshot))
     } else {
-      const stored = await fetchStoredRegistrationCard(env, snapshot.id)
-      if (!stored.ok) throw new CardActionError('সংরক্ষিত কার্ড পাওয়া যায়নি। আগে কার্ড পুনরায় তৈরি করুন।', 409)
       providerId = await deliverRegistrationConfirmation({
         ...env, RESEND_FROM_EMAIL: from!, RESEND_API_KEY: resend!, CARD_DOWNLOAD_SECRET: secret!,
       }, {
-        registrationRowId: id, card: confirmationCard(snapshot), jpeg: await stored.blob(),
+        registrationRowId: id, card: confirmationCard(snapshot), ...await renderConfirmationPasses(env, snapshot),
         siteOrigin: confirmationSiteOrigin(origin!), resendRequestId: requestId,
       }) ?? null
     }

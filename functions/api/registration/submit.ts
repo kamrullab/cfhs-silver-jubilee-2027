@@ -1,3 +1,4 @@
+import { isEntryPortrait } from '../../../src/entryPass'
 import { publicCardSnapshot } from '../../_lib/renderConfirmation'
 import { processConfirmationJob } from '../../_lib/confirmationJobs'
 import type { ConfirmationEnv, Snapshot } from '../../_lib/renderConfirmation'
@@ -9,7 +10,7 @@ interface Env extends ConfirmationEnv {
 }
 
 const maxImage = 5 * 1024 * 1024
-const maxBody = maxImage + 64 * 1024
+const maxBody = maxImage + 192 * 1024
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 class SubmissionError extends Error {
@@ -126,6 +127,8 @@ export async function onRequestPost({ request, env, waitUntil }: {
     const submissionKey = field(form, 'idempotency_key', 36).toLowerCase()
     if (!uuid.test(submissionKey)) throw new SubmissionError('রেজিস্ট্রেশন ফর্মটি আবার খুলুন।')
     const data = readPayload(form)
+    const portrait = form.get('portrait')
+    if (portrait !== null && !isEntryPortrait(portrait)) throw new SubmissionError('পরিচয়পত্রের ছবিটি আবার বেছে নিন।')
     const screenshot = form.get('screenshot')
     if (typeof screenshot === 'string') throw new SubmissionError('পেমেন্টের ছবি আবার যুক্ত করুন।')
     const file = screenshot?.size ? screenshot : null
@@ -152,7 +155,7 @@ export async function onRequestPost({ request, env, waitUntil }: {
       method: 'POST',
       headers: { ...headers, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        p_key: submissionKey, p_person: data.person, p_guests: data.guests,
+        p_key: submissionKey, p_person: { ...data.person, portrait_jpeg: portrait }, p_guests: data.guests,
         p_contributions: data.contributions, p_payment: { ...data.payment, screenshot_path: screenshotPath },
       }),
     })

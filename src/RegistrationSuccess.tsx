@@ -1,3 +1,4 @@
+import { guestEntryPass } from './entryPass'
 import { useState } from 'react'
 import { CardPreview } from './CardPreview'
 import type { CardSnapshot } from './CardPreview'
@@ -8,16 +9,13 @@ export function RegistrationSuccess({ id, card, mobile }: {
 }) {
   const [choice, setChoice] = useState(0)
   const guest = card?.guests[choice - 1]
-  const pass = card && (guest ? {
-    id: card.id, fullName: guest.name, verificationReference: guest.verificationReference,
-    category: 'অতিথি', guestNumber: choice,
-  } : card)
+  const pass = card && (guest ? guestEntryPass(card, choice - 1) : card)
   return <main id="main" className="success-page">
     <header className="success-hero">
       <div className="shell">
         <img src="/jubilee-logo.png" alt="" width={400} height={400} />
         <h1>{mobile ? 'রেজিস্ট্রেশনের বিস্তারিত' : id ? 'রেজিস্ট্রেশন সম্পন্ন হয়েছে' : 'রেজিস্ট্রেশন কনফার্মেশন'}</h1>
-        <p>{id ? 'আপনার রেজিস্ট্রেশন আইডি সংরক্ষণ করুন।' : 'রজতজয়ন্তী ২০২৭'}</p>
+        <p>{id ? 'অভিনন্দন! রজতজয়ন্তীতে আপনাকে স্বাগতম। প্রবেশপত্রটি সংরক্ষণ করুন।' : 'রজতজয়ন্তী ২০২৭'}</p>
       </div>
     </header>
     <div className="shell success-body">

@@ -1,3 +1,4 @@
+import { registrationPortrait } from './registrationPortrait'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { RegistrationSuccess } from './RegistrationSuccess'
@@ -116,6 +117,9 @@ export function Registration() {
   const hasPaymentMethod = Boolean(methodCode)
   const [sender, setSender] = useState('')
   const [transaction, setTransaction] = useState('')
+  const [portrait, setPortrait] = useState<string>()
+  const [portraitError, setPortraitError] = useState(false)
+  const [portraitBusy, setPortraitBusy] = useState(false)
   const [screenshot, setScreenshot] = useState<File>()
   const [token, setToken] = useState('')
   const [challenge, setChallenge] = useState(0)
@@ -296,6 +300,7 @@ export function Registration() {
     const form = new FormData()
     form.set('idempotency_key', submissionKey)
     form.set('turnstile_token', token)
+    if (portrait) form.set('portrait', portrait)
     if (screenshot) form.set('screenshot', screenshot)
     const phone = asciiDigits(person.mobile_e164.trim())
     form.set('registration', JSON.stringify({
@@ -385,6 +390,25 @@ export function Registration() {
             <p>{stepHints[step]}</p>
           </div>
           {step === 0 && <div className="form-grid">
+            <div className="registration-portrait">
+              {portrait ? <img src={portrait} alt="পরিচয়পত্রের ছবির প্রিভিউ" /> : <span className="registration-avatar" aria-hidden="true" />}
+              <Field label="পরিচয়পত্রের ছবি (ঐচ্ছিক)">
+                <input type="file" accept="image/jpeg,image/png,image/webp" disabled={portraitBusy}
+                  onChange={async event => {
+                    const file = event.currentTarget.files?.[0]
+                    event.currentTarget.value = ''
+                    if (!file) return
+                    setPortraitBusy(true); setPortraitError(false)
+                    try { setPortrait(await registrationPortrait(file)) }
+                    catch { setPortraitError(true) }
+                    finally { setPortraitBusy(false) }
+                  }} />
+                <small>{portraitBusy ? 'ছবি প্রস্তুত হচ্ছে…' : 'ছবি না দিলে অ্যাভাটার থাকবে।'}</small>
+              </Field>
+              {portrait && <button type="button" className="form-link" disabled={portraitBusy} onClick={() => setPortrait(undefined)}>ছবি সরান</button>}
+              {portraitError && <small className="form-error" role="alert">৫ এমবির মধ্যে JPG, PNG বা WebP ছবি বেছে নিন।</small>}
+            </div>
+
             <Field label="সম্পূর্ণ নাম" required><input id="registration-name" name="name" autoComplete="name" maxLength={160} placeholder="Full name" required value={person.full_name} onChange={e => update('full_name', e.target.value)} /></Field>
             <Field label="মোবাইল নম্বর" required><input id="registration-tel" name="tel" type="tel" autoComplete="tel" placeholder="01XXXXXXXXX" dir="ltr" required value={person.mobile_e164} onChange={e => update('mobile_e164', asciiDigits(e.target.value))} /></Field>
             <Field label="ইমেইল" required><input id="registration-email" name="email" type="email" autoComplete="email" placeholder="name@example.com" maxLength={254} required value={person.email} onChange={e => update('email', e.target.value)} /></Field>

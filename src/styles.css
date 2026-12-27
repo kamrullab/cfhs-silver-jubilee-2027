@@ -195,3 +195,26 @@ button:disabled { opacity: .6; }
   .notice { padding: 1rem; }
   .content-card { padding: 0; }
 }
+
+.registration-portrait {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .7rem;
+  padding: .85rem;
+  border: 1px solid var(--jubilee-border);
+  border-radius: .75rem;
+}
+.registration-portrait .form-field { flex: 1 1 14rem; min-width: 0; }
+.registration-portrait :is(img, .registration-avatar) {
+  flex: 0 0 4.25rem;
+  width: 4.25rem;
+  height: 4.25rem;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.registration-avatar {
+  background: radial-gradient(circle at 50% 35%, #784e75 0 14%, transparent 15%),
+    radial-gradient(ellipse 42% 31% at 50% 77%, #784e75 0 70%, transparent 71%), #efe4ef;
+}
