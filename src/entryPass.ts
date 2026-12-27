@@ -13,7 +13,7 @@ export type CardSnapshot = EntryPass & {
 }
 
 export function entryPassTitle(pass: EntryPass) {
-  return pass.guestNumber ? 'অতিথি প্রবেশপত্র' : 'মূল প্রবেশপত্র'
+  return pass.guestNumber ? 'প্রিয় অতিথি, আপনাকে স্বাগতম!' : 'এই মিলনমেলায় আপনাকে স্বাগতম!'
 }
 
 export function entryPassCategory(pass: EntryPass) {
