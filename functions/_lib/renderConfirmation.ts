@@ -52,13 +52,14 @@ function cardHtml(card: EntryPass, url: URL) {
       object-fit:cover;border:8px solid #fff;border-radius:50%}
     h2{font-size:58px;overflow-wrap:anywhere}
     .category{color:${colors.accent};margin-top:8px}
-    .code{display:inline-block;margin:24px 0 40px;background:${colors.soft};border-radius:99px;padding:15px 43px;font-weight:700;font-size:36px}
+    .code{margin:23px auto 41px;font-size:38px;font-weight:700}
+    .code span{display:block;font-size:25px;font-weight:400;color:${colors.accent}};border-radius:99px;padding:15px 43px;font-weight:700;font-size:36px}
     .qr{width:550px;margin:0 auto 18px;padding:20px 23px;background:#fff;border:3px solid ${colors.soft};border-radius:30px}
     svg{display:block}.hint{font-weight:700}
     </style><main><header><p>চর ফকিরা উচ্চ বিদ্যালয়</p><h1>রজতজয়ন্তী ২০২৭</h1>
     <p>${entryPassTitle(card)}</p><img src="${escape(logoUrl.href)}" width="400" height="400" alt=""></header>
     <section><img class="portrait" src="${escape(portrait)}" alt=""><h2>${escape(card.fullName)}</h2>
-    <p class="category">${escape(entryPassCategory(card))}</p><p class="code">${escape(card.id)}</p>
+    <p class="category">${escape(entryPassCategory(card))}</p><p class="code"><span>রেজিস্ট্রেশন আইডি</span>${escape(card.id)}</p>
     <div class="qr">${qrGraphic(url)}</div><p class="hint">প্রবেশের সময় QR কোডটি দেখান</p></section></main>`
 
 }

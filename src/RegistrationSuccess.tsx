@@ -23,12 +23,12 @@ export function RegistrationSuccess({ id, card, mobile }: {
         {id ? <>
           <dl className="success-details">
             <div className="success-id"><dt>রেজিস্ট্রেশন আইডি</dt><dd><bdi dir="ltr">{id}</bdi></dd></div>
-          </dl>
-          {mobile && card && <dl className="success-details private-registration-details">
+          {mobile && card && <>
             <div><dt>পূর্ণ নাম</dt><dd>{card.fullName}</dd></div>
             <div><dt>মোবাইল নম্বর</dt><dd><bdi dir="ltr">{mobile}</bdi></dd></div>
             <div><dt>রেজিস্ট্রেশনের ধরন</dt><dd>{card.category}{card.batch && ` · ব্যাচ ${card.batch}`}</dd></div>
-          </dl>}
+            </>}
+          </dl>
           <section className="success-card" aria-labelledby="success-card-heading">
             <h2 id="success-card-heading">প্রবেশপত্র</h2>
             {card && card.guests.length > 0 && <label className="form-field entry-pass-switch">প্রবেশপত্র বেছে নিন

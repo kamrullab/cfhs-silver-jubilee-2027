@@ -157,15 +157,12 @@ export async function renderRegistrationCard(
   ctx.font = font(33)
   categories.forEach((line, index) => ctx.fillText(line, center, categoryY + index * 44))
 
-  ctx.font = font(36, 700)
-  const codeWidth = ctx.measureText(card.id).width + 86
-  ctx.fillStyle = colors.soft
-  ctx.beginPath()
-  ctx.roundRect(center - codeWidth / 2, codeY, codeWidth, 74, 37)
-  ctx.fill()
+  ctx.fillStyle = colors.accent
+  ctx.font = font(25)
+  ctx.fillText('রেজিস্ট্রেশন আইডি', center, codeY)
   ctx.fillStyle = colors.dark
-  ctx.fillText(card.id, center, codeY + 15)
-
+  ctx.font = font(38, 700)
+  ctx.fillText(card.id, center, codeY + 33)
   ctx.fillStyle = '#fff'
   ctx.strokeStyle = colors.soft
   ctx.lineWidth = 4

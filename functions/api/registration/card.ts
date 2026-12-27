@@ -32,7 +32,7 @@ export async function onRequestGet({ request, env }: Context) {
     const id = await verifyCardDownloadUrl(new URL(request.url), secret)
     if (!id) return error('কার্ড ডাউনলোডের লিংকটি সঠিক নয় অথবা এর মেয়াদ শেষ হয়েছে।', 403)
 
-    const file = await fetch(new URL(`/storage/v1/object/authenticated/registration-cards/entry-passes-v2/${id}.jpg`, base), {
+    const file = await fetch(new URL(`/storage/v1/object/authenticated/registration-cards/entry-passes-v3/${id}.jpg`, base), {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
     })
     if ([400, 404].includes(file.status)) {
