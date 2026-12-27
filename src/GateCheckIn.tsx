@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { attendanceReference, Camera } from './AdminAttendance'
+import { Camera } from './AdminAttendance'
+import { attendanceCode, attendanceReference } from './attendanceInput'
 import type { AdminSession } from './AdminPayments'
-import { asciiDigits } from './formInput'
 import './gateCheckIn.css'
 
 type Result = {
@@ -13,7 +13,7 @@ const date = new Intl.DateTimeFormat('bn-BD', {
   dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Dhaka',
 })
 
-export function GateCheckIn({ session }: { session: AdminSession }) {
+export function GateCheckIn({ session, onCheckIn }: { session: AdminSession; onCheckIn?: () => void }) {
   const [camera, setCamera] = useState(false)
   const [input, setInput] = useState('')
   const [result, setResult] = useState<Result>()
@@ -39,11 +39,10 @@ export function GateCheckIn({ session }: { session: AdminSession }) {
     setCamera(false)
     setResult(undefined)
     setError('')
-    const serial = asciiDigits(value.trim()).toUpperCase()
-    const code = /^\d{1,16}$/.test(serial) ? `CFHS-SJ27-${serial.padStart(6, '0')}` : serial
+    const code = attendanceCode(value)
     const reference = attendanceReference(value)
-    if (!reference && !/^CFHS-SJ27-\d{6,16}$/.test(code)) {
-      setError('কার্ডের QR বা রেজিস্ট্রেশন কোড দিন।')
+    if (!reference && !code) {
+      setError('কার্ডের QR স্ক্যান করুন অথবা আইডির শেষের নম্বর লিখুন।')
       return
     }
     locked.current = true
@@ -60,6 +59,7 @@ export function GateCheckIn({ session }: { session: AdminSession }) {
         return
       }
       setResult(data)
+      if (data.created) onCheckIn?.()
       setInput('')
     } catch {
       setError('চেক-ইনের ফল পাওয়া যায়নি। একই কোড দিয়ে আবার চেষ্টা করুন।')
@@ -78,11 +78,12 @@ export function GateCheckIn({ session }: { session: AdminSession }) {
     {emailConfigured === false && <p role="status">চেক-ইন করা যাবে। ইমেইল পাঠানোর সেটিংস এখনো যোগ করা হয়নি।</p>}
     <div className="gate-entry">
       <form onSubmit={submit}>
-        <label className="form-field">সিরিয়াল বা রেজিস্ট্রেশন কোড
+        <label className="form-field">রেজিস্ট্রেশন আইডির শেষের নম্বর
           <input value={input} onChange={event => setInput(event.target.value)} required autoComplete="off"
-            maxLength={2048} dir="ltr" placeholder="CFHS-SJ27-000001" disabled={busy} />
+            maxLength={2048} inputMode="numeric" enterKeyHint="go" dir="ltr" placeholder="e.g. 452" disabled={busy} />
         </label>
         <button className="button" disabled={busy}>{busy ? 'চেক-ইন হচ্ছে…' : 'চেক-ইন করুন'}</button>
+        <small>যেমন আইডির শেষে ০০০৪৫২ থাকলে ৪৫২ লিখুন।</small>
       </form>
       <button type="button" className="gate-camera-button" disabled={busy} onClick={() => {
         setError(''); setResult(undefined); setCamera(value => !value)

@@ -1,3 +1,4 @@
+import { attendanceReference } from './attendanceInput'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { AdminSession } from './AdminPayments'
@@ -11,24 +12,11 @@ type Summary = {
   participants: number; guests: number
   recent: { id: number; registrationCode: string; name: string; checkedInAt: string; isGuest: boolean }[]
 }
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const payments: Record<string, string> = { submitted: 'তথ্য জমা হয়েছে', unverified: 'যাচাই বাকি', verified: 'অনুমোদিত', rejected: 'প্রত্যাখ্যাত' }
 const number = new Intl.NumberFormat('bn-BD')
 const date = new Intl.DateTimeFormat('bn-BD', {
   dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Dhaka',
 })
-
-export function attendanceReference(value: string) {
-  const input = value.trim()
-  if (uuid.test(input)) return input
-  if (input.length > 2048) return null
-  try {
-    const url = new URL(input)
-    const reference = url.searchParams.get('ref')
-    return ['http:', 'https:'].includes(url.protocol) && /^\/verify\/?$/.test(url.pathname)
-      && reference && uuid.test(reference) ? reference : null
-  } catch { return null }
-}
 
 export function Camera({ onScan, onError }: { onScan: (value: string) => void; onError: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
@@ -62,7 +50,7 @@ export function Camera({ onScan, onError }: { onScan: (value: string) => void; o
   return <video className="attendance-camera" ref={video} aria-label="রেজিস্ট্রেশন কিউআর স্ক্যানের ক্যামেরা" muted playsInline />
 }
 
-export function AdminAttendance({ session }: { session: AdminSession }) {
+export function AdminAttendance({ session, gateVersion }: { session: AdminSession; gateVersion?: number }) {
   const [summary, setSummary] = useState<Summary>()
   const [summaryError, setSummaryError] = useState(false)
   const [refresh, setRefresh] = useState(0)
@@ -97,7 +85,7 @@ export function AdminAttendance({ session }: { session: AdminSession }) {
     const timer = window.setInterval(() => void update(), 15_000)
     document.addEventListener('visibilitychange', update)
     return () => { controller.abort(); window.clearInterval(timer); document.removeEventListener('visibilitychange', update) }
-  }, [auth, refresh])
+  }, [auth, refresh, gateVersion])
 
   async function lookup(value: string) {
     if (locked.current) return

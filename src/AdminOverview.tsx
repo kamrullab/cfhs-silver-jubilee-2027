@@ -54,6 +54,7 @@ export function AdminOverview({ gate = false }: { gate?: boolean }) {
     setRoute(target)
   }
   const { session, setSession, error, signingOut, logout, retrySession } = useAdminSession()
+  const [gateVersion, setGateVersion] = useState(0)
   const [initialBatch, setInitialBatch] = useState<number>()
 
   if (session === undefined) return <main id="main" className="workspace-signin">
@@ -106,7 +107,7 @@ export function AdminOverview({ gate = false }: { gate?: boolean }) {
     case 'batches': content = <AdminBatches session={session} openBatch={openBatch} />; break
     case 'event': content = <AdminEventSettings key={eventSection} session={session} initialSection={eventSection} />; break
     case 'portal': content = <AdminPortal key={portalSection} session={session} initialSection={portalSection} />; break
-    case 'attendance': content = <AdminAttendance session={session} />; break
+    case 'attendance': content = <div className="admin-report"><GateCheckIn session={session} onCheckIn={() => setGateVersion(value => value + 1)} /><AdminAttendance session={session} gateVersion={gateVersion} /></div>; break
     default: content = <AdminReports session={session} openBatch={openBatch} />
   }
 

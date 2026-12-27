@@ -1,3 +1,4 @@
+import { attendanceCode } from '../../../src/attendanceInput'
 import { adminPortal } from '../../_lib/adminPortal'
 import { CardActionError, runAdminCardAction } from '../../_lib/adminCardActions'
 import { fetchStoredRegistrationCard } from '../../_lib/confirmationDelivery'
@@ -123,13 +124,12 @@ export async function onRequest({ request, env }: Context) {
       if (!write) return json({ emailConfigured: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL) })
       const data = await body()
       const reference = data?.reference
-      const code = data?.code
+      const code = attendanceCode(data?.code ?? data?.serial)
       const validReference = typeof reference === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)
-      const validCode = typeof code === 'string' && /^CFHS-SJ27-\d{6,16}$/.test(code)
-      if (!validReference && !validCode) return json({ message: 'সঠিক রেজিস্ট্রেশন কোড বা QR দিন।' }, 400)
+      if (!validReference && !code) return json({ message: 'সঠিক রেজিস্ট্রেশন কোড বা QR দিন।' }, 400)
       const response = await fetch(endpoint('/rest/v1/rpc/event_gate_check_in'), {
         method: 'POST', headers: serverHeaders,
-        body: JSON.stringify({ p_actor: user.id, p_code: validCode ? code : null, p_reference: validReference ? reference : null }),
+        body: JSON.stringify({ p_actor: user.id, p_code: code, p_reference: validReference ? reference : null }),
       })
       if (!response.ok) {
         const { message } = await response.json() as { message?: string }
