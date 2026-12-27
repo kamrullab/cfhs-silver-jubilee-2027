@@ -11,3 +11,37 @@
 .gate-panel .attendance-camera { width: min(100%, 28rem); max-height: 45dvh; margin-inline: auto; object-fit: contain; }
 .gate-result { padding: .85rem; background: #eff7f0; border: 1px solid #cce0d0; border-radius: .65rem; color: var(--jubilee-forest); text-align: center; overflow-wrap: anywhere; }
 .gate-result h2 { font-size: clamp(1.2rem, 4vw, 1.65rem); }
+
+.workspace-admin.gate-workspace { display: block; }
+.gate-workspace .gate-shell {
+  width: min(100% - 2rem, 42rem);
+  margin-inline: auto;
+  padding-block: clamp(1rem, 5vw, 3.5rem);
+}
+.gate-heading > div { min-width: 0; }
+.gate-workspace .workspace-brand small { color: #6e566b; }
+.gate-heading > button {
+  flex: none;
+  padding: .48rem .75rem;
+  border: 1px solid var(--jubilee-border);
+  border-radius: .55rem;
+  background: white;
+}
+.gate-workspace .gate-panel {
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border-radius: 1rem;
+  box-shadow: 0 14px 35px #3916380d;
+}
+.gate-entry form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: .65rem;
+}
+.gate-entry input { width: 100%; min-width: 0; }
+.gate-entry small { grid-column: 1 / -1; color: #625561; }
+.gate-entry button { min-height: 2.75rem; }
+.gate-email-note { margin: 0; font-size: .9rem; color: #625561; }
+@media (max-width: 28rem) {
+  .gate-entry form { grid-template-columns: minmax(0, 1fr); }
+  .gate-entry form small { grid-row: 2; }
+}

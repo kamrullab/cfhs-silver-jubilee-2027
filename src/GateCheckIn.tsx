@@ -75,7 +75,6 @@ export function GateCheckIn({ session, onCheckIn }: { session: AdminSession; onC
   }
 
   return <section className="notice gate-panel" aria-label="উপস্থিতি নথিভুক্ত করুন">
-    {emailConfigured === false && <p role="status">চেক-ইন করা যাবে। ইমেইল পাঠানোর সেটিংস এখনো যোগ করা হয়নি।</p>}
     <div className="gate-entry">
       <form onSubmit={submit}>
         <label className="form-field">রেজিস্ট্রেশন আইডির শেষের নম্বর
@@ -93,6 +92,7 @@ export function GateCheckIn({ session, onCheckIn }: { session: AdminSession; onC
       setCamera(false)
       setError('ক্যামেরা চালু করা যায়নি। অনুমতি দিন অথবা কোড লিখুন।')
     }} />}
+    {emailConfigured === false && <p className="gate-email-note" role="status">চেক-ইন করা যাবে। ইমেইল পাঠানোর সেটিংস এখনো যোগ করা হয়নি।</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
     {result && <div className="gate-result" role="status">
       <h2>{result.created ? `স্বাগতম, ${result.name}!` : 'আগেই চেক-ইন হয়েছে'}</h2>
