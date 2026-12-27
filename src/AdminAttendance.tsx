@@ -20,6 +20,7 @@ const date = new Intl.DateTimeFormat('bn-BD', {
 
 export function Camera({ onScan, onError }: { onScan: (value: string) => void; onError: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
+  const [ready, setReady] = useState(false)
   const callbacks = useRef({ onScan, onError })
   callbacks.current = { onScan, onError }
   useEffect(() => {
@@ -47,7 +48,16 @@ export function Camera({ onScan, onError }: { onScan: (value: string) => void; o
       if (stream instanceof MediaStream) stream.getTracks().forEach(track => track.stop())
     }
   }, [])
-  return <video className="attendance-camera" ref={video} aria-label="রেজিস্ট্রেশন কিউআর স্ক্যানের ক্যামেরা" muted playsInline />
+  return <figure className="attendance-scanner">
+    <div className="attendance-scanner-preview">
+      <video className="attendance-camera" ref={video} onPlaying={() => setReady(true)}
+        aria-label="রেজিস্ট্রেশন কিউআর স্ক্যানের ক্যামেরা" muted playsInline />
+      <div className="attendance-scan-frame" aria-hidden="true">
+        <span /><span /><span /><span />
+      </div>
+    </div>
+    <figcaption role="status">{ready ? 'কার্ডের QR কোডটি ফ্রেমের ভেতরে ধরুন।' : 'ক্যামেরা চালু হচ্ছে…'}</figcaption>
+  </figure>
 }
 
 export function AdminAttendance({ session, gateVersion }: { session: AdminSession; gateVersion?: number }) {
