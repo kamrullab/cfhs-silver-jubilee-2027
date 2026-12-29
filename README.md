@@ -61,3 +61,15 @@ CSV ও Excel-এ প্রয়োগ করা ফিল্টারের স�
 
 প্রথম ধাপে বাংলা হোমপেজ ও প্রতিক্রিয়াশীল নেভিগেশন যোগ করা হয়েছে। পরবর্তী ধাপগুলোর জন্য [বাস্তবায়ন পরিকল্পনা](docs/ARCHITECTURE.md) দেখুন।
 
+
+### Supabase Auth SMTP ও রজতজয়ন্তীর ইমেইল
+
+Resend-এ প্রেরকের ডোমেইন যাচাই করে রেপোর মূল ফোল্ডার থেকে চালান।
+
+```powershell
+./scripts/setup-supabase-smtp.ps1 -SenderEmail no-reply@example.com
+```
+
+নিজের যাচাইকৃত প্রেরকের ঠিকানা দিন। স্ক্রিপ্ট লিঙ্ক করা রজতজয়ন্তী প্রকল্পের Auth SMTP সেটিংস আপডেট করে। Supabase management token ও Resend API key চাওয়া হলে সেগুলো টার্মিনালে আড়াল করা ইনপুটে দিন।
+
+রেজিস্ট্রেশন কনফার্মেশন এবং QR চেক-ইন ইমেইলের টেমপ্লেট সফটওয়্যারেই আছে। এই ইমেইল চালু করতে Cloudflare Pages Production-এ আলাদাভাবে `RESEND_API_KEY` ও `RESEND_FROM_EMAIL` যোগ করে redeploy করুন। আইডি কার্ড সংযুক্তির জন্য Browser Run, `SITE_ORIGIN` ও `CARD_DOWNLOAD_SECRET` সেটিংসও প্রয়োজন।

@@ -1,3 +1,4 @@
+import { jubileeEmail } from './jubileeEmail'
 import type { RegistrationCard } from '../../src/registrationCard'
 import { createCardDownloadUrl } from './cardDownloadToken'
 
@@ -19,30 +20,6 @@ interface DeliveryInput {
 }
 
 export type CardStorageEnv = Pick<DeliveryEnv, 'SUPABASE_URL' | 'SUPABASE_SERVICE_ROLE_KEY'>
-
-function escape(value: string) {
-  const replacements: Record<string, string> = {
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  }
-  return value.replace(/[&<>"']/g, character => replacements[character])
-}
-
-function confirmationHtml(card: RegistrationCard, url: URL, detailsUrl: URL) {
-  const guestList = card.guests.map(guest =>
-    `<li>${escape(guest.name)}</li>`,
-  ).join('')
-  return `<div lang="bn" style="font-family:sans-serif;color:#16382c">
-    <h1>রজতজয়ন্তী ২০২৭ · নিবন্ধন নিশ্চিতকরণ</h1>
-    <p>প্রিয় ${escape(card.fullName)}, চর ফকিরা উচ্চ বিদ্যালয়ের রজতজয়ন্তীতে নিবন্ধনের জন্য ধন্যবাদ।</p>
-    <p>নিবন্ধন আইডি: <strong>${escape(card.id)}</strong></p>
-    <p>নিবন্ধনের ধরন: ${escape(card.category)}${card.batch ? ` · ব্যাচ: ${escape(card.batch)}` : ''}</p>
-    ${guestList ? `<h2>অতিথি</h2><ul>${guestList}</ul>` : ''}
-    <p>সংযুক্ত JPEG প্রবেশপত্রগুলোতে আলাদা QR কোড রয়েছে।</p>
-    <p><a href="${escape(url.href)}">মূল প্রবেশপত্র ডাউনলোড করুন</a></p>
-    ${guestList ? `<p><a href="${escape(detailsUrl.href)}">অতিথিদের আলাদা প্রবেশপত্র দেখুন</a></p>` : ''}
-    <p>${escape(card.committeeContact)}</p>
-  </div>`
-}
 
 function toBase64(buffer: ArrayBuffer) {
   const bytes = new Uint8Array(buffer)
@@ -158,8 +135,7 @@ export async function deliverRegistrationConfirmation(env: DeliveryEnv, input: D
     body: JSON.stringify({
       from: env.RESEND_FROM_EMAIL,
       to: [card.email],
-      subject: 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী ২০২৭ - রেজিস্ট্রেশন নিশ্চিতকরণ',
-      html: confirmationHtml(card, downloadUrl, detailsUrl),
+      ...confirmationMessage(card, downloadUrl, detailsUrl),
       attachments,
     }),
   })
@@ -174,4 +150,19 @@ export async function deliverRegistrationConfirmation(env: DeliveryEnv, input: D
   }, undefined, 'PATCH')
   if (!log.ok || !sent) throw new Error('Confirmation email submission failed')
   return provider?.id
+}
+function confirmationMessage(card: RegistrationCard, downloadUrl: URL, detailsUrl: URL) {
+  return jubileeEmail({
+    subject: 'রজতজয়ন্তী ২০২৭ · রেজিস্ট্রেশন নিশ্চিতকরণ',
+    heading: 'অভিনন্দন! আপনার রেজিস্ট্রেশন সম্পন্ন',
+    intro: 'প্রিয় ' + card.fullName + ', রজতজয়ন্তীতে আপনাকে স্বাগতম।',
+    details: [
+      ['রেজিস্ট্রেশন আইডি', card.id],
+      ['রেজিস্ট্রেশনের ধরন', card.category + (card.batch ? ' · ব্যাচ ' + card.batch : '')],
+      ...card.guests.map((guest, index): [string, string] => ['অতিথি ' + (index + 1).toLocaleString('bn-BD'), guest.name]),
+    ],
+    note: 'সংযুক্ত আইডি কার্ডগুলো সংরক্ষণ করুন। প্রবেশের সময় প্রত্যেকে নিজের কার্ডের QR কোড দেখাবেন।',
+    links: [{ label: 'আইডি কার্ড ডাউনলোড করুন', url: downloadUrl },
+      ...(card.guests.length ? [{ label: 'অতিথির কার্ডগুলো দেখুন', url: detailsUrl }] : [])],
+  })
 }

@@ -1,3 +1,4 @@
+import { jubileeEmail } from './jubileeEmail'
 export type GateResult = {
   attendanceId: number
   registrationCode: string
@@ -32,16 +33,7 @@ export async function sendAttendanceEmail(
       body: JSON.stringify({
         from: env.RESEND_FROM_EMAIL,
         to: [entry.email],
-        subject: 'রজতজয়ন্তী ২০২৭ · আপনার চেক-ইন নিশ্চিত হয়েছে',
-        text: [
-          `স্বাগতম, ${entry.name}!`,
-          entry.isGuest ? 'আপনার নিবন্ধিত অতিথির উপস্থিতি নথিভুক্ত হয়েছে।'
-            : 'চর ফকিরা উচ্চ বিদ্যালয় রজতজয়ন্তী ২০২৭-এ আপনার উপস্থিতি নথিভুক্ত হয়েছে।',
-          `রেজিস্ট্রেশন কোড: ${entry.registrationCode}`,
-          `চেক-ইনের তারিখ ও সময়: ${date.format(new Date(entry.checkedInAt))} (বাংলাদেশ সময়)`,
-          'ভেন্যু: চর ফকিরা উচ্চ বিদ্যালয় মাঠ',
-          'রজতজয়ন্তী উদযাপন কমিটি',
-        ].join('\n'),
+        ...attendanceMessage(entry),
       }),
     })
     if (!response.ok || !(await response.json() as { id?: string }).id) return 'failed'
@@ -50,4 +42,18 @@ export async function sendAttendanceEmail(
   } catch {
     return 'failed'
   }
+}
+function attendanceMessage(entry: GateResult) {
+  const heading = entry.isGuest ? 'অতিথির চেক-ইন সম্পন্ন' : 'আপনার চেক-ইন সম্পন্ন'
+  return jubileeEmail({
+    subject: 'রজতজয়ন্তী ২০২৭ · ' + heading,
+    heading,
+    intro: entry.isGuest ? 'আপনার নিবন্ধিত অতিথির উপস্থিতি নথিভুক্ত হয়েছে।' : 'স্বাগতম, ' + entry.name + '! আপনার উপস্থিতি নথিভুক্ত হয়েছে।',
+    details: [
+      [entry.isGuest ? 'অতিথির নাম' : 'অংশগ্রহণকারীর নাম', entry.name],
+      ['রেজিস্ট্রেশন আইডি', entry.registrationCode],
+      ['চেক-ইনের সময় (বাংলাদেশ)', date.format(new Date(entry.checkedInAt))],
+      ['অনুষ্ঠানের স্থান', 'চর ফকিরা উচ্চ বিদ্যালয় মাঠ'],
+    ],
+  })
 }
