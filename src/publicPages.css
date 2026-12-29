@@ -429,8 +429,7 @@
   line-height: 1.4;
 }
 .registration-deadline-caption time { font-weight: 700; }
-.jubilee-welcome :is(.registration-deadline-alert, .registration-opening-clock),
-.registration-main > :is(.registration-deadline-alert, .registration-opening-clock) { margin-bottom: .75rem; }
+.jubilee-welcome :is(.registration-deadline-alert, .registration-opening-clock) { margin-bottom: .75rem; }
 .event-live-tag.registration-live-tag {
   display: inline-flex;
   align-items: center;
@@ -445,15 +444,3 @@
   background: currentColor;
   content: '';
 }
-
-.registration-main > :is(.registration-deadline-alert, .registration-opening-clock) {
-  max-width: 26rem;
-  margin-inline: auto;
-  padding: .42rem .55rem;
-  border-radius: .6rem;
-}
-.registration-main > :is(.registration-deadline-alert, .registration-opening-clock) .event-clock > strong { font-size: .87rem; }
-.registration-main > :is(.registration-deadline-alert, .registration-opening-clock) .clock-grid { margin-top: .35rem; gap: .25rem; }
-.registration-main > :is(.registration-deadline-alert, .registration-opening-clock) .clock-grid div { padding: .2rem .1rem; font-size: .7rem; }
-.registration-main > :is(.registration-deadline-alert, .registration-opening-clock) .clock-grid b { font-size: 1.1rem; }
-.registration-main > .registration-deadline-alert .registration-deadline-caption { margin-top: .33rem; padding-top: .25rem; font-size: .75rem; }

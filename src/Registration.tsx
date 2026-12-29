@@ -6,7 +6,7 @@ import type { CardSnapshot } from './CardPreview'
 import { PublicPageFrame } from './PublicPageFrame'
 import { publicPreview } from './publicPreview'
 import { formatRegistrationDeadline } from './registrationDeadline'
-import { RegistrationCountdown, useHomeContent } from './PortalContent'
+import { useHomeContent } from './PortalContent'
 import { JubileeFees, registrationCategories as categories } from './JubileeDetails'
 import { asciiDigits } from './formInput'
 import { PaymentMethods } from './PaymentMethods'
@@ -341,7 +341,7 @@ export function Registration() {
     : ended ? 'রেজিস্ট্রেশনের সময় শেষ' : 'অনলাইন রেজিস্ট্রেশন বন্ধ'
   const hasForm = !closed && Boolean(options?.pricing.length && options?.paymentMethods.length)
   return <PublicPageFrame registration title="রজতজয়ন্তী রেজিস্ট্রেশন"
-    intro={closed ? closedTitle + '।' : deadline && status !== 'open' && (options || open)
+    intro={closed ? closedTitle + '।' : deadline && (options || open)
       ? 'রেজিস্ট্রেশন চলছে। শেষ হবে ' + formatRegistrationDeadline(deadline) + ' (বাংলাদেশ সময়)।'
       : options ? 'রেজিস্ট্রেশন চলছে।' : ''}>
     {hasForm && options && <RegistrationFeeDialog entries={options.pricing.map(price => [
@@ -350,7 +350,6 @@ export function Registration() {
     {!closed && !options && availability === 'loading' ? <p className="sr-only" role="status">রেজিস্ট্রেশনের তথ্য আনা হচ্ছে…</p> :
     <div className={hasForm && !previewDone ? 'registration-layout' : 'registration-layout registration-layout-stacked'}>
     <div className="registration-main">
-    {!preview && <RegistrationCountdown status={status} deadline={deadline} opensAt={opensAt} />}
     {preview && <p className="notice preview-notice" role="status">পরীক্ষামূলক ফর্ম। ব্যাচ ও ফি শুধু উদাহরণ। কোনো তথ্য সার্ভারে জমা হবে না।</p>}
     {previewDone ? <section className="notice" role="status">
       <h2>ফর্মের পরীক্ষামূলক ধাপ শেষ</h2>
