@@ -10,9 +10,8 @@ export function PublicPageFrame({ title, intro, children, actions, registration 
       <div className="shell page-banner-inner">
         <div className="page-banner-copy">
           <h1>{title}</h1>
-          <p>{intro}</p>
+          {intro && <p>{intro}</p>}
         </div>
-        {registration && <img className="registration-emblem" src="/jubilee-logo.png" alt="" width={400} height={400} />}
         {actions && <div className="page-banner-actions">{actions}</div>}
       </div>
     </header>

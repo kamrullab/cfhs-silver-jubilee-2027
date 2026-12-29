@@ -189,7 +189,6 @@
 .registration-page .page-banner-copy { min-width: 0; }
 .public-page.registration-page .page-banner h1 { max-width: none; margin: 0 0 .15rem; font-size: clamp(1.4rem, 3.5vw, 2.05rem); line-height: 1.2; }
 .public-page.registration-page .page-banner-inner p { color: #62405b; }
-.registration-emblem { width: clamp(2rem, 5vw, 3.2rem); height: auto; flex: none; }
 .registration-page .page-body { padding-top: clamp(.75rem, 2vw, 1.2rem); }
 .registration-main > .registration-form { gap: .8rem; padding: clamp(.8rem, 2vw, 1.35rem); box-shadow: 0 .45rem 1.5rem #46143f12; }
 .registration-form h2 { color: var(--school-plum); margin: 0; }

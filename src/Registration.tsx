@@ -88,7 +88,7 @@ function Field({ label, children, required = false }: { label: string; children:
 }
 
 export function Registration() {
-  const { open, deadline, opensAt, status } = useHomeContent()
+  const { open, opensAt, status } = useHomeContent()
   const [options, setOptions] = useState<Options>()
   const [availability, setAvailability] = useState<'loading' | 'closed' | 'unavailable' | 'setup_pending'>('loading')
   const [previewDone, setPreviewDone] = useState(false)
@@ -341,9 +341,7 @@ export function Registration() {
     : ended ? 'রেজিস্ট্রেশনের সময় শেষ' : 'অনলাইন রেজিস্ট্রেশন বন্ধ'
   const hasForm = !closed && Boolean(options?.pricing.length && options?.paymentMethods.length)
   return <PublicPageFrame registration title="রজতজয়ন্তী রেজিস্ট্রেশন"
-    intro={closed ? closedTitle + '।' : deadline && (options || open)
-      ? 'রেজিস্ট্রেশন চলছে। শেষ হবে ' + formatRegistrationDeadline(deadline) + ' (বাংলাদেশ সময়)।'
-      : options ? 'রেজিস্ট্রেশন চলছে।' : ''}>
+    intro={closed ? closedTitle + '।' : ''}>
     {hasForm && options && <RegistrationFeeDialog entries={options.pricing.map(price => [
       categories[price.category], taka.format(price.registration_fee_minor / 100),
     ])} />}
