@@ -341,7 +341,7 @@ export function Registration() {
     : ended ? 'রেজিস্ট্রেশনের সময় শেষ' : 'অনলাইন রেজিস্ট্রেশন বন্ধ'
   const hasForm = !closed && Boolean(options?.pricing.length && options?.paymentMethods.length)
   return <PublicPageFrame registration title="রজতজয়ন্তী রেজিস্ট্রেশন"
-    intro={closed ? closedTitle + '।' : deadline && (options || open)
+    intro={closed ? closedTitle + '।' : deadline && status !== 'open' && (options || open)
       ? 'রেজিস্ট্রেশন চলছে। শেষ হবে ' + formatRegistrationDeadline(deadline) + ' (বাংলাদেশ সময়)।'
       : options ? 'রেজিস্ট্রেশন চলছে।' : ''}>
     {hasForm && options && <RegistrationFeeDialog entries={options.pricing.map(price => [
