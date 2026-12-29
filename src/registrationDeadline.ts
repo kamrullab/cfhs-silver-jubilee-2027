@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 const dhakaDeadline = new Intl.DateTimeFormat('bn-BD', {
-  timeZone: 'Asia/Dhaka', dateStyle: 'long', timeStyle: 'short',
+  timeZone: 'Asia/Dhaka', dateStyle: 'long', timeStyle: 'short', hourCycle: 'h23',
 })
 
 export function formatRegistrationDeadline(deadline: string) {

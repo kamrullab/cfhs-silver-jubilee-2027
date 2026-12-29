@@ -4,7 +4,7 @@ import { Registration } from './Registration'
 import { PortalPage, publicPageTitle } from './PortalPages'
 import { SiteHeader } from './SiteHeader'
 import { RegistrationLookup } from './RegistrationLookup'
-import { BatchSummary, ContentFeed, EventClock, PortalContacts, useHomeContent, useInclusions } from './PortalContent'
+import { BatchSummary, ContentFeed, RegistrationCountdown, PortalContacts, useHomeContent, useInclusions } from './PortalContent'
 import { formatRegistrationDeadline } from './registrationDeadline'
 import { publicPreview } from './publicPreview'
 import { JubileeFees, JubileeInclusions } from './JubileeDetails'
@@ -28,7 +28,7 @@ const directory = [
   ] },
 ]
 
-function HomeUpdates({ fields, open: registration, eventAt, deadline, opensAt, status, unavailable }: ReturnType<typeof useHomeContent>) {
+function HomeUpdates({ fields, open: registration, deadline, opensAt, status, unavailable }: ReturnType<typeof useHomeContent>) {
   const onlineStatus = publicPreview ? 'পরীক্ষার জন্য খোলা'
     : status === 'scheduled' ? 'শিগগিরই শুরু হবে'
     : status === 'ended' ? 'সময়সীমা শেষ'
@@ -40,22 +40,22 @@ function HomeUpdates({ fields, open: registration, eventAt, deadline, opensAt, s
       <h2 id="event-info">অনুষ্ঠানের তথ্য</h2>
       <img src="/jubilee-logo.png" alt="" width={400} height={400} />
     </div>
-    {eventAt && <EventClock eventAt={eventAt} countdownLabel="অনুষ্ঠান শুরু হতে বাকি" />}
+    <RegistrationCountdown status={status} deadline={deadline} opensAt={opensAt} />
     <dl className="event-overview">
       {fields.dates && <div><dt>অনুষ্ঠান</dt><dd>{fields.dates.title}</dd></div>}
       {fields.venue && <div><dt>ভেন্যু</dt><dd>{fields.venue.title}</dd></div>}
       <div><dt>অনলাইন রেজিস্ট্রেশন</dt><dd className="online-registration-status" role="status">
-        {onlineStatus && <span className={registration ? 'event-live-tag' : undefined}>{onlineStatus}</span>}
+        {onlineStatus && <span className={registration ? 'event-live-tag registration-live-tag' : undefined}>{onlineStatus}</span>}
       </dd></div>
       {status === 'scheduled' && opensAt && <div><dt>রেজিস্ট্রেশন শুরু</dt><dd><time dateTime={opensAt}>{formatRegistrationDeadline(opensAt)}</time></dd></div>}
       {deadline && <div><dt>রেজিস্ট্রেশনের শেষ তারিখ</dt><dd><time dateTime={deadline}>{formatRegistrationDeadline(deadline)}</time></dd></div>}
     </dl>
     <a className="event-schedule-link" href="/schedule">সময়সূচি দেখুন <span aria-hidden="true">→</span></a>
-    {fields.welcome && <JubileeWelcome eventAt={eventAt} title={fields.welcome.title} dates={fields.dates?.title} venue={fields.venue?.title} />}
+    {fields.welcome && <JubileeWelcome status={status} deadline={deadline} opensAt={opensAt} title={fields.welcome.title} dates={fields.dates?.title} venue={fields.venue?.title} />}
   </section>
 }
 
-function JubileeWelcome({ eventAt, title, dates, venue }: { eventAt?: string | null; title: string; dates?: string; venue?: string }) {
+function JubileeWelcome({ status, deadline, opensAt, title, dates, venue }: Pick<ReturnType<typeof useHomeContent>, 'status' | 'deadline' | 'opensAt'> & { title: string; dates?: string; venue?: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
 
@@ -75,9 +75,9 @@ function JubileeWelcome({ eventAt, title, dates, venue }: { eventAt?: string | n
     <img src="/jubilee-logo.png" alt="" width={400} height={400} />
     <h2 id="jubilee-welcome-title">{title}</h2>
     <p id="jubilee-welcome-details">{dates}<br />{venue}</p>
-    {open && eventAt && <EventClock eventAt={eventAt} countdownLabel="অনুষ্ঠান শুরু হতে বাকি" />}
+    {open && <RegistrationCountdown status={status} deadline={deadline} opensAt={opensAt} />}
     <div className="jubilee-welcome-actions">
-      <a href="/registration">রেজিস্ট্রেশন করুন <span aria-hidden="true">→</span></a>
+      <a href={status === 'ended' ? '/my-registration' : '/registration'}>{status === 'ended' ? 'আমার রেজিস্ট্রেশন খুঁজুন' : status === 'closed' || status === 'scheduled' ? 'রেজিস্ট্রেশনের তথ্য দেখুন' : 'রেজিস্ট্রেশন করুন'} <span aria-hidden="true">→</span></a>
       <a href="/schedule">সময়সূচি দেখুন</a>
     </div>
   </dialog>

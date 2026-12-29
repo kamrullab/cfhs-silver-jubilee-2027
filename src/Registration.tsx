@@ -6,7 +6,7 @@ import type { CardSnapshot } from './CardPreview'
 import { PublicPageFrame } from './PublicPageFrame'
 import { publicPreview } from './publicPreview'
 import { formatRegistrationDeadline } from './registrationDeadline'
-import { useHomeContent } from './PortalContent'
+import { RegistrationCountdown, useHomeContent } from './PortalContent'
 import { JubileeFees, registrationCategories as categories } from './JubileeDetails'
 import { asciiDigits } from './formInput'
 import { PaymentMethods } from './PaymentMethods'
@@ -350,6 +350,7 @@ export function Registration() {
     {!closed && !options && availability === 'loading' ? <p className="sr-only" role="status">রেজিস্ট্রেশনের তথ্য আনা হচ্ছে…</p> :
     <div className={hasForm && !previewDone ? 'registration-layout' : 'registration-layout registration-layout-stacked'}>
     <div className="registration-main">
+    {!preview && <RegistrationCountdown status={status} deadline={deadline} opensAt={opensAt} />}
     {preview && <p className="notice preview-notice" role="status">পরীক্ষামূলক ফর্ম। ব্যাচ ও ফি শুধু উদাহরণ। কোনো তথ্য সার্ভারে জমা হবে না।</p>}
     {previewDone ? <section className="notice" role="status">
       <h2>ফর্মের পরীক্ষামূলক ধাপ শেষ</h2>

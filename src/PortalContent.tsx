@@ -1,3 +1,4 @@
+import { formatRegistrationDeadline } from './registrationDeadline'
 import { registrationStatus } from './registrationWindow'
 import { useEffect, useRef, useState } from 'react'
 import { PublicNotice } from './PublicPageFrame'
@@ -141,6 +142,15 @@ export function EventClock({ eventAt, countdownLabel }: { eventAt: string; count
         <div key={label}><b>{bn.format(Number(value))}</b><span>{label}</span></div>)}
     </div>}
   </aside>
+}
+
+export function RegistrationCountdown({ status, deadline, opensAt }: Pick<ReturnType<typeof useHomeContent>, 'status' | 'deadline' | 'opensAt'>) {
+  const target = status === 'open' ? deadline : status === 'scheduled' ? opensAt : null
+  if (!target) return null
+  return <div className={status === 'open' ? 'registration-deadline-alert' : 'registration-opening-clock'}>
+    <EventClock eventAt={target} countdownLabel={status === 'open' ? 'রেজিস্ট্রেশন শেষ হতে বাকি' : 'রেজিস্ট্রেশন শুরু হতে বাকি'} />
+    {status === 'open' && <p>শেষ সময় <time dateTime={target}>{formatRegistrationDeadline(target)}</time></p>}
+  </div>
 }
 
 export function ContentFeed({ section, empty, limit, heading, hideWhenEmpty }: {

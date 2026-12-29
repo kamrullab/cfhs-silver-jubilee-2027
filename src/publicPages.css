@@ -361,3 +361,19 @@
 @media (max-width: 25rem) {
   .service-strip { grid-template-columns: minmax(0, 1fr); }
 }
+
+.registration-deadline-alert, .registration-opening-clock {
+  margin-bottom: .75rem;
+  padding: .65rem clamp(.45rem, 3vw, .9rem);
+  border: 1px solid #efb8c1;
+  border-radius: .75rem;
+  background: #fff2f4;
+  color: #831a2d;
+  text-align: center;
+}
+.registration-opening-clock { border-color: var(--jubilee-border); background: #f7eff7; color: var(--school-plum); }
+.registration-deadline-alert .event-clock, .registration-opening-clock .event-clock { margin: 0; color: inherit; }
+.registration-deadline-alert .clock-grid div { background: #f8dce1; color: #831a2d; min-width: 0; }
+.registration-deadline-alert .clock-grid b { color: #831a2d; }
+.registration-deadline-alert p { margin: .35rem 0 0; font-size: .86rem; }
+.event-live-tag.registration-live-tag { background: #ffe1e7; color: #881830; }
