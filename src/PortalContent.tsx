@@ -149,7 +149,7 @@ export function RegistrationCountdown({ status, deadline, opensAt }: Pick<Return
   if (!target) return null
   return <div className={status === 'open' ? 'registration-deadline-alert' : 'registration-opening-clock'}>
     <EventClock eventAt={target} countdownLabel={status === 'open' ? 'রেজিস্ট্রেশন শেষ হতে বাকি' : 'রেজিস্ট্রেশন শুরু হতে বাকি'} />
-    {status === 'open' && <p>শেষ সময় <time dateTime={target}>{formatRegistrationDeadline(target)}</time></p>}
+    {status === 'open' && <p className="registration-deadline-caption"><span>শেষ সময়</span> <time dateTime={target}>{formatRegistrationDeadline(target)}</time></p>}
   </div>
 }
 

@@ -362,18 +362,86 @@
   .service-strip { grid-template-columns: minmax(0, 1fr); }
 }
 
+
 .registration-deadline-alert, .registration-opening-clock {
-  margin-bottom: .75rem;
-  padding: .65rem clamp(.45rem, 3vw, .9rem);
-  border: 1px solid #efb8c1;
-  border-radius: .75rem;
-  background: #fff2f4;
-  color: #831a2d;
+  padding: clamp(.72rem, 2.1vw, 1.05rem);
+  border: 1px solid var(--deadline-border);
+  border-radius: .9rem;
+  background: var(--deadline-background);
+  color: var(--deadline-ink);
   text-align: center;
 }
-.registration-opening-clock { border-color: var(--jubilee-border); background: #f7eff7; color: var(--school-plum); }
-.registration-deadline-alert .event-clock, .registration-opening-clock .event-clock { margin: 0; color: inherit; }
-.registration-deadline-alert .clock-grid div { background: #f8dce1; color: #831a2d; min-width: 0; }
-.registration-deadline-alert .clock-grid b { color: #831a2d; }
-.registration-deadline-alert p { margin: .35rem 0 0; font-size: .86rem; }
-.event-live-tag.registration-live-tag { background: #ffe1e7; color: #881830; }
+.registration-deadline-alert {
+  --deadline-border: #a84459;
+  --deadline-background: linear-gradient(145deg, #68182c, #922a43);
+  --deadline-ink: #fff8f5;
+  --deadline-cell: #ffffff14;
+  --deadline-rule: #ffffff36;
+  box-shadow: 0 .35rem .9rem #69182c22;
+}
+.registration-opening-clock {
+  --deadline-border: var(--jubilee-border);
+  --deadline-background: #f7eff7;
+  --deadline-ink: var(--school-plum);
+  --deadline-cell: #fff9;
+  --deadline-rule: var(--jubilee-border);
+}
+:is(.registration-deadline-alert, .registration-opening-clock) .event-clock {
+  margin: 0;
+  color: var(--deadline-ink);
+}
+:is(.registration-deadline-alert, .registration-opening-clock) .event-clock > strong {
+  display: block;
+  line-height: 1.35;
+  font-size: clamp(.94rem, 2.3vw, 1.13rem);
+}
+:is(.registration-deadline-alert, .registration-opening-clock) .clock-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.25rem, 1.2vw, .55rem);
+  margin-top: .6rem;
+}
+:is(.registration-deadline-alert, .registration-opening-clock) .clock-grid div {
+  min-width: 0;
+  padding: .4rem .12rem;
+  border: 1px solid var(--deadline-rule);
+  border-radius: .5rem;
+  background: var(--deadline-cell);
+  color: var(--deadline-ink);
+  font-size: clamp(.71rem, 1.45vw, .86rem);
+  line-height: 1.25;
+}
+:is(.registration-deadline-alert, .registration-opening-clock) .clock-grid b {
+  color: var(--deadline-ink);
+  font-size: clamp(1.25rem, 4.8vw, 1.9rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.registration-deadline-alert .registration-deadline-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .05rem .4rem;
+  margin: .6rem 0 0;
+  padding-top: .45rem;
+  border-top: 1px solid var(--deadline-rule);
+  color: #ffebe9;
+  font-size: .82rem;
+  line-height: 1.4;
+}
+.registration-deadline-caption time { font-weight: 700; }
+.jubilee-welcome :is(.registration-deadline-alert, .registration-opening-clock),
+.registration-main > :is(.registration-deadline-alert, .registration-opening-clock) { margin-bottom: .75rem; }
+.event-live-tag.registration-live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  background: #ffe6ec;
+  color: #821d31;
+}
+.registration-live-tag::before {
+  width: .4rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+}
