@@ -221,3 +221,11 @@
 .workspace-dashboard-links a { padding: .32rem .65rem; border-radius: .45rem; background: #f1e7f1; color: #51264f; }
 .workspace-dashboard-links a:hover { background: #e7d7e9; }
 .workspace-dashboard-links:empty { display: none; }
+
+.admin-card-tools { display: flex; flex-wrap: wrap; gap: .45rem; }
+.admin-card-tools button { margin: 0; padding: .45rem .65rem; min-height: 2.65rem; border-radius: .5rem; font-weight: 700; }
+.admin-card-tools button:not(.button) { background: #f4ebf3; color: #51264f; border: 1px solid var(--admin-line); }
+.admin-card-tools button:disabled { opacity: .55; }
+.admin-id-preview { width: min(95vw, 32rem); max-height: 92dvh; margin: auto; padding: .7rem; border-radius: .75rem; }
+.admin-id-preview::backdrop { background: #2816299c; }
+.admin-id-preview img { display: block; max-height: 78dvh; max-width: 100%; object-fit: contain; margin: .45rem auto 0; }

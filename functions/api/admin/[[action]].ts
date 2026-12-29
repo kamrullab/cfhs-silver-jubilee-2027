@@ -369,6 +369,36 @@ export async function onRequest({ request, env }: Context) {
           'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff',
         } })
       }
+      if (write && action === 'card-regenerate' && request.headers.get('Content-Type') === 'image/jpeg') {
+        const id = Number(url.searchParams.get('id'))
+        const requestId = url.searchParams.get('requestId') ?? ''
+        if (!Number.isSafeInteger(id) || id <= 0 || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId) || !request.body) {
+          return json({ message: 'আইডি কার্ডের অনুরোধটি সঠিক নয়।' }, 400)
+        }
+        const reader = request.body.getReader()
+        const chunks: Uint8Array<ArrayBuffer>[] = []
+        let size = 0
+        try {
+          while (true) {
+            const chunk = await reader.read()
+            if (chunk.done) break
+            size += chunk.value.length
+            if (size > 2 * 1024 * 1024) {
+              await reader.cancel()
+              return json({ message: 'আইডি কার্ডের ফাইলটি ২ এমবির মধ্যে রাখুন।' }, 413)
+            }
+            chunks.push(new Uint8Array(chunk.value))
+          }
+        } finally { reader.releaseLock() }
+        const jpeg = new Blob(chunks, { type: 'image/jpeg' })
+        const signature = new Uint8Array(await jpeg.slice(0, 3).arrayBuffer())
+        if (size < 4 || signature[0] !== 255 || signature[1] !== 216 || signature[2] !== 255) {
+          return json({ message: 'আইডি কার্ডের ছবিটি পড়া যায়নি।' }, 400)
+        }
+        await runAdminCardAction(adminEnv, user.id, id, 'regenerate', requestId, jpeg)
+        return json({ saved: true })
+      }
+
       if (write && action !== 'registration-card') {
         const data = await body()
         if (!data || !Number.isSafeInteger(data.id) || Number(data.id) <= 0 || typeof data.requestId !== 'string'

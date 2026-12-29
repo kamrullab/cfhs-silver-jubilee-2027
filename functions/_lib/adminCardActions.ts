@@ -8,11 +8,16 @@ export class CardActionError extends Error {
 
 type AdminEnv = ConfirmationEnv & { SUPABASE_URL: string; SUPABASE_SERVICE_ROLE_KEY: string }
 
-export async function runAdminCardAction(env: AdminEnv, actor: string, id: number, action: 'regenerate' | 'resend', requestId: string) {
+export async function runAdminCardAction(env: AdminEnv, actor: string, id: number, action: 'regenerate' | 'resend', requestId: string, browserJpeg?: Blob) {
   const { SITE_ORIGIN: origin, RESEND_FROM_EMAIL: from, RESEND_API_KEY: resend, CARD_DOWNLOAD_SECRET: secret } = env
-  if (action === 'regenerate' && (!origin || !env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_BROWSER_RUN_TOKEN)
-    || action === 'resend' && (!origin || !env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_BROWSER_RUN_TOKEN || !from || !resend || !secret || secret.length < 32)) {
-    throw new CardActionError('এই কাজের জন্য প্রয়োজনীয় সার্ভার সেটিংস এখনো যোগ করা হয়নি।', 503)
+  if (action === 'resend' && (!from || !resend)) {
+    throw new CardActionError('ইমেইল পাঠাতে Resend API কী ও যাচাইকৃত প্রেরকের ঠিকানা যোগ করুন।', 503)
+  }
+  if (!browserJpeg && (!origin || !env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_BROWSER_RUN_TOKEN)) {
+    throw new CardActionError('ইমেইলের কার্ড তৈরি করতে Browser Run ও সাইটের ঠিকানা সেট করুন।', 503)
+  }
+  if (action === 'resend' && (!secret || secret.length < 32)) {
+    throw new CardActionError('ইমেইলের কার্ড লিংক তৈরি করতে কার্ড ডাউনলোডের সেটিংস যোগ করুন।', 503)
   }
   async function rpc<T>(method: string, args: object) {
     const response = await fetch(new URL(`/rest/v1/rpc/${method}`, env.SUPABASE_URL), {
@@ -45,7 +50,7 @@ export async function runAdminCardAction(env: AdminEnv, actor: string, id: numbe
     const snapshot = await rpc<Snapshot | null>('registration_card_snapshot', { p_key: claim.submissionKey })
     if (!snapshot) throw new Error('Registration snapshot unavailable')
     if (action === 'regenerate') {
-      await storeRegistrationCard(env, id, snapshot.id, await renderConfirmationJpeg(env, snapshot))
+      await storeRegistrationCard(env, id, snapshot.id, browserJpeg ?? await renderConfirmationJpeg(env, snapshot))
     } else {
       providerId = await deliverRegistrationConfirmation({
         ...env, RESEND_FROM_EMAIL: from!, RESEND_API_KEY: resend!, CARD_DOWNLOAD_SECRET: secret!,
