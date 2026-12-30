@@ -401,12 +401,41 @@ export async function onRequest({ request, env }: Context) {
       }
 
       if (write && action !== 'registration-card') {
-        const data = await body()
+        const contentType = request.headers.get('Content-Type') ?? ''
+        let images: Blob[] | undefined
+        let data
+        if (action === 'confirmation-resend' && contentType.startsWith('multipart/form-data;') && request.body) {
+          let size = 0
+          const stream = request.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+            transform(chunk, controller) {
+              size += chunk.length
+              if (size > 20 * 1024 * 1024) throw new Error('Upload too large')
+              controller.enqueue(chunk)
+            },
+          }))
+          const form = await new Response(stream, { headers: { 'Content-Type': contentType } }).formData().catch(() => null)
+          if (!form) return json({ message: 'কার্ডের ফাইলগুলো পড়া যায়নি অথবা ২০ এমবি ছাড়িয়েছে।' }, 400)
+          data = { id: Number(form.get('id')), requestId: form.get('requestId') }
+          images = []
+          for (const file of form.getAll('card')) {
+            if (typeof file === 'string' || file.type !== 'image/jpeg' || file.size < 4 || file.size > 2 * 1024 * 1024) {
+              return json({ message: 'আইডি কার্ডের ছবিটি সঠিক নয়।' }, 400)
+            }
+            const signature = new Uint8Array(await file.slice(0, 3).arrayBuffer())
+            if (signature[0] !== 255 || signature[1] !== 216 || signature[2] !== 255) {
+              return json({ message: 'আইডি কার্ডের ছবিটি পড়া যায়নি।' }, 400)
+            }
+            images.push(file)
+          }
+          if (!images.length || images.length > 26) return json({ message: 'কার্ডের সংখ্যা সঠিক নয়।' }, 400)
+        } else {
+          data = await body()
+        }
         if (!data || !Number.isSafeInteger(data.id) || Number(data.id) <= 0 || typeof data.requestId !== 'string'
           || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.requestId)) {
           return json({ message: 'অনুরোধের তথ্য সঠিক নয়।' }, 400)
         }
-        await runAdminCardAction(adminEnv, user.id, Number(data.id), action === 'card-regenerate' ? 'regenerate' : 'resend', data.requestId)
+        await runAdminCardAction(adminEnv, user.id, Number(data.id), action === 'card-regenerate' ? 'regenerate' : 'resend', data.requestId, undefined, images)
         return json({ message: action === 'card-regenerate' ? 'নতুন আইডি কার্ড সংরক্ষিত হয়েছে।' : 'নিশ্চিতকরণ ইমেইল পাঠানোর জন্য জমা হয়েছে।' })
       }
       return json({ message: 'অনুরোধটি সঠিক নয়।' }, 405)

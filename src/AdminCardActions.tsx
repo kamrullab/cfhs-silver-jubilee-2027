@@ -1,13 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { create } from 'qrcode'
-import { entryPassQr } from './entryPass'
-import type { EntryPass } from './entryPass'
+import { entryPassQr, guestEntryPass } from './entryPass'
+import type { CardSnapshot, EntryPass } from './entryPass'
 import { downloadRegistrationCard, renderRegistrationCard } from './registrationCard'
 
 type Action = 'preview' | 'download' | 'save' | 'email'
 const date = new Intl.DateTimeFormat('bn-BD', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka' })
 const emailLabels: Record<string, string> = {
   submitted: 'ইমেইল পাঠানোর জন্য গৃহীত', pending: 'ইমেইল অপেক্ষায়', failed: 'ইমেইল পাঠানোর চেষ্টা ব্যর্থ',
+}
+
+function renderAdminCard(pass: EntryPass, time?: Date) {
+  const { modules } = create(entryPassQr(pass, window.location.origin).href, { errorCorrectionLevel: 'M' })
+  const matrix = Array.from({ length: modules.size }, (_, row) =>
+    Array.from({ length: modules.size }, (_, column) => Boolean(modules.get(row, column))),
+  )
+  return renderRegistrationCard(pass, matrix, time)
 }
 
 export function AdminCardActions({ id, code, token, generatedAt, emailStatus, onUpdated }: {
@@ -30,10 +38,19 @@ export function AdminCardActions({ id, code, token, generatedAt, emailStatus, on
     setStatus(undefined)
     const auth = { Authorization: 'Bearer ' + token }
     try {
+      const response = await fetch('/api/admin/registration-card?id=' + id + '&format=preview', { headers: auth })
+      const result = await response.json() as { card?: CardSnapshot; message?: string }
+      if (!response.ok || !result.card) throw new Error(result.message ?? 'আইডি কার্ডের তথ্য পাওয়া যায়নি।')
+      const card = result.card
       if (action === 'email') {
+        const form = new FormData()
+        form.set('id', String(id))
+        form.set('requestId', crypto.randomUUID())
+        for (const pass of [card, ...card.guests.map((_, index) => guestEntryPass(card, index))]) {
+          form.append('card', await renderAdminCard(pass), 'card.jpg')
+        }
         const response = await fetch('/api/admin/confirmation-resend', {
-          method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, requestId: crypto.randomUUID() }),
+          method: 'POST', headers: auth, body: form,
         })
         const result = await response.json() as { message?: string }
         if (!response.ok) throw new Error(result.message ?? 'ইমেইল পাঠানো যায়নি।')
@@ -41,14 +58,7 @@ export function AdminCardActions({ id, code, token, generatedAt, emailStatus, on
         onUpdated()
         return
       }
-      const response = await fetch('/api/admin/registration-card?id=' + id + '&format=preview', { headers: auth })
-      const result = await response.json() as { card?: EntryPass; message?: string }
-      if (!response.ok || !result.card) throw new Error(result.message ?? 'আইডি কার্ডের তথ্য পাওয়া যায়নি।')
-      const { modules } = create(entryPassQr(result.card, window.location.origin).href, { errorCorrectionLevel: 'M' })
-      const matrix = Array.from({ length: modules.size }, (_, row) =>
-        Array.from({ length: modules.size }, (_, column) => Boolean(modules.get(row, column))),
-      )
-      const jpeg = await renderRegistrationCard(result.card, matrix, action === 'download' ? new Date() : undefined)
+      const jpeg = await renderAdminCard(card, action === 'download' ? new Date() : undefined)
       if (action === 'preview') {
         setPreview(URL.createObjectURL(jpeg))
       } else if (action === 'download') {

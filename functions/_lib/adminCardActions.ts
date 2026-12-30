@@ -1,5 +1,6 @@
 import { deliverRegistrationConfirmation, storeRegistrationCard } from './confirmationDelivery'
-import { confirmationCard, confirmationSiteOrigin, renderConfirmationJpeg, renderConfirmationPasses } from './renderConfirmation'
+import { confirmationCard, confirmationSiteOrigin, publicCardSnapshot, renderConfirmationJpeg, renderConfirmationPasses } from './renderConfirmation'
+import { entryPassFilename, guestEntryPass } from '../../src/entryPass'
 import type { ConfirmationEnv, Snapshot } from './renderConfirmation'
 
 export class CardActionError extends Error {
@@ -8,12 +9,12 @@ export class CardActionError extends Error {
 
 type AdminEnv = ConfirmationEnv & { SUPABASE_URL: string; SUPABASE_SERVICE_ROLE_KEY: string }
 
-export async function runAdminCardAction(env: AdminEnv, actor: string, id: number, action: 'regenerate' | 'resend', requestId: string, browserJpeg?: Blob) {
+export async function runAdminCardAction(env: AdminEnv, actor: string, id: number, action: 'regenerate' | 'resend', requestId: string, browserJpeg?: Blob, emailImages?: Blob[]) {
   const { SITE_ORIGIN: origin, RESEND_FROM_EMAIL: from, RESEND_API_KEY: resend, CARD_DOWNLOAD_SECRET: secret } = env
   if (action === 'resend' && (!from || !resend)) {
     throw new CardActionError('ইমেইল পাঠাতে Resend API কী ও যাচাইকৃত প্রেরকের ঠিকানা যোগ করুন।', 503)
   }
-  if (!browserJpeg && (!env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_BROWSER_RUN_TOKEN)) {
+  if (!browserJpeg && !emailImages && (!env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_BROWSER_RUN_TOKEN)) {
     throw new CardActionError('ইমেইলের কার্ড তৈরি করতে Browser Run ও সাইটের ঠিকানা সেট করুন।', 503)
   }
   if (action === 'resend' && (!secret || secret.length < 32)) {
@@ -52,10 +53,20 @@ export async function runAdminCardAction(env: AdminEnv, actor: string, id: numbe
     if (action === 'regenerate') {
       await storeRegistrationCard(env, id, snapshot.id, browserJpeg ?? await renderConfirmationJpeg(env, snapshot))
     } else {
+      const card = publicCardSnapshot(snapshot)
+      if (emailImages && emailImages.length !== 1 + card.guests.length) {
+        throw new CardActionError('কার্ডের তালিকা পরিবর্তন হয়েছে। আবার চেষ্টা করুন।', 409)
+      }
+      const images = emailImages ? {
+        jpeg: emailImages[0],
+        guestCards: emailImages.slice(1).map((jpeg, index) => ({
+          jpeg, filename: entryPassFilename(guestEntryPass(card, index)) + '.jpg',
+        })),
+      } : await renderConfirmationPasses(env, snapshot)
       providerId = await deliverRegistrationConfirmation({
         ...env, RESEND_FROM_EMAIL: from!, RESEND_API_KEY: resend!, CARD_DOWNLOAD_SECRET: secret!,
       }, {
-        registrationRowId: id, card: confirmationCard(snapshot), ...await renderConfirmationPasses(env, snapshot),
+        registrationRowId: id, card: confirmationCard(snapshot), ...images,
         siteOrigin: confirmationSiteOrigin(origin), resendRequestId: requestId,
       }) ?? null
     }
