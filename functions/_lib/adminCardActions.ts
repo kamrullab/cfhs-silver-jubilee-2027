@@ -13,7 +13,7 @@ export async function runAdminCardAction(env: AdminEnv, actor: string, id: numbe
   if (action === 'resend' && (!from || !resend)) {
     throw new CardActionError('ইমেইল পাঠাতে Resend API কী ও যাচাইকৃত প্রেরকের ঠিকানা যোগ করুন।', 503)
   }
-  if (!browserJpeg && (!origin || !env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_BROWSER_RUN_TOKEN)) {
+  if (!browserJpeg && (!env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_BROWSER_RUN_TOKEN)) {
     throw new CardActionError('ইমেইলের কার্ড তৈরি করতে Browser Run ও সাইটের ঠিকানা সেট করুন।', 503)
   }
   if (action === 'resend' && (!secret || secret.length < 32)) {
@@ -56,7 +56,7 @@ export async function runAdminCardAction(env: AdminEnv, actor: string, id: numbe
         ...env, RESEND_FROM_EMAIL: from!, RESEND_API_KEY: resend!, CARD_DOWNLOAD_SECRET: secret!,
       }, {
         registrationRowId: id, card: confirmationCard(snapshot), ...await renderConfirmationPasses(env, snapshot),
-        siteOrigin: confirmationSiteOrigin(origin!), resendRequestId: requestId,
+        siteOrigin: confirmationSiteOrigin(origin), resendRequestId: requestId,
       }) ?? null
     }
     success = true

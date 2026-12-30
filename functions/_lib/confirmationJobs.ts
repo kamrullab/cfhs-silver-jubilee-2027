@@ -4,7 +4,7 @@ import type { ConfirmationEnv, Snapshot } from './renderConfirmation'
 export async function processConfirmationJob(env: ConfirmationEnv, submissionKey?: string, snapshot?: Snapshot) {
   const { SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: key } = env
   if (!base || !key || !env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_BROWSER_RUN_TOKEN
-    || !env.SITE_ORIGIN || !env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL || !env.CARD_DOWNLOAD_SECRET) {
+    || !env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL || !env.CARD_DOWNLOAD_SECRET) {
     throw new Error('Confirmation services are not configured')
   }
 

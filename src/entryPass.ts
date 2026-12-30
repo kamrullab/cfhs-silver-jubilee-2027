@@ -1,3 +1,5 @@
+import { canonicalSiteOrigin } from './siteOrigin'
+
 export type EntryPass = {
   id: string
   fullName: string
@@ -27,7 +29,7 @@ export function entryPassPalette(pass: EntryPass) {
 }
 
 export function entryPassQr(pass: EntryPass, origin: string | URL) {
-  const url = new URL('/verify', origin)
+  const url = new URL('/verify', canonicalSiteOrigin(String(origin)))
   url.searchParams.set('ref', pass.verificationReference)
   return url
 }

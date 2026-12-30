@@ -1,3 +1,4 @@
+import { canonicalSiteOrigin } from '../../src/siteOrigin'
 import { entryAvatar, entryPassCategory, entryPassPalette, entryPassFilename, entryPassQr, entryPassTitle, guestEntryPass, isEntryPortrait } from '../../src/entryPass'
 import type { CardSnapshot, EntryPass } from '../../src/entryPass'
 import { create } from 'qrcode'
@@ -64,8 +65,8 @@ function cardHtml(card: EntryPass, url: URL) {
 
 }
 
-export function confirmationSiteOrigin(origin: string) {
-  const siteOrigin = new URL(origin)
+export function confirmationSiteOrigin(origin?: string) {
+  const siteOrigin = canonicalSiteOrigin(origin)
   if (siteOrigin.protocol !== 'https:' || siteOrigin.username || siteOrigin.password) {
     throw new Error('Invalid confirmation site origin')
   }
@@ -91,7 +92,7 @@ export function confirmationCard(snapshot: Snapshot): RegistrationCard {
 
 async function renderPassJpeg(env: ConfirmationEnv, pass: EntryPass): Promise<Blob> {
   const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_BROWSER_RUN_TOKEN: token, SITE_ORIGIN: origin } = env
-  if (!account || !/^[0-9a-f]{32}$/i.test(account) || !token || !origin) {
+  if (!account || !/^[0-9a-f]{32}$/i.test(account) || !token) {
     throw new Error('Confirmation renderer is not configured')
   }
   const siteOrigin = confirmationSiteOrigin(origin)
@@ -131,7 +132,7 @@ export async function renderConfirmationPasses(env: ConfirmationEnv, snapshot: S
 export async function renderAndDeliverConfirmation(env: ConfirmationEnv, registrationRowId: number, snapshot: Snapshot) {
   const { SITE_ORIGIN: origin, SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: key,
     RESEND_API_KEY: resend, RESEND_FROM_EMAIL: sender, CARD_DOWNLOAD_SECRET: downloadSecret } = env
-  if (!origin || !base || !key || !resend || !sender || !downloadSecret) {
+  if (!base || !key || !resend || !sender || !downloadSecret) {
     throw new Error('Confirmation services are not configured')
   }
   const siteOrigin = confirmationSiteOrigin(origin)
