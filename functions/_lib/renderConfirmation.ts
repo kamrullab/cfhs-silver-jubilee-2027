@@ -98,7 +98,8 @@ async function renderPassJpeg(env: ConfirmationEnv, pass: EntryPass): Promise<Bl
   }
   const siteOrigin = confirmationSiteOrigin(origin)
   const verifyUrl = entryPassQr(pass, siteOrigin)
-  const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/browser-run/screenshot`, {
+  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${account}/browser-run/screenshot`
+  const options = {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -108,7 +109,14 @@ async function renderPassJpeg(env: ConfirmationEnv, pass: EntryPass): Promise<Bl
       gotoOptions: { waitUntil: 'networkidle0' },
       actionTimeout: 15_000,
     }),
-  })
+  }
+  let response = await fetch(endpoint, options)
+  const retryAfter = response.headers.get('Retry-After')
+  if (response.status === 429 && retryAfter && /^\d+$/.test(retryAfter) && Number(retryAfter) <= 5) {
+    await response.body?.cancel()
+    await new Promise(resolve => setTimeout(resolve, Number(retryAfter) * 1000))
+    response = await fetch(endpoint, options)
+  }
   if (!response.ok) {
     const details = await response.json().catch(() => null) as { errors?: { code?: number }[] } | null
     const code = details?.errors?.[0]?.code
@@ -128,10 +136,10 @@ export async function renderConfirmationPasses(env: ConfirmationEnv, snapshot: S
   const card = publicCardSnapshot(snapshot)
   const passes = [card, ...card.guests.map((_, index) => guestEntryPass(card, index))]
   const images: { filename: string; jpeg: Blob }[] = []
-  for (let index = 0; index < passes.length; index += 3) {
-    images.push(...await Promise.all(passes.slice(index, index + 3).map(async pass => ({
+  for (const pass of passes) {
+    images.push({
       filename: entryPassFilename(pass) + '.jpg', jpeg: await renderPassJpeg(env, pass),
-    }))))
+    })
   }
   const [main, ...guestCards] = images
   return { jpeg: main.jpeg, guestCards }
