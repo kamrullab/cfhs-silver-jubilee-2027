@@ -1,3 +1,4 @@
+import { ConfirmationServiceError } from './confirmationServiceError'
 import { canonicalSiteOrigin } from '../../src/siteOrigin'
 import { entryAvatar, entryPassCategory, entryPassPalette, entryPassFilename, entryPassQr, entryPassTitle, guestEntryPass, isEntryPortrait } from '../../src/entryPass'
 import type { CardSnapshot, EntryPass } from '../../src/entryPass'
@@ -93,7 +94,7 @@ export function confirmationCard(snapshot: Snapshot): RegistrationCard {
 async function renderPassJpeg(env: ConfirmationEnv, pass: EntryPass): Promise<Blob> {
   const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_BROWSER_RUN_TOKEN: token, SITE_ORIGIN: origin } = env
   if (!account || !/^[0-9a-f]{32}$/i.test(account) || !token) {
-    throw new Error('Confirmation renderer is not configured')
+    throw new ConfirmationServiceError('Browser Run-এর Account ID ও টোকেন যাচাই করুন। Account ID ৩২ অক্ষরের হতে হবে।')
   }
   const siteOrigin = confirmationSiteOrigin(origin)
   const verifyUrl = entryPassQr(pass, siteOrigin)
@@ -108,7 +109,14 @@ async function renderPassJpeg(env: ConfirmationEnv, pass: EntryPass): Promise<Bl
       actionTimeout: 15_000,
     }),
   })
-  if (!response.ok) throw new Error('Browser Run card render failed')
+  if (!response.ok) {
+    const details = await response.json().catch(() => null) as { errors?: { code?: number }[] } | null
+    const code = details?.errors?.[0]?.code
+    throw new ConfirmationServiceError('Browser Run কার্ড তৈরি করতে পারেনি। HTTP ' + response.status + (typeof code === 'number' ? ', Cloudflare ' + code : '') + '।')
+  }
+  if (response.headers.get('Content-Type')?.split(';')[0] !== 'image/jpeg') {
+    throw new ConfirmationServiceError('Browser Run থেকে আইডি কার্ডের ছবি পাওয়া যায়নি।')
+  }
   return response.blob()
 }
 

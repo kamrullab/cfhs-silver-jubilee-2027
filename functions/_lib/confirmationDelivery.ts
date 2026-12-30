@@ -1,3 +1,4 @@
+import { ConfirmationServiceError } from './confirmationServiceError'
 import { jubileeEmail } from './jubileeEmail'
 import type { RegistrationCard } from '../../src/registrationCard'
 import { createCardDownloadUrl } from './cardDownloadToken'
@@ -79,14 +80,14 @@ export async function storeRegistrationCard(env: CardStorageEnv, rowId: number, 
     headers: { 'Content-Type': jpeg.type, 'x-upsert': 'true' },
     body: jpeg,
   })
-  if (!upload.ok) throw new Error('Registration card storage failed')
+  if (!upload.ok) throw new ConfirmationServiceError('আইডি কার্ড স্টোরেজে সংরক্ষিত হয়নি। HTTP ' + upload.status + '।')
 
   const cardRow = await supabase('/rest/v1/registration_cards?on_conflict=registration_id', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
     body: JSON.stringify({ registration_id: rowId, object_path: objectPath, generated_at: new Date().toISOString() }),
   })
-  if (!cardRow.ok) throw new Error('Registration card record failed')
+  if (!cardRow.ok) throw new ConfirmationServiceError('আইডি কার্ডের রেকর্ড সংরক্ষিত হয়নি। HTTP ' + cardRow.status + '।')
 }
 
 // Inputs are assembled from a trusted registration snapshot and private storage.
@@ -148,7 +149,8 @@ export async function deliverRegistrationConfirmation(env: DeliveryEnv, input: D
     last_attempt_at: now,
     submitted_at: sent ? now : null,
   }, undefined, 'PATCH')
-  if (!log.ok || !sent) throw new Error('Confirmation email submission failed')
+  if (!log.ok && sent) throw new ConfirmationServiceError('Resend ইমেইল গ্রহণ করেছে, কিন্তু পাঠানোর রেকর্ড সংরক্ষিত হয়নি।')
+  if (!sent) throw new ConfirmationServiceError('Resend ইমেইল গ্রহণ করেনি। HTTP ' + response.status + '।')
   return provider?.id
 }
 function confirmationMessage(card: RegistrationCard, downloadUrl: URL, detailsUrl: URL) {

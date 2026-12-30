@@ -1,3 +1,4 @@
+import { ConfirmationServiceError } from '../../_lib/confirmationServiceError'
 import { publicCardSnapshot } from '../../_lib/renderConfirmation'
 import type { Snapshot } from '../../_lib/renderConfirmation'
 import { attendanceCode } from '../../../src/attendanceInput'
@@ -477,6 +478,7 @@ export async function onRequest({ request, env }: Context) {
     }
     return json({ message: 'এই সেবাটি পাওয়া যায়নি।' }, 404)
   } catch (error) {
+    if (error instanceof ConfirmationServiceError) return json({ message: error.message }, 503)
     if (error instanceof CardActionError) return json({ message: error.message }, error.status)
     return json({ message: 'অ্যাডমিন সেবা এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।' }, 503)
   }
