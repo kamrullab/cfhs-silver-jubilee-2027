@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import './AdminPasswordReset.css'
 
 export function AdminPasswordReset({ onBack }: { onBack?: () => void }) {
   const [token] = useState(() => {
@@ -39,21 +40,32 @@ export function AdminPasswordReset({ onBack }: { onBack?: () => void }) {
     finally { setBusy(false) }
   }
 
-  return <form className="admin-fields" onSubmit={submit}>
-    <h2>{onBack ? 'পাসওয়ার্ড রিসেট' : 'নতুন পাসওয়ার্ড দিন'}</h2>
-    {done ? <p role="status">{onBack
+  const invalidLink = !onBack && !token && !tokenHash
+  const title = onBack ? 'পাসওয়ার্ড রিসেট' : done ? 'পাসওয়ার্ড পরিবর্তন হয়েছে' : invalidLink ? 'রিসেট লিংকটি ব্যবহার করা যাচ্ছে না' : 'নতুন পাসওয়ার্ড সেট করুন'
+  const form = <form className={onBack ? 'admin-fields' : 'admin-fields reset-card__body'} onSubmit={submit}>
+    {onBack ? <h2>{title}</h2> : <h1 id="reset-title">{title}</h1>}
+    {done ? <p className="reset-card__message" role="status">{onBack
       ? 'এই ঠিকানায় অ্যাডমিন অ্যাকাউন্ট থাকলে রিসেট লিংক পাঠানো হয়েছে।'
-      : 'পাসওয়ার্ড পরিবর্তন হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।'}</p>
-      : !onBack && !token && !tokenHash ? <p role="alert">রিসেট লিংকটি মেয়াদোত্তীর্ণ বা সঠিক নয়। লগইন পেজ থেকে নতুন লিংক চান।</p>
+      : 'নতুন পাসওয়ার্ড দিয়ে অ্যাডমিন প্যানেলে লগইন করুন।'}</p>
+      : invalidLink ? <p className="reset-card__message" role="alert">অ্যাডমিন লগইন পেজ থেকে নতুন রিসেট লিংক চাইতে পারবেন।</p>
       : <>
         {onBack ? <label className="form-field">অ্যাডমিন ইমেইল<input name="email" type="email" required maxLength={254} autoComplete="email" placeholder="Email address" /></label> : <>
-          <label className="form-field">নতুন পাসওয়ার্ড<input name="password" type="password" required minLength={8} maxLength={256} autoComplete="new-password" /></label>
+          <label className="form-field">নতুন পাসওয়ার্ড<input name="password" type="password" required minLength={8} maxLength={256} autoComplete="new-password" aria-describedby="reset-password-hint" /><small id="reset-password-hint">কমপক্ষে ৮ অক্ষর ব্যবহার করুন।</small></label>
           <label className="form-field">পাসওয়ার্ড আবার লিখুন<input name="confirm" type="password" required minLength={8} maxLength={256} autoComplete="new-password" /></label>
         </>}
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button" disabled={busy} type="submit">{busy ? 'অপেক্ষা করুন…' : onBack ? 'রিসেট লিংক পাঠান' : 'পাসওয়ার্ড সংরক্ষণ করুন'}</button>
       </>}
     {onBack ? <button className="form-link" type="button" onClick={onBack}>লগইনে ফিরুন</button>
-      : <a className="form-link" href="/admin">লগইনে ফিরুন</a>}
+      : <a className={done || invalidLink ? 'button reset-card__back' : 'form-link reset-card__back'} href="/admin">লগইনে ফিরুন</a>}
   </form>
+  if (onBack) return form
+
+  return <section className="reset-card" aria-labelledby="reset-title">
+    <header className="reset-card__brand">
+      <img src="/jubilee-logo.png" alt="" width={64} height={64} />
+      <div><strong>চর ফকিরা উচ্চ বিদ্যালয়</strong><span>রজতজয়ন্তী ২০২৭</span></div>
+    </header>
+    {form}
+  </section>
 }

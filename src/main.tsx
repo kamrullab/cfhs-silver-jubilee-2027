@@ -153,9 +153,9 @@ function App() {
       const preview = new URLSearchParams(window.location.search).get('preview')
       window.history.replaceState(null, '', preview === '1' || preview === '0' ? `${path}?preview=${preview}` : path)
     }
-    if (path !== '/') document.title = `${publicPageTitle(path)} | ${school}`
+    if (path !== '/') document.title = `${path === '/admin/reset-password' ? 'অ্যাডমিন পাসওয়ার্ড রিসেট' : publicPageTitle(path)} | ${school}`
   }, [path, requestedPath])
-  if (path === '/admin/reset-password') return <main id="main" className="shell page-body">
+  if (path === '/admin/reset-password') return <main id="main" className="reset-page">
     <Suspense fallback={null}><AdminPasswordReset /></Suspense>
   </main>
   if (path === '/admin' || path === '/qr-enty') return <>
