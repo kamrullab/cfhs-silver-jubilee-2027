@@ -13,6 +13,7 @@ import './publicPages.css'
 
 const school = 'চর ফকিরা উচ্চ বিদ্যালয়'
 const AdminOverview = lazy(() => import('./AdminOverview').then(module => ({ default: module.AdminOverview })))
+const AdminPasswordReset = lazy(() => import('./AdminPasswordReset').then(module => ({ default: module.AdminPasswordReset })))
 const directory = [
   { title: 'অংশগ্রহণ ও সহায়তা', links: [
     ['/batches', 'ব্যাচভিত্তিক রেজিস্ট্রেশন', 'পাসের সাল দিয়ে ব্যাচ খুঁজুন'],
@@ -154,6 +155,9 @@ function App() {
     }
     if (path !== '/') document.title = `${publicPageTitle(path)} | ${school}`
   }, [path, requestedPath])
+  if (path === '/admin/reset-password') return <main id="main" className="shell page-body">
+    <Suspense fallback={null}><AdminPasswordReset /></Suspense>
+  </main>
   if (path === '/admin' || path === '/qr-enty') return <>
     <a className="skip" href="#main">মূল অংশে যান</a>
     <Suspense fallback={<main id="main" className="shell page-body"><p role="status">পৃষ্ঠা লোড হচ্ছে…</p></main>}>

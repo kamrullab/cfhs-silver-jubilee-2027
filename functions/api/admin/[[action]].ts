@@ -9,6 +9,7 @@ import type { ConfirmationEnv } from '../../_lib/renderConfirmation'
 import { validateEventConfig } from '../../_lib/eventConfigInput'
 import { sendAttendanceEmail } from '../../_lib/attendanceEmail'
 import type { GateResult } from '../../_lib/attendanceEmail'
+import { productionOrigin } from '../../../src/siteOrigin'
 
 type Env = ConfirmationEnv & { SUPABASE_ANON_KEY?: string }
 type Context = { request: Request; env: Env }
@@ -65,6 +66,21 @@ export async function onRequest({ request, env }: Context) {
   try {
     let authorization = request.headers.get('Authorization')
     let tokens: AuthTokens | undefined
+    if (write && action === 'recover') {
+      const data = await body()
+      const email = typeof data?.email === 'string' ? data.email.trim() : ''
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return json({ message: 'সঠিক ইমেইল ঠিকানা দিন।' }, 400)
+      }
+      const recover = endpoint('/auth/v1/recover')
+      recover.searchParams.set('redirect_to', productionOrigin + '/admin/reset-password')
+      const response = await fetch(recover, {
+        method: 'POST', headers: authHeaders, body: JSON.stringify({ email }),
+      })
+      if (response.status === 429) return json({ message: 'কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।' }, 429)
+      if (!response.ok) return json({ message: 'রিসেট ইমেইল পাঠানো যায়নি। পরে আবার চেষ্টা করুন।' }, 502)
+      return json({ requested: true })
+    }
     if (write && action === 'logout') {
       const response = json({ signedOut: true }, 200, adminCookie())
       if (authorization?.startsWith('Bearer ')) {
@@ -93,11 +109,10 @@ export async function onRequest({ request, env }: Context) {
       }
       const login = await fetch(endpoint('/auth/v1/token?grant_type=password'), {
         method: 'POST', headers: authHeaders,
-        body: JSON.stringify({ email: data.email.trim(), password: data.password,
-          gotrue_meta_security: { captcha_token: typeof data.captchaToken === 'string' ? data.captchaToken : undefined } }),
+        body: JSON.stringify({ email: data.email.trim(), password: data.password }),
       })
       if (login.status === 429) return json({ message: 'কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।' }, 429)
-      if (!login.ok) return json({ message: 'লগইন করা যায়নি। তথ্য ও নিরাপত্তা যাচাই দেখে আবার চেষ্টা করুন।' }, 401)
+      if (!login.ok) return json({ message: 'লগইন করা যায়নি। ইমেইল ও পাসওয়ার্ড দেখে আবার চেষ্টা করুন।' }, 401)
       tokens = await login.json() as AuthTokens
     }
     if (tokens) authorization = `Bearer ${tokens.access_token}`
@@ -111,6 +126,19 @@ export async function onRequest({ request, env }: Context) {
     if (!access.ok) throw new Error()
     const [admin] = await access.json() as { role: string }[]
     if (!admin || !roles.has(admin.role)) return json({ message: 'অ্যাডমিন অনুমতি নেই।' }, 403, tokens ? adminCookie() : undefined)
+    if (write && action === 'reset-password') {
+      const data = await body()
+      if (typeof data?.password !== 'string' || data.password.length < 8 || data.password.length > 256) {
+        return json({ message: 'পাসওয়ার্ড ৮ থেকে ২৫৬ অক্ষরের হতে হবে।' }, 400)
+      }
+      const response = await fetch(endpoint('/auth/v1/user'), {
+        method: 'PUT', headers: { ...authHeaders, Authorization: authorization },
+        body: JSON.stringify({ password: data.password }),
+      })
+      if (response.status === 429) return json({ message: 'কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।' }, 429)
+      if (!response.ok) return json({ message: 'পাসওয়ার্ড পরিবর্তন করা যায়নি। প্রয়োজনে নতুন রিসেট লিংক নিন।' }, 400)
+      return json({ changed: true }, 200, adminCookie())
+    }
     if (tokens) return json({
       role: admin.role, token: tokens.access_token, expiresAt: Date.now() + tokens.expires_in * 1000,
     }, 200, adminCookie(tokens.refresh_token))

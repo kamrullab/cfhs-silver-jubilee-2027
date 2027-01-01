@@ -36,10 +36,6 @@ type Options = {
   contributions: { id: number; label_bn: string; fixed_amount_minor: number | null }[]
 }
 type Guest = { key: string; full_name: string; relationship: string; shirt_size: string }
-type Turnstile = {
-  render: (element: HTMLElement, options: Record<string, unknown>) => string
-  remove: (id: string) => void
-}
 
 function RegistrationFeeDialog({ entries }: { entries: [string, string][] }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -121,8 +117,6 @@ export function Registration() {
   const [portraitError, setPortraitError] = useState(false)
   const [portraitBusy, setPortraitBusy] = useState(false)
   const [screenshot, setScreenshot] = useState<File>()
-  const [token, setToken] = useState('')
-  const [challenge, setChallenge] = useState(0)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [id, setId] = useState('')
@@ -180,39 +174,6 @@ export function Registration() {
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty, id, previewDone])
-
-  useEffect(() => {
-    if (step !== 3 || id || preview || !hasPaymentMethod) return
-    const siteKey = (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_TURNSTILE_SITE_KEY
-    const target = document.getElementById('registration-challenge')
-    if (!siteKey || !target) {
-      setError('নিরাপত্তা যাচাই সেবা এখনো চালু হয়নি।')
-      return
-    }
-    const browser = window as Window & { turnstile?: Turnstile }
-    const script = document.createElement('script')
-    let widget: string | undefined
-    const render = () => {
-      widget = browser.turnstile?.render(target, {
-        sitekey: siteKey, action: 'registration',
-        callback: (response: string) => setToken(response),
-        'expired-callback': () => setToken(''),
-        'error-callback': () => setToken(''),
-      })
-    }
-    if (browser.turnstile) render()
-    else {
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-      script.async = true
-      script.onload = render
-      script.onerror = () => setError('নিরাপত্তা যাচাই লোড করা যায়নি।')
-      document.head.append(script)
-    }
-    return () => {
-      if (widget !== undefined) browser.turnstile?.remove(widget)
-      script.remove()
-    }
-  }, [step, challenge, id, preview, hasPaymentMethod])
 
   function update(name: keyof typeof person, value: string | boolean) {
     setPerson(previous => ({ ...previous, [name]: value }))
@@ -292,14 +253,9 @@ export function Registration() {
       setError('লেনদেন আইডি অথবা পেমেন্টের ছবি দিন।')
       return
     }
-    if (!token) {
-      setError('নিরাপত্তা যাচাই সম্পন্ন করুন।')
-      return
-    }
     setBusy(true)
     const form = new FormData()
     form.set('idempotency_key', submissionKey)
-    form.set('turnstile_token', token)
     if (portrait) form.set('portrait', portrait)
     if (screenshot) form.set('screenshot', screenshot)
     const phone = asciiDigits(person.mobile_e164.trim())
@@ -328,8 +284,6 @@ export function Registration() {
       setError('রেজিস্ট্রেশন জমা দেওয়া যায়নি। একই ফর্ম থেকে আবার চেষ্টা করুন।')
     } finally {
       setBusy(false)
-      setToken('')
-      setChallenge(previous => previous + 1)
     }
   }
 
@@ -498,12 +452,12 @@ export function Registration() {
                 </Field>
               </div>
             </fieldset>
-            <div id="registration-challenge" /></>}
+            </>}
           </>}
           {step !== 3 && feeSummary}
           {error && <p className="form-error" role="alert">{error}</p>}
           <div className="registration-form-actions">
-            {step > 0 && <button type="button" className="registration-back" disabled={busy} onClick={() => { setError(''); setToken(''); setStep(step - 1) }}>আগের ধাপ</button>}
+            {step > 0 && <button type="button" className="registration-back" disabled={busy} onClick={() => { setError(''); setStep(step - 1) }}>আগের ধাপ</button>}
             <button className="button" disabled={busy} type="submit">{step < 3 ? 'পরের ধাপ' : preview ? 'পরীক্ষা শেষ করুন' : busy ? 'জমা হচ্ছে…' : 'রেজিস্ট্রেশন জমা দিন'}</button>
           </div>
         </form>}

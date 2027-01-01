@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { AdminPasswordReset } from './AdminPasswordReset'
 
 export type AdminSession = { role: string; token: string; expiresAt: number }
 const labels: Record<string, string> = {
@@ -14,42 +15,14 @@ type Payment = {
   registrations: { registration_code: string; full_name: string; total_minor: number }
 }
 type History = { previous_status: string; new_status: string; note: string; created_at: string }
-type Turnstile = { render: (element: HTMLElement, options: Record<string, unknown>) => string; remove: (id: string) => void }
 
 export function AdminLogin({ onLogin }: { onLogin: (session: AdminSession) => void }) {
+  const [forgot, setForgot] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [token, setToken] = useState('')
-  const [attempt, setAttempt] = useState(0)
-  const target = useRef<HTMLDivElement>(null)
-  const sitekey = import.meta.env.VITE_TURNSTILE_SITE_KEY
-  useEffect(() => {
-    const element = target.current
-    if (!sitekey || !element) return
-    const browser = window as Window & { turnstile?: Turnstile }
-    const script = document.createElement('script')
-    let widget: string | undefined
-    const render = () => {
-      widget = browser.turnstile?.render(element, {
-        sitekey, callback: setToken, 'expired-callback': () => setToken(''),
-        'error-callback': () => setError('নিরাপত্তা যাচাই করা যায়নি।'),
-      })
-    }
-    if (browser.turnstile) render()
-    else {
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-      script.async = true
-      script.onload = render
-      script.onerror = () => setError('নিরাপত্তা যাচাই লোড করা যায়নি।')
-      document.head.append(script)
-    }
-    return () => { if (widget !== undefined) browser.turnstile?.remove(widget); script.remove() }
-  }, [sitekey, attempt])
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
-    if (sitekey && !token) { setError('নিরাপত্তা যাচাই সম্পন্ন করুন।'); return }
     const fields = new FormData(event.currentTarget)
     const password = event.currentTarget.elements.namedItem('password') as HTMLInputElement
     setBusy(true)
@@ -57,22 +30,24 @@ export function AdminLogin({ onLogin }: { onLogin: (session: AdminSession) => vo
     try {
       const response = await fetch('/api/admin/login', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: fields.get('email'), password: fields.get('password'), captchaToken: token || undefined }),
+        body: JSON.stringify({ email: fields.get('email'), password: fields.get('password') }),
       })
       const data = await response.json() as Partial<AdminSession> & { message?: string }
       if (!response.ok || !data.token || !data.role || !data.expiresAt) {
         setError(data.message ?? 'অ্যাডমিন প্রবেশ করা যায়নি।')
       } else onLogin({ role: data.role, token: data.token, expiresAt: data.expiresAt })
     } catch { setError('অ্যাডমিন সেবা এখন পাওয়া যাচ্ছে না।') }
-    finally { password.value = ''; setBusy(false); setToken(''); setAttempt(value => value + 1) }
+    finally { password.value = ''; setBusy(false) }
   }
+
+  if (forgot) return <AdminPasswordReset onBack={() => setForgot(false)} />
 
   return <form className="admin-fields" onSubmit={submit}>
     <label className="form-field">ইমেইল<input name="email" required type="email" placeholder="Email address" maxLength={254} autoComplete="username" /></label>
     <label className="form-field">পাসওয়ার্ড<input name="password" required type="password" placeholder="Password" maxLength={256} autoComplete="current-password" /></label>
-    {sitekey && <div ref={target} />}
     {error && <p role="alert" className="form-error">{error}</p>}
     <button className="button" disabled={busy} type="submit">{busy ? 'লগইন হচ্ছে…' : 'লগইন করুন'}</button>
+    <button className="form-link" type="button" onClick={() => setForgot(true)}>পাসওয়ার্ড ভুলে গেছেন?</button>
   </form>
 }
 

@@ -6,7 +6,6 @@ import type { ConfirmationEnv, Snapshot } from '../../_lib/renderConfirmation'
 interface Env extends ConfirmationEnv {
   SUPABASE_URL?: string
   SUPABASE_SERVICE_ROLE_KEY?: string
-  TURNSTILE_SECRET_KEY?: string
 }
 
 const maxImage = 5 * 1024 * 1024
@@ -101,25 +100,13 @@ async function imageType(file: File) {
   throw new SubmissionError('পেমেন্টের ছবি JPG, PNG অথবা WebP হতে হবে।')
 }
 
-async function verifyChallenge(secret: string, token: string) {
-  const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    body: new URLSearchParams({ secret, response: token }),
-  })
-  if (!response.ok) throw new Error('Turnstile unavailable')
-  const result = await response.json() as { success?: boolean; action?: string }
-  if (!result.success || result.action !== 'registration') {
-    throw new SubmissionError('নিরাপত্তা যাচাই সম্পন্ন করুন এবং আবার চেষ্টা করুন।', 403)
-  }
-}
-
 export async function onRequestPost({ request, env, waitUntil }: {
   request: Request
   env: Env
   waitUntil: (work: Promise<unknown>) => void
 }) {
-  const { SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: key, TURNSTILE_SECRET_KEY: secret } = env
-  if (!base || !key || !secret) return json({ message: 'রেজিস্ট্রেশন সেবা এখনো চালু হয়নি।' }, 503)
+  const { SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: key } = env
+  if (!base || !key) return json({ message: 'রেজিস্ট্রেশন সেবা এখনো চালু হয়নি।' }, 503)
   const headers = { apikey: key, Authorization: `Bearer ${key}` }
 
   try {
@@ -136,7 +123,6 @@ export async function onRequestPost({ request, env, waitUntil }: {
       throw new SubmissionError('লেনদেন আইডি অথবা পেমেন্টের ছবি দিন।')
     }
     const extension = file ? await imageType(file) : null
-    await verifyChallenge(secret, field(form, 'turnstile_token', 2048))
 
     let screenshotPath: string | null = null
     if (file && extension) {
