@@ -66,6 +66,22 @@ export async function onRequest({ request, env }: Context) {
   try {
     let authorization = request.headers.get('Authorization')
     let tokens: AuthTokens | undefined
+    const reset = write && action === 'reset-password' ? await body() : null
+    if (reset && typeof reset.tokenHash === 'string' && !authorization) {
+      if (!/^[0-9a-f]{56,128}$/i.test(reset.tokenHash) || typeof reset.password !== 'string'
+        || reset.password.length < 8 || reset.password.length > 256) {
+        return json({ message: 'রিসেট লিংক বা পাসওয়ার্ড সঠিক নয়।' }, 400)
+      }
+      const verified = await fetch(endpoint('/auth/v1/verify'), {
+        method: 'POST', headers: authHeaders,
+        body: JSON.stringify({ token_hash: reset.tokenHash, type: 'recovery' }),
+      })
+      if (verified.status === 429) return json({ message: 'কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।' }, 429)
+      if (!verified.ok) return json({ message: 'রিসেট লিংকটির মেয়াদ শেষ হয়েছে অথবা এটি ব্যবহৃত হয়েছে।' }, 400)
+      const session = await verified.json() as Partial<AuthTokens>
+      if (!session.access_token) throw new Error()
+      authorization = `Bearer ${session.access_token}`
+    }
     if (write && action === 'recover') {
       const data = await body()
       const email = typeof data?.email === 'string' ? data.email.trim() : ''
@@ -127,7 +143,7 @@ export async function onRequest({ request, env }: Context) {
     const [admin] = await access.json() as { role: string }[]
     if (!admin || !roles.has(admin.role)) return json({ message: 'অ্যাডমিন অনুমতি নেই।' }, 403, tokens ? adminCookie() : undefined)
     if (write && action === 'reset-password') {
-      const data = await body()
+      const data = reset
       if (typeof data?.password !== 'string' || data.password.length < 8 || data.password.length > 256) {
         return json({ message: 'পাসওয়ার্ড ৮ থেকে ২৫৬ অক্ষরের হতে হবে।' }, 400)
       }

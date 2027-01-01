@@ -7,6 +7,7 @@ export function AdminPasswordReset({ onBack }: { onBack?: () => void }) {
     const params = new URLSearchParams(window.location.hash.slice(1))
     return params.get('type') === 'recovery' ? params.get('access_token') ?? '' : ''
   })
+  const [tokenHash] = useState(() => onBack ? '' : new URLSearchParams(window.location.hash.slice(1)).get('token') ?? '')
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
   const [error, setError] = useState('')
@@ -29,7 +30,7 @@ export function AdminPasswordReset({ onBack }: { onBack?: () => void }) {
       const response = await fetch(onBack ? '/api/admin/recover' : '/api/admin/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
-        body: JSON.stringify(onBack ? { email: fields.get('email') } : { password: fields.get('password') }),
+        body: JSON.stringify(onBack ? { email: fields.get('email') } : { password: fields.get('password'), tokenHash: tokenHash || undefined }),
       })
       const result = await response.json() as { message?: string }
       if (response.ok) setDone(true)
@@ -43,7 +44,7 @@ export function AdminPasswordReset({ onBack }: { onBack?: () => void }) {
     {done ? <p role="status">{onBack
       ? 'এই ঠিকানায় অ্যাডমিন অ্যাকাউন্ট থাকলে রিসেট লিংক পাঠানো হয়েছে।'
       : 'পাসওয়ার্ড পরিবর্তন হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।'}</p>
-      : !onBack && !token ? <p role="alert">রিসেট লিংকটি মেয়াদোত্তীর্ণ বা সঠিক নয়। লগইন পেজ থেকে নতুন লিংক চান।</p>
+      : !onBack && !token && !tokenHash ? <p role="alert">রিসেট লিংকটি মেয়াদোত্তীর্ণ বা সঠিক নয়। লগইন পেজ থেকে নতুন লিংক চান।</p>
       : <>
         {onBack ? <label className="form-field">অ্যাডমিন ইমেইল<input name="email" type="email" required maxLength={254} autoComplete="email" placeholder="Email address" /></label> : <>
           <label className="form-field">নতুন পাসওয়ার্ড<input name="password" type="password" required minLength={8} maxLength={256} autoComplete="new-password" /></label>
